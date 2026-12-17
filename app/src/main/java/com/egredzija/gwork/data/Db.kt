@@ -104,6 +104,9 @@ interface NewsDao {
     @Query("UPDATE news SET seen = 1")
     suspend fun markAllSeen()
 
+    @Query("DELETE FROM news")
+    suspend fun clear()
+
     @Query("DELETE FROM news WHERE at < :before")
     suspend fun prune(before: Long)
 }

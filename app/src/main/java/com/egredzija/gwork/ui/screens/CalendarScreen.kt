@@ -351,6 +351,7 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
         BottomBar(
             listMode = listMode,
             unseen = unseen,
+            hasNews = recentNews.isNotEmpty(),
             onNews = { newsTitle = "Novosti"; newsList = recentNews.take(40) },
             onToday = { setSel(LocalDate.now()) },
             onPlus = { plus = true },
@@ -435,6 +436,7 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
                 n.eventKey?.let { UiBus.focusEvent.value = it }
             },
             onMarkAll = { scope.launch { repo.db.news().markAllSeen() }; newsList = null },
+            onClear = { scope.launch { repo.db.news().clear() }; newsList = null },
             onClose = { scope.launch { repo.db.news().markSeen(list.map { it.id }) }; newsList = null },
         )
     }
@@ -527,7 +529,7 @@ private fun DropButton(text: String, icon: androidx.compose.ui.graphics.vector.I
 
 @Composable
 private fun BottomBar(
-    listMode: Boolean, unseen: Int, onNews: () -> Unit, onToday: () -> Unit, onPlus: () -> Unit,
+    listMode: Boolean, unseen: Int, hasNews: Boolean, onNews: () -> Unit, onToday: () -> Unit, onPlus: () -> Unit,
     searchActive: Boolean, onSearch: () -> Unit, onToggle: (Boolean) -> Unit, onSettings: () -> Unit,
 ) {
     val c = LocalAdw.current
@@ -554,8 +556,9 @@ private fun BottomBar(
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Outlined.Search, "Traži", tint = if (searchActive) Color.White else c.text, modifier = Modifier.size(22.dp)) }
             Box(Modifier.size(44.dp)) {
-                Box(Modifier.fillMaxSize().clip(CircleShape).background(c.button).clickable(onClick = onNews), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Notifications, "Novosti", tint = c.text, modifier = Modifier.size(22.dp))
+                // Zeleno dok lista novosti nije počišćena.
+                Box(Modifier.fillMaxSize().clip(CircleShape).background(if (hasNews) Color(0xFF2EC27E) else c.button).clickable(onClick = onNews), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Notifications, "Novosti", tint = if (hasNews) Color.White else c.text, modifier = Modifier.size(22.dp))
                 }
                 if (unseen > 0) Box(
                     Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp).size(20.dp).clip(CircleShape).background(Color(0xFFE01B24)),
@@ -568,35 +571,62 @@ private fun BottomBar(
                     Modifier.size(44.dp).clip(CircleShape).background(if (viewAcc != null) Color(viewAcc.color) else c.button).clickable { viewMenu = true },
                     contentAlignment = Alignment.Center,
                 ) { Icon(GlassesIcon, "Prikaz mailova", tint = if (viewAcc != null) Color.White else c.text, modifier = Modifier.size(24.dp)) }
-                DropdownMenu(viewMenu, { viewMenu = false }) {
-                    Text("Prikaži događaje", fontSize = 13.sp, color = c.dim, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
-                    DropdownMenuItem(
-                        text = { Text("Svi mailovi", fontWeight = if (viewAcc == null) FontWeight.Bold else FontWeight.Normal) },
-                        leadingIcon = { Icon(GlassesIcon, null, modifier = Modifier.size(20.dp)) },
-                        trailingIcon = { if (viewAcc == null) Icon(Icons.Filled.Check, null, tint = c.accentText) },
-                        onClick = { viewMenu = false; repo.prefs.update { it.copy(viewAccount = "") } },
-                    )
-                    settings.accounts.forEach { a ->
-                        DropdownMenuItem(
-                            text = { Text(a.id, fontWeight = if (viewAcc?.id == a.id) FontWeight.Bold else FontWeight.Normal) },
-                            leadingIcon = { Box(Modifier.size(14.dp).clip(CircleShape).background(Color(a.color))) },
-                            trailingIcon = { if (viewAcc?.id == a.id) Icon(Icons.Filled.Check, null, tint = c.accentText) },
-                            onClick = { viewMenu = false; repo.prefs.update { it.copy(viewAccount = a.id) } },
-                        )
-                    }
+                if (viewMenu) AccountViewSheet(settings.accounts, viewAcc?.id, onDismiss = { viewMenu = false }) { id ->
+                    viewMenu = false; repo.prefs.update { it.copy(viewAccount = id ?: "") }
                 }
             }
-            // Jedna tipka: mreža + popis ili samo popis; ikona pokazuje trenutni prikaz.
+            // Jedna tipka: mreža + popis ili samo popis; ikona pokazuje prikaz na koji se prelazi.
             Box(
                 Modifier.size(44.dp).clip(CircleShape).background(c.button).clickable { onToggle(!listMode) },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(if (listMode) Icons.Outlined.Reorder else Icons.Outlined.GridView, if (listMode) "Samo popis" else "Mreža", tint = c.text, modifier = Modifier.size(22.dp))
+                Icon(if (listMode) Icons.Outlined.GridView else Icons.Outlined.Reorder, if (listMode) "Prikaži mrežu" else "Prikaži samo popis", tint = c.text, modifier = Modifier.size(22.dp))
             }
             Box(Modifier.size(44.dp).clip(CircleShape).background(c.button).clickable(onClick = onSettings), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.Settings, "Postavke", tint = c.text, modifier = Modifier.size(22.dp))
             }
         }
+    }
+}
+
+/** Izbor čiji se događaji prikazuju – izgleda i ponaša se kao izbornik pretrage. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun AccountViewSheet(accounts: List<com.egredzija.gwork.data.AccountInfo>, current: String?, onDismiss: () -> Unit, onPick: (String?) -> Unit) {
+    val c = LocalAdw.current
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = c.header,
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 20.dp).navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text("Čije događaje prikazati?", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = c.text, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
+            accounts.forEach { a -> ViewOption(a.id, Color(a.color), a.id == current) { onPick(a.id) } }
+            ViewOption("Svi mailovi", null, current == null) { onPick(null) }
+        }
+    }
+}
+
+@Composable
+private fun ViewOption(text: String, color: Color?, selected: Boolean, onClick: () -> Unit) {
+    val c = LocalAdw.current
+    Row(
+        Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(12.dp))
+            .background(if (selected) c.accent.copy(alpha = 0.22f) else c.button)
+            .then(if (selected) Modifier.border(1.5.dp, c.accent, RoundedCornerShape(12.dp)) else Modifier)
+            .clickable(onClick = onClick).padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(30.dp).clip(CircleShape).background(color ?: c.accent), contentAlignment = Alignment.Center) {
+            if (color != null) Text(text.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
+            else Icon(GlassesIcon, null, tint = Color.White, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = c.text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (selected) Icon(Icons.Filled.Check, null, tint = c.accentText)
     }
 }
 

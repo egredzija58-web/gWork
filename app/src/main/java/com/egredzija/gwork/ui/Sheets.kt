@@ -366,7 +366,7 @@ fun SyncDialog(state: SyncUi, onClose: () -> Unit) {
 
 /** Prozor „Novosti”: što se promijenilo u kalendaru; dodir vodi na događaj. */
 @Composable
-fun NewsDialog(items: List<com.egredzija.gwork.data.NewsItem>, title: String, onOpen: (com.egredzija.gwork.data.NewsItem) -> Unit, onMarkAll: () -> Unit, onClose: () -> Unit) {
+fun NewsDialog(items: List<com.egredzija.gwork.data.NewsItem>, title: String, onOpen: (com.egredzija.gwork.data.NewsItem) -> Unit, onMarkAll: () -> Unit, onClear: () -> Unit, onClose: () -> Unit) {
     val c = LocalAdw.current
     Dialog(onDismissRequest = onClose) {
         Column(
@@ -404,10 +404,11 @@ fun NewsDialog(items: List<com.egredzija.gwork.data.NewsItem>, title: String, on
                     }
                 }
             }
-            Row(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (items.isNotEmpty()) Row(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PillButton("Počisti", Modifier.weight(1f), primary = false, onClick = onClear)
                 if (items.any { !it.seen }) PillButton("Označi pročitano", Modifier.weight(1f), primary = false, onClick = onMarkAll)
-                PillButton("Zatvori", Modifier.weight(1f), primary = true, onClick = onClose)
             }
+            PillButton("Zatvori", Modifier.fillMaxWidth().padding(horizontal = 18.dp), primary = true, onClick = onClose)
         }
     }
 }
