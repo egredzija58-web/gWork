@@ -75,3 +75,19 @@ fun nameMap(cals: List<com.egredzija.gwork.data.CalendarEntity>, s: com.egredzij
 
 fun isVisible(e: EventEntity, s: com.egredzija.gwork.data.Settings): Boolean =
     e.calendarId !in s.hiddenCalendars && s.accounts.firstOrNull { it.id == e.accountId }?.visible != false
+
+
+/** Googleove boje događaja (colorId 1–11). */
+val EventPalette: List<Triple<String, String, Long>> = listOf(
+    Triple("1", "Lavanda", 0xFF7986CB), Triple("2", "Kadulja", 0xFF33B679), Triple("3", "Grožđe", 0xFF8E24AA),
+    Triple("4", "Flamingo", 0xFFE67C73), Triple("5", "Banana", 0xFFF6BF26), Triple("6", "Mandarina", 0xFFF4511E),
+    Triple("7", "Paun", 0xFF039BE5), Triple("8", "Grafit", 0xFF616161), Triple("9", "Borovnica", 0xFF3F51B5),
+    Triple("10", "Bosiljak", 0xFF0B8043), Triple("11", "Rajčica", 0xFFD50000),
+)
+
+/** Boja događaja: vlastita boja događaja, inače boja računa/kalendara. */
+fun evColor(e: EventEntity, calColor: Map<String, Long>): Color =
+    e.colorId?.let { id -> EventPalette.firstOrNull { it.first == id }?.third }?.let { Color(it) } ?: eventColor(calColor[e.calendarId])
+
+/** Ključevi događaja za koje postoji osobni podsjetnik (za oznaku „!”). */
+val LocalReminderKeys = androidx.compose.runtime.compositionLocalOf<Set<String>> { emptySet() }

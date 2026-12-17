@@ -178,7 +178,7 @@ fun EventDetailScreen(key: String, back: () -> Unit, openAttachment: (Int) -> Un
             return@Column
         }
         val cal = cals.firstOrNull { it.id == e.calendarId }
-        val color = eventColor(colorMap(cals, settings)[e.calendarId])
+        val color = com.egredzija.gwork.ui.evColor(e, colorMap(cals, settings))
         val account = settings.accounts.firstOrNull { it.id == e.accountId }
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(PagePadding),
@@ -559,8 +559,9 @@ fun AttachmentScreen(key: String, index: Int, back: () -> Unit) {
 
 // ---------------- Novi događaj ----------------
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun NewEventScreen(day: Long?, back: () -> Unit) {
+fun NewEventScreen(day: Long?, account: String?, back: () -> Unit) {
     val ctx = LocalContext.current
     val repo = ctx.repo
     val c = LocalAdw.current
@@ -583,7 +584,11 @@ fun NewEventScreen(day: Long?, back: () -> Unit) {
     var saving by remember { mutableStateOf(false) }
     val files = remember { androidx.compose.runtime.mutableStateListOf<File>() }
     val uploadDir = File(ctx.cacheDir, "uploads")
-    val cal = writable.firstOrNull { it.id == calId } ?: writable.firstOrNull { it.primary } ?: writable.firstOrNull()
+    var colorId by remember { mutableStateOf<String?>(null) }
+    val cal = writable.firstOrNull { it.id == calId }
+        ?: writable.firstOrNull { account != null && it.accountId == account && it.primary }
+        ?: writable.firstOrNull { account != null && it.accountId == account }
+        ?: writable.firstOrNull { it.primary } ?: writable.firstOrNull()
 
     fun pickDate(t: LocalDateTime, set: (LocalDateTime) -> Unit) =
         DatePickerDialog(ctx, { _, y, m, d -> set(t.withYear(y).withMonth(m + 1).withDayOfMonth(d)) }, t.year, t.monthValue - 1, t.dayOfMonth).show()
@@ -602,7 +607,7 @@ fun NewEventScreen(day: Long?, back: () -> Unit) {
                             runCatching {
                                 val att = org.json.JSONArray()
                                 files.forEach { f -> att.put(repo.api.uploadToDrive(cal!!.accountId, f, com.egredzija.gwork.ui.guessMime(f.name).let { m -> if (m == "application/octet-stream") "application/octet-stream" else m }).put("title", f.name.substringAfter('_', f.name))) }
-                                repo.api.createEvent(cal!!, title.trim(), location.trim(), notes.trim(), allDay, start, if (end.isAfter(start)) end else start.plusHours(1), att)
+                                repo.api.createEvent(cal!!, title.trim(), location.trim(), notes.trim(), allDay, start, if (end.isAfter(start)) end else start.plusHours(1), att, colorId)
                                 files.forEach { it.delete() }
                                 repo.sync()
                             }.onSuccess { back() }.onFailure {
@@ -669,11 +674,33 @@ fun NewEventScreen(day: Long?, back: () -> Unit) {
                         }
                     }
                     RowSeparator()
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Boja u kalendaru", fontSize = 15.sp, color = c.text)
+                        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            val calCol = eventColor(colors[cal?.id ?: ""])
+                            ColorChoice(calCol, colorId == null, "Boja kalendara") { colorId = null }
+                            com.egredzija.gwork.ui.EventPalette.forEach { (id, name, hex) ->
+                                ColorChoice(Color(hex), colorId == id, name) { colorId = id }
+                            }
+                        }
+                        Text(com.egredzija.gwork.ui.EventPalette.firstOrNull { it.first == colorId }?.second ?: "Boja kalendara", fontSize = 13.sp, color = c.dim)
+                    }
+                    RowSeparator()
                     Column(Modifier.padding(12.dp)) {
                         OutlinedTextField(notes, { notes = it }, label = { Text("Bilješke") }, minLines = 3, modifier = Modifier.fillMaxWidth())
                     }
                 }
             }
+        }
+    }
+}
+
+
+@Composable
+private fun ColorChoice(color: Color, selected: Boolean, name: String, onClick: () -> Unit) {
+    Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(30.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
+            if (selected) Icon(Icons.Filled.Check, name, tint = Color.White, modifier = Modifier.size(18.dp))
         }
     }
 }

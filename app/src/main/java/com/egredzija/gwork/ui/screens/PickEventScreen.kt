@@ -94,7 +94,7 @@ fun PickEventScreen(back: () -> Unit) {
                             BoxedList {
                                 evs.forEachIndexed { i, e ->
                                     if (i > 0) com.egredzija.gwork.ui.RowSeparator()
-                                    EventRow(e, eventColor(colors[e.calendarId]), names[e.calendarId]) { chosen = e }
+                                    EventRow(e, com.egredzija.gwork.ui.evColor(e, colors), names[e.calendarId]) { chosen = e }
                                 }
                             }
                         }

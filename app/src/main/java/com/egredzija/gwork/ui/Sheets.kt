@@ -411,3 +411,79 @@ fun NewsDialog(items: List<com.egredzija.gwork.data.NewsItem>, title: String, on
         }
     }
 }
+
+
+/** Mala narančasta oznaka „!” za događaje s osobnim podsjetnikom. */
+@Composable
+fun ReminderMark(modifier: Modifier = Modifier, small: Boolean = false) {
+    val c = LocalAdw.current
+    Box(
+        modifier.size(if (small) 12.dp else 18.dp).clip(CircleShape).background(c.accent),
+        contentAlignment = Alignment.Center,
+    ) { Text("!", color = Color.White, fontSize = if (small) 9.sp else 12.sp, fontWeight = FontWeight.ExtraBold, lineHeight = if (small) 10.sp else 13.sp) }
+}
+
+/** Dugi pritisak na dan: podsjetnik na događaj tog dana ili novi događaj (uz izbor računa). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DaySheet(
+    day: java.time.LocalDate, events: List<EventEntity>, colorOf: (EventEntity) -> Color,
+    accounts: List<com.egredzija.gwork.data.AccountInfo>,
+    onDismiss: () -> Unit, onReminder: (EventEntity) -> Unit, onNewEvent: (String?) -> Unit,
+) {
+    val c = LocalAdw.current
+    val remKeys = LocalReminderKeys.current
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = c.header) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp).navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(fmtDayLong(day), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = c.text, modifier = Modifier.padding(start = 4.dp))
+            if (events.isNotEmpty()) {
+                Text("Podsjetnik na događaj ovog dana", fontSize = 13.sp, color = c.dim, modifier = Modifier.padding(start = 4.dp))
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.button)) {
+                    events.forEach { e ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable { onReminder(e) }.padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(Modifier.size(12.dp).clip(CircleShape).background(colorOf(e)))
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(e.title, fontSize = 15.sp, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(if (e.allDay) "Cijeli dan" else fmtTime(e.startMs), fontSize = 13.sp, color = c.dim)
+                            }
+                            if (e.key in remKeys) ReminderMark()
+                            Spacer(Modifier.width(8.dp))
+                            Icon(Icons.Outlined.NotificationsNone, "Podsjetnik", tint = c.accentText)
+                        }
+                    }
+                }
+            }
+            Text("Novi događaj", fontSize = 13.sp, color = c.dim, modifier = Modifier.padding(start = 4.dp))
+            if (accounts.size > 1) {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.button)) {
+                    accounts.forEach { a ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable { onNewEvent(a.id) }.padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(Modifier.size(32.dp).clip(CircleShape).background(Color(a.color)), contentAlignment = Alignment.Center) {
+                                Text(a.id.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("Novi događaj", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text)
+                                Text(a.id, fontSize = 13.sp, color = c.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            Icon(Icons.Filled.Add, null, tint = c.accentText)
+                        }
+                    }
+                }
+            } else {
+                PillButton("Novi događaj", Modifier.fillMaxWidth(), primary = true) { onNewEvent(accounts.firstOrNull()?.id) }
+            }
+            PillButton("Odustani", Modifier.fillMaxWidth(), primary = false, onClick = onDismiss)
+        }
+    }
+}

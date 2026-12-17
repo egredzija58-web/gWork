@@ -108,6 +108,7 @@ class Api(private val auth: AuthManager) {
         cal: CalendarEntity, title: String, location: String, description: String,
         allDay: Boolean, start: java.time.LocalDateTime, end: java.time.LocalDateTime,
         attachments: JSONArray = JSONArray(),
+        colorId: String? = null,
     ) {
         val zone = ZoneId.systemDefault()
         fun point(t: java.time.LocalDateTime, isEnd: Boolean): JSONObject =
@@ -120,6 +121,7 @@ class Api(private val auth: AuthManager) {
             .put("start", point(start, false))
             .put("end", point(end, true))
         if (attachments.length() > 0) o.put("attachments", attachments)
+        if (colorId != null) o.put("colorId", colorId)
         call(cal.accountId, Request.Builder().url("$base/calendars/${enc(cal.gId)}/events?supportsAttachments=true").post(o.toString().toRequestBody(json)))
     }
 
@@ -228,6 +230,7 @@ class Api(private val auth: AuthManager) {
                 htmlLink = e.optString("htmlLink"),
                 updated = e.optString("updated"),
                 keyword = null,
+                colorId = e.optString("colorId").ifBlank { null },
                 reminders = e.optJSONObject("reminders").let { r ->
                     if (r == null || r.optBoolean("useDefault", true)) "default" else popupMinutes(r.optJSONArray("overrides"))
                 },

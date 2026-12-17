@@ -106,7 +106,7 @@ fun AppNav(nav: NavHostController, start: String) {
         composable("home") {
             CalendarScreen(
                 openEvent = { nav.navigate("event/${enc(it)}") },
-                newEvent = { day -> nav.navigate("new/$day") },
+                newEvent = { day, acc -> nav.navigate("new/$day/${enc(acc ?: "-")}") },
                 openSettings = { nav.navigate("settings") },
                 pickEvent = { nav.navigate("pickEvent") },
             )
@@ -129,8 +129,12 @@ fun AppNav(nav: NavHostController, start: String) {
                 back = { nav.popBackStack() },
             )
         }
-        composable("new/{day}") { e ->
-            NewEventScreen(day = e.arguments?.getString("day")?.toLongOrNull(), back = { nav.popBackStack() })
+        composable("new/{day}/{acc}") { e ->
+            NewEventScreen(
+                day = e.arguments?.getString("day")?.toLongOrNull(),
+                account = Uri.decode(e.arguments?.getString("acc") ?: "-").takeIf { it != "-" },
+                back = { nav.popBackStack() },
+            )
         }
         composable("settings") {
             SettingsScreen(

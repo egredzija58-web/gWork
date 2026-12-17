@@ -50,6 +50,7 @@ data class EventEntity(
     val updated: String,
     val keyword: String?,                 // prva pronađena ključna riječ
     @ColumnInfo(defaultValue = "default") val reminders: String = "default", // "default" ili JSON minuta
+    val colorId: String? = null,          // Googleova boja događaja (1–11)
 )
 
 @Entity(tableName = "reminders")
@@ -178,6 +179,9 @@ interface ReminderDao {
     @Query("SELECT * FROM reminders WHERE triggerAt > :now")
     suspend fun upcoming(now: Long): List<LocalReminder>
 
+    @Query("SELECT DISTINCT eventKey FROM reminders WHERE triggerAt > :now")
+    fun activeKeys(now: Long): Flow<List<String>>
+
     @Query("SELECT * FROM reminders WHERE id = :id")
     suspend fun byId(id: Long): LocalReminder?
 
@@ -217,9 +221,15 @@ val MIGRATION_4_5 = object : androidx.room.migration.Migration(4, 5) {
     }
 }
 
+val MIGRATION_5_6 = object : androidx.room.migration.Migration(5, 6) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE events ADD COLUMN colorId TEXT")
+    }
+}
+
 @Database(
     entities = [CalendarEntity::class, EventEntity::class, LocalReminder::class, KeywordHit::class, NewsItem::class],
-    version = 5,
+    version = 6,
     exportSchema = false,
 )
 abstract class AppDb : RoomDatabase() {
@@ -232,7 +242,7 @@ abstract class AppDb : RoomDatabase() {
     companion object {
         fun create(context: Context): AppDb =
             Room.databaseBuilder(context, AppDb::class.java, "gwork.db")
-                .addMigrations(MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .fallbackToDestructiveMigration()
                 .build()
     }

@@ -114,6 +114,10 @@ import com.egredzija.gwork.ui.theme.LocalAdw
 import com.egredzija.gwork.ui.timeLabel
 import com.egredzija.gwork.ui.NewsDialog
 import com.egredzija.gwork.ui.PlusSheet
+import com.egredzija.gwork.ui.DaySheet
+import com.egredzija.gwork.ui.ReminderMark
+import com.egredzija.gwork.ui.LocalReminderKeys
+import com.egredzija.gwork.ui.evColor
 import com.egredzija.gwork.ui.ReminderSheet
 import com.egredzija.gwork.ui.SyncDialog
 import com.egredzija.gwork.ui.SyncUi
@@ -131,7 +135,7 @@ enum class CalView(val label: String) { DAY("Dan"), WEEK("Tjedan"), MONTH("Mjese
 enum class ListFilter(val label: String) { ALL("Sve"), CONFIRMED("Potvrđeno"), MENTIONED("Spominju me") }
 
 @Composable
-fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSettings: () -> Unit, pickEvent: () -> Unit) {
+fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Unit, openSettings: () -> Unit, pickEvent: () -> Unit) {
     val ctx = LocalContext.current
     val repo = ctx.repo
     val c = LocalAdw.current
@@ -217,6 +221,9 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSe
     }
 
     val onLong: (EventEntity) -> Unit = { reminderFor = it }
+    var dayAction by remember { mutableStateOf<LocalDate?>(null) }
+    val remKeyList by remember { repo.db.reminders().activeKeys(System.currentTimeMillis()) }.collectAsState(initial = emptyList())
+    val remKeySet = remember(remKeyList) { remKeyList.toSet() }
 
     // Novosti: sinkronizacija pri otvaranju i prozor s popisom novih stvari
     var newsList by remember { mutableStateOf<List<com.egredzija.gwork.data.NewsItem>?>(null) }
@@ -259,6 +266,7 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSe
         }
     }
 
+    androidx.compose.runtime.CompositionLocalProvider(LocalReminderKeys provides remKeySet) {
     Column(Modifier.fillMaxSize().background(c.window)) {
         HeaderBar(
             title = title, subtitle = subtitle,
@@ -312,7 +320,7 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSe
                 EventList(from, to, sel, events, calColor, calName, openEvent, onLong, highlight)
             } else when (view) {
                 CalView.MONTH -> key(YearMonth.from(sel)) {
-                    MonthView(sel, events, calColor, calName, setSel, openEvent, onLong, highlight) { d -> step(d) }
+                    MonthView(sel, events, calColor, calName, setSel, openEvent, onLong, highlight, { d -> step(d) }) { day -> dayAction = day }
                 }
                 CalView.WEEK -> WeekView(sel, events, calColor, setSel, openEvent, onLong) { d -> setSel(d); view = CalView.DAY }
                 CalView.DAY -> DayView(sel, events, calColor, setSel, openEvent, onLong)
@@ -333,6 +341,20 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSe
             onPlus = { plus = true },
             onToggle = { listMode = it },
             onSettings = openSettings,
+        )
+    }
+    }
+
+    dayAction?.let { day ->
+        val dayEvents = events.filter { it.coversDay(day) }
+        val accs = settings.accounts.filter { repo.auth.isSignedIn(it.id) }
+        if (dayEvents.isEmpty() && accs.size <= 1) {
+            LaunchedEffect(day) { dayAction = null; newEvent(day.toEpochDay(), accs.firstOrNull()?.id) }
+        } else DaySheet(
+            day = day, events = dayEvents, colorOf = { evColor(it, calColor) }, accounts = accs,
+            onDismiss = { dayAction = null },
+            onReminder = { e -> dayAction = null; reminderFor = e },
+            onNewEvent = { acc -> dayAction = null; newEvent(day.toEpochDay(), acc) },
         )
     }
 
@@ -356,7 +378,7 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSe
     }
     if (plus) PlusSheet(
         onDismiss = { plus = false },
-        newEvent = { plus = false; newEvent(selEpoch) },
+        newEvent = { plus = false; newEvent(selEpoch, null) },
         reminderForExisting = { plus = false; pickEvent() },
     )
     reminderFor?.let { ev ->
@@ -486,6 +508,7 @@ fun EventRow(e: EventEntity, color: Color, calName: String?, highlighted: Boolea
                 if (e.keyword != null) Text("· ${e.keyword}", fontSize = 13.sp, color = c.accentText, fontWeight = FontWeight.SemiBold)
             }
         }
+        if (e.key in LocalReminderKeys.current) ReminderMark()
         Column(horizontalAlignment = Alignment.End) {
             Text(if (e.allDay) "Cijeli dan" else com.egredzija.gwork.ui.fmtTime(e.startMs), fontSize = 13.sp, color = c.dim)
             if (e.attachmentsJson.length > 4) Icon(Icons.Outlined.AttachFile, "Ima priloge", tint = c.dim, modifier = Modifier.size(14.dp))
@@ -501,8 +524,9 @@ private fun eventsOn(events: List<EventEntity>, d: LocalDate) = events.filter { 
 private fun MonthView(
     sel: LocalDate, events: List<EventEntity>, calColor: Map<String, Long>, calName: Map<String, String>,
     onSelect: (LocalDate) -> Unit, openEvent: (String) -> Unit, onLong: (EventEntity) -> Unit, highlight: String?,
-    stepMonth: (Int) -> Unit,
+    stepMonth: (Int) -> Unit, onDayLong: (LocalDate) -> Unit,
 ) {
+    val remKeys = LocalReminderKeys.current
     val c = LocalAdw.current
     val month = YearMonth.from(sel)
     val gridStart = month.atDay(1).mondayOfWeek()
@@ -551,13 +575,16 @@ private fun MonthView(
                         val inMonth = day.month == month.month
                         val isSel = day == sel
                         val isToday = day == today
-                        val dots = eventsOn(events, day).take(3).map { eventColor(calColor[it.calendarId]) }
+                        val dayEvents = eventsOn(events, day)
+                        val dots = dayEvents.take(3).map { evColor(it, calColor) }
+                        val hasRem = dayEvents.any { it.key in remKeys }
                         Column(
                             Modifier.weight(1f).height(42.dp)
                                 .background(if (d >= 5) c.window.copy(alpha = 0.6f) else Color.Transparent)
-                                .clickable { onSelect(day) }.padding(top = 3.dp),
+                                .combinedClickable(onClick = { onSelect(day) }, onLongClick = { onSelect(day); onDayLong(day) }).padding(top = 3.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
+                            Box {
                             Box(
                                 Modifier.size(28.dp, 22.dp).clip(RoundedCornerShape(11.dp))
                                     .background(if (isSel) c.accent else Color.Transparent)
@@ -569,6 +596,8 @@ private fun MonthView(
                                     fontWeight = if (isSel || isToday) FontWeight.Bold else FontWeight.Normal,
                                     color = when { isSel -> Color.White; !inMonth -> c.faint; else -> c.text },
                                 )
+                            }
+                            if (hasRem) ReminderMark(Modifier.align(Alignment.TopEnd).offset(x = 7.dp, y = (-2).dp), small = true)
                             }
                             Column(Modifier.width(24.dp).padding(top = 3.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 dots.forEach { Box(Modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(it)) }
@@ -603,7 +632,7 @@ private fun MonthView(
                     } else BoxedList {
                         list.forEachIndexed { i, e ->
                             if (i > 0) RowSeparator()
-                            EventRow(e, eventColor(calColor[e.calendarId]), calName[e.calendarId], highlighted = e.key == highlight, onLongClick = { onLong(e) }) { openEvent(e.key) }
+                            EventRow(e, evColor(e, calColor), calName[e.calendarId], highlighted = e.key == highlight, onLongClick = { onLong(e) }) { openEvent(e.key) }
                         }
                     }
                 }
@@ -670,7 +699,7 @@ private fun EventList(
                 BoxedList {
                     list.forEachIndexed { i, e ->
                         if (i > 0) RowSeparator()
-                        EventRow(e, eventColor(calColor[e.calendarId]), calName[e.calendarId], highlighted = e.key == highlight, onLongClick = { onLong(e) }) { openEvent(e.key) }
+                        EventRow(e, evColor(e, calColor), calName[e.calendarId], highlighted = e.key == highlight, onLongClick = { onLong(e) }) { openEvent(e.key) }
                     }
                 }
             }
@@ -729,7 +758,8 @@ private fun TimeColumn(
     ) {
         val w = maxWidth
         placed.forEach { p ->
-            val color = eventColor(calColor[p.e.calendarId])
+            val color = evColor(p.e, calColor)
+            val rem = p.e.key in LocalReminderKeys.current
             val height = (hourH * p.dur / 60).coerceAtLeast(22.dp)
             Column(
                 Modifier.offset(x = w * p.lane / p.lanes, y = hourH * p.top / 60)
@@ -739,7 +769,7 @@ private fun TimeColumn(
                     .combinedClickable(onClick = { openEvent(p.e.key) }, onLongClick = { onLong(p.e) })
                     .padding(horizontal = if (compact) 3.dp else 8.dp, vertical = 3.dp),
             ) {
-                Text(p.e.title, fontSize = if (compact) 11.sp else 14.sp, fontWeight = FontWeight.Bold, color = c.text,
+                Text((if (rem) "! " else "") + p.e.title, fontSize = if (compact) 11.sp else 14.sp, fontWeight = FontWeight.Bold, color = c.text,
                     lineHeight = if (compact) 13.sp else 17.sp, overflow = TextOverflow.Ellipsis)
                 if (!compact && p.dur >= 45) {
                     Text(p.e.timeLabel() + if (p.e.location.isNotBlank()) " · ${p.e.location}" else "", fontSize = 12.sp, color = c.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -784,7 +814,7 @@ private fun AllDayRow(days: List<LocalDate>, events: List<EventEntity>, calColor
                     Text(
                         e.title, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(5.dp))
-                            .background(eventColor(calColor[e.calendarId]).copy(alpha = 0.25f))
+                            .background(evColor(e, calColor).copy(alpha = 0.25f))
                             .clickable { openEvent(e.key) }.padding(horizontal = 4.dp, vertical = 3.dp),
                     )
                 }
