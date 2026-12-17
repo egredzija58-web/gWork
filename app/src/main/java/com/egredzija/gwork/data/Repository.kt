@@ -236,6 +236,7 @@ class Repository(
 
     fun matchKeyword(e: EventEntity, s: Settings): String? {
         if (s.keywords.isEmpty()) return null
+        if (s.accounts.firstOrNull { it.id == e.accountId }?.keywords == false) return null
         val hay = buildString {
             if (s.kwTitle) append(e.title).append(' ')
             if (s.kwDescription) append(e.description).append(' ')

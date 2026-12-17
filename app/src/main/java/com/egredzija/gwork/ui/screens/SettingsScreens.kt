@@ -229,6 +229,11 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
                     SwitchRow("Uređivanje", if (a.editable) "Možeš stvarati, brisati i odgovarati na događaje" else "Samo pregled – događaji se ne mogu mijenjati", checked = a.editable) { on ->
                         repo.prefs.update { st -> st.copy(accounts = st.accounts.map { if (it.id == a.id) it.copy(editable = on) else it }) }
                     }
+                    RowSeparator()
+                    SwitchRow("Ključne riječi", if (a.keywords) "Traži tvoje ključne riječi u događajima ovog računa" else "Ključne riječi se ovdje ne traže", checked = a.keywords) { on ->
+                        repo.prefs.update { st -> st.copy(accounts = st.accounts.map { if (it.id == a.id) it.copy(keywords = on) else it }) }
+                        scope.launch { repo.rematchKeywords() }
+                    }
                     list.forEachIndexed { i, cal ->
                         RowSeparator()
                         SwitchRow(cal.summary, checked = cal.id !in s.hiddenCalendars, leading = { ColorDot(eventColor(cal.color)) }) { on ->
