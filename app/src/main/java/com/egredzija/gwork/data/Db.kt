@@ -146,6 +146,9 @@ interface EventDao {
     @Query("SELECT * FROM events WHERE status != 'cancelled' AND startMs > :from AND startMs < :to")
     suspend fun startingBetween(from: Long, to: Long): List<EventEntity>
 
+    @Query("DELETE FROM events WHERE `key` = :key")
+    suspend fun deleteKey(key: String)
+
     @Query("SELECT COUNT(*) FROM events")
     suspend fun count(): Int
 

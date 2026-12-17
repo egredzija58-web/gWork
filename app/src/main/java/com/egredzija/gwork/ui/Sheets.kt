@@ -487,3 +487,44 @@ fun DaySheet(
         }
     }
 }
+
+
+/** Dugi pritisak na događaj: podsjetnik, otvaranje, novi događaj tog dana ili brisanje. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EventActionSheet(
+    e: EventEntity, color: Color, canDelete: Boolean,
+    onDismiss: () -> Unit, onOpen: () -> Unit, onReminder: () -> Unit, onNewEvent: () -> Unit, onDelete: () -> Unit,
+) {
+    val c = LocalAdw.current
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = c.header) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp)) {
+                Box(Modifier.size(12.dp).clip(CircleShape).background(color))
+                Spacer(Modifier.width(10.dp))
+                Column {
+                    Text(e.title, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(fmtDayLong(e.startMs.toDate()) + if (e.allDay) " · cijeli dan" else " · " + fmtTime(e.startMs), fontSize = 13.sp, color = c.dim)
+                }
+            }
+            ActionLine(Icons.Outlined.NotificationsNone, "Postavi podsjetnik", c.text, onReminder)
+            ActionLine(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Otvori događaj", c.text, onOpen)
+            ActionLine(Icons.Filled.Add, "Novi događaj ovog dana", c.text, onNewEvent)
+            if (canDelete) ActionLine(Icons.Filled.Close, "Obriši događaj", c.destructive, onDelete)
+            PillButton("Odustani", Modifier.fillMaxWidth(), primary = false, onClick = onDismiss)
+        }
+    }
+}
+
+@Composable
+private fun ActionLine(icon: ImageVector, text: String, color: Color, onClick: () -> Unit) {
+    val c = LocalAdw.current
+    Row(
+        Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(12.dp)).background(c.button).clickable(onClick = onClick).padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = color, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = color)
+    }
+}

@@ -118,6 +118,7 @@ import com.egredzija.gwork.ui.timeLabel
 import com.egredzija.gwork.ui.NewsDialog
 import com.egredzija.gwork.ui.PlusSheet
 import com.egredzija.gwork.ui.DaySheet
+import com.egredzija.gwork.ui.EventActionSheet
 import com.egredzija.gwork.ui.ReminderMark
 import com.egredzija.gwork.ui.LocalReminderKeys
 import com.egredzija.gwork.ui.evColor
@@ -224,7 +225,9 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
         }
     }
 
-    val onLong: (EventEntity) -> Unit = { reminderFor = it }
+    var actionFor by remember { mutableStateOf<EventEntity?>(null) }
+    var deleteFor by remember { mutableStateOf<EventEntity?>(null) }
+    val onLong: (EventEntity) -> Unit = { actionFor = it }
     var dayAction by remember { mutableStateOf<LocalDate?>(null) }
     val remKeyList by remember { repo.db.reminders().activeKeys(System.currentTimeMillis()) }.collectAsState(initial = emptyList())
     val remKeySet = remember(remKeyList) { remKeyList.toSet() }
@@ -331,9 +334,8 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
                 CalView.YEAR -> YearView(sel.year, events) { m -> setSel(m.atDay(1)); view = CalView.MONTH }
             }
             SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).padding(12.dp)) { data ->
-                SavedSnack(data.visuals.message, onOk = { data.dismiss() }, onShow = {
-                    data.performAction()
-                })
+                if (data.visuals.actionLabel == null) androidx.compose.material3.Snackbar(data)
+                else SavedSnack(data.visuals.message, onOk = { data.dismiss() }, onShow = { data.performAction() })
             }
         }
 
@@ -347,6 +349,37 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
             onSettings = openSettings,
         )
     }
+    }
+
+    actionFor?.let { e ->
+        val cal = cals.firstOrNull { it.id == e.calendarId }
+        EventActionSheet(
+            e = e, color = evColor(e, calColor),
+            canDelete = cal != null && (cal.accessRole == "owner" || cal.accessRole == "writer"),
+            onDismiss = { actionFor = null },
+            onOpen = { actionFor = null; openEvent(e.key) },
+            onReminder = { actionFor = null; reminderFor = e },
+            onNewEvent = { actionFor = null; dayAction = e.startMs.toLdt().toLocalDate() },
+            onDelete = { actionFor = null; deleteFor = e },
+        )
+    }
+    deleteFor?.let { e ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { deleteFor = null },
+            title = { Text("Obrisati događaj?") },
+            text = { Text("„${e.title}” bit će obrisan iz Google kalendara i nestat će i drugima koji ga vide. Kod ponavljajućeg događaja briše se samo ovaj termin.") },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    deleteFor = null
+                    scope.launch {
+                        runCatching { repo.api.deleteEvent(e); repo.db.events().deleteKey(e.key) }
+                            .onSuccess { snackText(snack, "Događaj obrisan") }
+                            .onFailure { syncUi = SyncUi.Failed("Brisanje nije uspjelo: ${it.message}") }
+                    }
+                }) { Text("Obriši", color = c.destructive) }
+            },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { deleteFor = null }) { Text("Odustani") } },
+        )
     }
 
     dayAction?.let { day ->
@@ -398,6 +431,10 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
             }
         }
     }
+}
+
+private suspend fun snackText(snack: SnackbarHostState, msg: String) {
+    snack.showSnackbar(message = msg, actionLabel = null, duration = SnackbarDuration.Short)
 }
 
 @Composable
@@ -689,6 +726,7 @@ private fun MonthView(
                 Column(
                     Modifier.fillMaxWidth()
                         .graphicsLayer { scaleX = f; scaleY = f; alpha = a }
+                        .combinedClickable(onClick = { onSelect(d) }, onLongClick = { onDayLong(d) })
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                 ) {
                     Row(Modifier.padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
