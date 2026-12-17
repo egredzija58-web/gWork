@@ -1,0 +1,169 @@
+package com.egredzija.gwork.data
+
+import android.content.Context
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Entity
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.Transaction
+import kotlinx.coroutines.flow.Flow
+
+@Entity(tableName = "calendars")
+data class CalendarEntity(
+    @PrimaryKey val id: String,
+    val summary: String,
+    val color: Long,
+    val accessRole: String,
+    val primary: Boolean,
+)
+
+@Entity(tableName = "events")
+data class EventEntity(
+    @PrimaryKey val key: String,          // calendarId|eventId
+    val calendarId: String,
+    val eventId: String,
+    val title: String,
+    val description: String,
+    val location: String,
+    val startMs: Long,
+    val endMs: Long,
+    val allDay: Boolean,
+    val status: String,
+    val selfResponse: String?,            // accepted / tentative / declined / needsAction / null
+    val organizerName: String,
+    val organizerSelf: Boolean,
+    val attendeesJson: String,
+    val attachmentsJson: String,
+    val meetLink: String,
+    val htmlLink: String,
+    val updated: String,
+    val keyword: String?,                 // prva pronađena ključna riječ
+)
+
+@Entity(tableName = "reminders")
+data class LocalReminder(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val eventKey: String,
+    val triggerAt: Long,
+    val label: String,
+)
+
+@Entity(tableName = "keyword_hits")
+data class KeywordHit(
+    @PrimaryKey val eventKey: String,
+    val word: String,
+    val title: String,
+    val startMs: Long,
+    val foundAt: Long,
+)
+
+@Dao
+interface CalendarDao {
+    @Query("SELECT * FROM calendars ORDER BY `primary` DESC, summary")
+    fun all(): Flow<List<CalendarEntity>>
+
+    @Query("SELECT * FROM calendars")
+    suspend fun allNow(): List<CalendarEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(list: List<CalendarEntity>)
+
+    @Query("DELETE FROM calendars WHERE id NOT IN (:keep)")
+    suspend fun deleteOthers(keep: List<String>)
+
+    @Query("DELETE FROM calendars")
+    suspend fun clear()
+}
+
+@Dao
+interface EventDao {
+    @Query("SELECT * FROM events WHERE status != 'cancelled' AND endMs > :from AND startMs < :to ORDER BY allDay DESC, startMs")
+    fun between(from: Long, to: Long): Flow<List<EventEntity>>
+
+    @Query("SELECT * FROM events WHERE `key` = :key")
+    fun byKey(key: String): Flow<EventEntity?>
+
+    @Query("SELECT * FROM events WHERE `key` = :key")
+    suspend fun byKeyNow(key: String): EventEntity?
+
+    @Query("SELECT * FROM events WHERE calendarId = :cal AND endMs > :from AND startMs < :to")
+    suspend fun inWindow(cal: String, from: Long, to: Long): List<EventEntity>
+
+    @Query("SELECT COUNT(*) FROM events")
+    suspend fun count(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(list: List<EventEntity>)
+
+    @Query("DELETE FROM events WHERE calendarId = :cal AND endMs > :from AND startMs < :to")
+    suspend fun deleteWindow(cal: String, from: Long, to: Long)
+
+    @Transaction
+    suspend fun replaceWindow(cal: String, from: Long, to: Long, list: List<EventEntity>) {
+        deleteWindow(cal, from, to)
+        upsert(list)
+    }
+
+    @Query("DELETE FROM events WHERE calendarId NOT IN (:keep)")
+    suspend fun deleteCalendarsNotIn(keep: List<String>)
+
+    @Query("DELETE FROM events")
+    suspend fun clear()
+}
+
+@Dao
+interface ReminderDao {
+    @Query("SELECT * FROM reminders WHERE eventKey = :key ORDER BY triggerAt")
+    fun forEvent(key: String): Flow<List<LocalReminder>>
+
+    @Query("SELECT * FROM reminders WHERE triggerAt > :now")
+    suspend fun upcoming(now: Long): List<LocalReminder>
+
+    @Query("SELECT * FROM reminders WHERE id = :id")
+    suspend fun byId(id: Long): LocalReminder?
+
+    @Insert
+    suspend fun insert(r: LocalReminder): Long
+
+    @Query("DELETE FROM reminders WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+@Dao
+interface KeywordDao {
+    @Query("SELECT * FROM keyword_hits ORDER BY foundAt DESC LIMIT 30")
+    fun recent(): Flow<List<KeywordHit>>
+
+    @Query("SELECT eventKey FROM keyword_hits")
+    suspend fun keys(): List<String>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(list: List<KeywordHit>)
+
+    @Query("DELETE FROM keyword_hits")
+    suspend fun clear()
+}
+
+@Database(
+    entities = [CalendarEntity::class, EventEntity::class, LocalReminder::class, KeywordHit::class],
+    version = 1,
+    exportSchema = false,
+)
+abstract class AppDb : RoomDatabase() {
+    abstract fun calendars(): CalendarDao
+    abstract fun events(): EventDao
+    abstract fun reminders(): ReminderDao
+    abstract fun keywords(): KeywordDao
+
+    companion object {
+        fun create(context: Context): AppDb =
+            Room.databaseBuilder(context, AppDb::class.java, "gwork.db")
+                .fallbackToDestructiveMigration()
+                .build()
+    }
+}

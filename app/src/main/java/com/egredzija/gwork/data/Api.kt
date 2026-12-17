@@ -1,0 +1,193 @@
+package com.egredzija.gwork.data
+
+import com.egredzija.gwork.auth.AuthManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.time.Instant
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.util.concurrent.TimeUnit
+
+class ApiException(val code: Int, msg: String) : Exception(msg)
+
+/** Izravni pozivi Google Calendar i Drive REST API-ja. */
+class Api(private val auth: AuthManager) {
+    private val http = OkHttpClient.Builder()
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .build()
+    private val base = "https://www.googleapis.com/calendar/v3"
+    private val json = "application/json; charset=utf-8".toMediaType()
+
+    private suspend fun call(build: Request.Builder): String = withContext(Dispatchers.IO) {
+        val token = auth.accessToken()
+        val req = build.header("Authorization", "Bearer $token").build()
+        http.newCall(req).execute().use { r ->
+            val body = r.body?.string() ?: ""
+            if (!r.isSuccessful) {
+                val msg = runCatching { JSONObject(body).getJSONObject("error").getString("message") }.getOrDefault(body.take(200))
+                throw ApiException(r.code, "Google API ${r.code}: $msg")
+            }
+            body
+        }
+    }
+
+    suspend fun calendars(): List<CalendarEntity> {
+        val out = mutableListOf<CalendarEntity>()
+        var page: String? = null
+        do {
+            val url = "$base/users/me/calendarList".toHttpUrl().newBuilder()
+                .addQueryParameter("maxResults", "250")
+                .apply { page?.let { addQueryParameter("pageToken", it) } }
+                .build()
+            val o = JSONObject(call(Request.Builder().url(url)))
+            val items = o.optJSONArray("items") ?: JSONArray()
+            for (i in 0 until items.length()) {
+                val c = items.getJSONObject(i)
+                out += CalendarEntity(
+                    id = c.getString("id"),
+                    summary = c.optString("summaryOverride").ifBlank { c.optString("summary", c.getString("id")) },
+                    color = parseColor(c.optString("backgroundColor", "#3584e4")),
+                    accessRole = c.optString("accessRole", "reader"),
+                    primary = c.optBoolean("primary", false),
+                )
+            }
+            page = o.optString("nextPageToken").ifBlank { null }
+        } while (page != null)
+        return out
+    }
+
+    suspend fun events(calendarId: String, from: Instant, to: Instant): List<EventEntity> {
+        val out = mutableListOf<EventEntity>()
+        var page: String? = null
+        do {
+            val url = "$base/calendars/${enc(calendarId)}/events".toHttpUrl().newBuilder()
+                .addQueryParameter("timeMin", from.toString())
+                .addQueryParameter("timeMax", to.toString())
+                .addQueryParameter("singleEvents", "true")
+                .addQueryParameter("showDeleted", "false")
+                .addQueryParameter("maxResults", "2500")
+                .apply { page?.let { addQueryParameter("pageToken", it) } }
+                .build()
+            val o = JSONObject(call(Request.Builder().url(url)))
+            val items = o.optJSONArray("items") ?: JSONArray()
+            for (i in 0 until items.length()) parseEvent(calendarId, items.getJSONObject(i))?.let { out += it }
+            page = o.optString("nextPageToken").ifBlank { null }
+        } while (page != null)
+        return out
+    }
+
+    /** Šalje tvoj odgovor (accepted/tentative/declined) organizatoru. */
+    suspend fun respond(ev: EventEntity, response: String) {
+        val attendees = JSONArray(ev.attendeesJson)
+        for (i in 0 until attendees.length()) {
+            val a = attendees.getJSONObject(i)
+            if (a.optBoolean("self")) a.put("responseStatus", response)
+        }
+        val body = JSONObject().put("attendees", attendees).toString().toRequestBody(json)
+        val url = "$base/calendars/${enc(ev.calendarId)}/events/${enc(ev.eventId)}?sendUpdates=all"
+        call(Request.Builder().url(url).patch(body))
+    }
+
+    suspend fun createEvent(
+        calendarId: String, title: String, location: String, description: String,
+        allDay: Boolean, start: java.time.LocalDateTime, end: java.time.LocalDateTime,
+    ) {
+        val zone = ZoneId.systemDefault()
+        fun point(t: java.time.LocalDateTime, isEnd: Boolean): JSONObject =
+            if (allDay) JSONObject().put("date", (if (isEnd) t.toLocalDate().plusDays(1) else t.toLocalDate()).toString())
+            else JSONObject().put("dateTime", t.atZone(zone).toOffsetDateTime().toString()).put("timeZone", zone.id)
+        val o = JSONObject()
+            .put("summary", title)
+            .put("location", location)
+            .put("description", description)
+            .put("start", point(start, false))
+            .put("end", point(end, true))
+        call(Request.Builder().url("$base/calendars/${enc(calendarId)}/events").post(o.toString().toRequestBody(json)))
+    }
+
+    suspend fun deleteEvent(ev: EventEntity) {
+        call(Request.Builder().url("$base/calendars/${enc(ev.calendarId)}/events/${enc(ev.eventId)}").delete())
+    }
+
+    /** Preuzima Drive datoteku (Google dokumente izvozi u PDF). Vraća stvarni MIME tip. */
+    suspend fun downloadDriveFile(fileId: String, mime: String, target: File): String = withContext(Dispatchers.IO) {
+        val isGoogleDoc = mime.startsWith("application/vnd.google-apps")
+        val url = if (isGoogleDoc)
+            "https://www.googleapis.com/drive/v3/files/${enc(fileId)}/export?mimeType=application%2Fpdf"
+        else
+            "https://www.googleapis.com/drive/v3/files/${enc(fileId)}?alt=media&supportsAllDrives=true"
+        val token = auth.accessToken()
+        val req = Request.Builder().url(url).header("Authorization", "Bearer $token").build()
+        http.newCall(req).execute().use { r ->
+            if (!r.isSuccessful) throw ApiException(r.code, "Preuzimanje nije uspjelo (${r.code})")
+            target.parentFile?.mkdirs()
+            target.outputStream().use { out -> r.body!!.byteStream().copyTo(out) }
+        }
+        if (isGoogleDoc) "application/pdf" else mime
+    }
+
+    companion object {
+        fun enc(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
+
+        fun parseColor(hex: String): Long = runCatching {
+            0xFF000000 or hex.removePrefix("#").toLong(16)
+        }.getOrDefault(0xFF3584E4)
+
+        fun parseEvent(calendarId: String, e: JSONObject): EventEntity? {
+            val id = e.optString("id").ifBlank { return null }
+            val zone = ZoneId.systemDefault()
+            val s = e.optJSONObject("start") ?: return null
+            val en = e.optJSONObject("end") ?: s
+            val allDay = s.has("date") && !s.has("dateTime")
+            fun ms(o: JSONObject): Long =
+                if (o.has("dateTime")) OffsetDateTime.parse(o.getString("dateTime")).toInstant().toEpochMilli()
+                else LocalDate.parse(o.getString("date")).atStartOfDay(zone).toInstant().toEpochMilli()
+            val attendees = e.optJSONArray("attendees") ?: JSONArray()
+            var self: String? = null
+            for (i in 0 until attendees.length()) {
+                val a = attendees.getJSONObject(i)
+                if (a.optBoolean("self")) self = a.optString("responseStatus", "needsAction")
+            }
+            val org = e.optJSONObject("organizer")
+            var meet = e.optString("hangoutLink")
+            if (meet.isBlank()) {
+                val eps = e.optJSONObject("conferenceData")?.optJSONArray("entryPoints")
+                if (eps != null) for (i in 0 until eps.length()) {
+                    val ep = eps.getJSONObject(i)
+                    if (ep.optString("entryPointType") == "video") { meet = ep.optString("uri"); break }
+                }
+            }
+            return EventEntity(
+                key = "$calendarId|$id",
+                calendarId = calendarId,
+                eventId = id,
+                title = e.optString("summary").ifBlank { "(bez naslova)" },
+                description = e.optString("description"),
+                location = e.optString("location"),
+                startMs = ms(s),
+                endMs = ms(en),
+                allDay = allDay,
+                status = e.optString("status", "confirmed"),
+                selfResponse = self,
+                organizerName = org?.optString("displayName")?.ifBlank { org.optString("email") } ?: "",
+                organizerSelf = org?.optBoolean("self") ?: false,
+                attendeesJson = attendees.toString(),
+                attachmentsJson = (e.optJSONArray("attachments") ?: JSONArray()).toString(),
+                meetLink = meet,
+                htmlLink = e.optString("htmlLink"),
+                updated = e.optString("updated"),
+                keyword = null,
+            )
+        }
+    }
+}

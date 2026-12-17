@@ -1,0 +1,118 @@
+package com.egredzija.gwork.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONArray
+
+/** Način prikaza obavijesti. */
+enum class NotifMode(val label: String) {
+    SYSTEM("Prati postavke sustava"),
+    BANNER("Baner u centru obavijesti"),
+    DOT("Samo točkica na ikoni"),
+    OFF("Isključeno");
+}
+
+/** Vrste obavijesti; svaka može naslijediti globalni način ili imati svoj. */
+enum class NotifKind(val label: String, val sub: String) {
+    REMINDER("Moji podsjetnici", "Osobni, samo na ovom uređaju"),
+    KEYWORD("Spomenut si", "Pronađena ključna riječ"),
+    INVITE("Nove pozivnice", "Stigla je pozivnica za potvrdu"),
+    CHANGE("Promjene događaja", "Pomaknut ili otkazan termin");
+}
+
+enum class ThemeMode(val label: String) { SYSTEM("Sustav"), LIGHT("Svijetla"), DARK("Tamna") }
+
+data class Settings(
+    val clientId: String = "",
+    val accountEmail: String = "",
+    val theme: ThemeMode = ThemeMode.SYSTEM,
+    val accent: Long = 0xFF3584E4,
+    val notifMode: NotifMode = NotifMode.SYSTEM,
+    val sound: Boolean = true,
+    val vibration: Boolean = true,
+    val kindModes: Map<NotifKind, NotifMode?> = emptyMap(),
+    val quietEnabled: Boolean = false,
+    val quietFrom: Int = 22 * 60,
+    val quietTo: Int = 7 * 60,
+    val keywords: List<String> = emptyList(),
+    val kwTitle: Boolean = true,
+    val kwDescription: Boolean = true,
+    val kwLocation: Boolean = false,
+    val kwWholeWords: Boolean = true,
+    val syncMinutes: Int = 30,
+    val wifiOnly: Boolean = false,
+    val hiddenCalendars: Set<String> = emptySet(),
+    val lastSync: Long = 0L,
+)
+
+class Prefs(context: Context) {
+    private val sp: SharedPreferences = context.getSharedPreferences("gwork", Context.MODE_PRIVATE)
+    private val _state = MutableStateFlow(load())
+    val state: StateFlow<Settings> = _state.asStateFlow()
+    val value: Settings get() = _state.value
+
+    private fun load(): Settings {
+        val kinds = NotifKind.entries.associateWith { k ->
+            sp.getString("kind_${k.name}", null)?.let { runCatching { NotifMode.valueOf(it) }.getOrNull() }
+        }
+        val kw = runCatching {
+            val a = JSONArray(sp.getString("keywords", "[]"))
+            List(a.length()) { a.getString(it) }
+        }.getOrDefault(emptyList())
+        return Settings(
+            clientId = sp.getString("clientId", "") ?: "",
+            accountEmail = sp.getString("accountEmail", "") ?: "",
+            theme = runCatching { ThemeMode.valueOf(sp.getString("theme", "SYSTEM")!!) }.getOrDefault(ThemeMode.SYSTEM),
+            accent = sp.getLong("accent", 0xFF3584E4),
+            notifMode = runCatching { NotifMode.valueOf(sp.getString("notifMode", "SYSTEM")!!) }.getOrDefault(NotifMode.SYSTEM),
+            sound = sp.getBoolean("sound", true),
+            vibration = sp.getBoolean("vibration", true),
+            kindModes = kinds,
+            quietEnabled = sp.getBoolean("quietEnabled", false),
+            quietFrom = sp.getInt("quietFrom", 22 * 60),
+            quietTo = sp.getInt("quietTo", 7 * 60),
+            keywords = kw,
+            kwTitle = sp.getBoolean("kwTitle", true),
+            kwDescription = sp.getBoolean("kwDescription", true),
+            kwLocation = sp.getBoolean("kwLocation", false),
+            kwWholeWords = sp.getBoolean("kwWholeWords", true),
+            syncMinutes = sp.getInt("syncMinutes", 30),
+            wifiOnly = sp.getBoolean("wifiOnly", false),
+            hiddenCalendars = sp.getStringSet("hiddenCalendars", emptySet())?.toSet() ?: emptySet(),
+            lastSync = sp.getLong("lastSync", 0L),
+        )
+    }
+
+    fun update(block: (Settings) -> Settings) {
+        val n = block(_state.value)
+        sp.edit().apply {
+            putString("clientId", n.clientId)
+            putString("accountEmail", n.accountEmail)
+            putString("theme", n.theme.name)
+            putLong("accent", n.accent)
+            putString("notifMode", n.notifMode.name)
+            putBoolean("sound", n.sound)
+            putBoolean("vibration", n.vibration)
+            NotifKind.entries.forEach { k ->
+                val m = n.kindModes[k]
+                if (m == null) remove("kind_${k.name}") else putString("kind_${k.name}", m.name)
+            }
+            putBoolean("quietEnabled", n.quietEnabled)
+            putInt("quietFrom", n.quietFrom)
+            putInt("quietTo", n.quietTo)
+            putString("keywords", JSONArray(n.keywords).toString())
+            putBoolean("kwTitle", n.kwTitle)
+            putBoolean("kwDescription", n.kwDescription)
+            putBoolean("kwLocation", n.kwLocation)
+            putBoolean("kwWholeWords", n.kwWholeWords)
+            putInt("syncMinutes", n.syncMinutes)
+            putBoolean("wifiOnly", n.wifiOnly)
+            putStringSet("hiddenCalendars", n.hiddenCalendars)
+            putLong("lastSync", n.lastSync)
+        }.apply()
+        _state.value = n
+    }
+}

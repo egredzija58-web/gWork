@@ -1,0 +1,122 @@
+package com.egredzija.gwork.ui
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.egredzija.gwork.repo
+import com.egredzija.gwork.ui.screens.AttachmentScreen
+import com.egredzija.gwork.ui.screens.CalendarScreen
+import com.egredzija.gwork.ui.screens.EventDetailScreen
+import com.egredzija.gwork.ui.screens.KeywordsScreen
+import com.egredzija.gwork.ui.screens.LoginScreen
+import com.egredzija.gwork.ui.screens.NewEventScreen
+import com.egredzija.gwork.ui.screens.NotificationsScreen
+import com.egredzija.gwork.ui.screens.SettingsScreen
+import com.egredzija.gwork.ui.theme.GWorkTheme
+import com.egredzija.gwork.ui.theme.LocalAdw
+
+fun enc(s: String): String = Uri.encode(s)
+
+class MainActivity : ComponentActivity() {
+    private val pendingEvent = mutableStateOf<String?>(null)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        pendingEvent.value = intent?.getStringExtra("eventKey")
+
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            registerForActivityResult(ActivityResultContracts.RequestPermission()) {}.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+
+        val repo = applicationContext.repo
+        setContent {
+            val settings by repo.prefs.state.collectAsStateWithLifecycle()
+            GWorkTheme(settings.theme, settings.accent) {
+                Box(Modifier.fillMaxSize().background(LocalAdw.current.window)) {
+                    val nav = rememberNavController()
+                    AppNav(nav, start = if (repo.auth.isSignedIn) "home" else "login")
+                    val pe by pendingEvent
+                    LaunchedEffect(pe) {
+                        pe?.let { if (repo.auth.isSignedIn) nav.navigate("event/${enc(it)}") }
+                        pendingEvent.value = null
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra("eventKey")?.let { pendingEvent.value = it }
+    }
+}
+
+@Composable
+fun AppNav(nav: NavHostController, start: String) {
+    NavHost(navController = nav, startDestination = start) {
+        composable("login") {
+            LoginScreen(onDone = { nav.navigate("home") { popUpTo("login") { inclusive = true } } })
+        }
+        composable("home") {
+            CalendarScreen(
+                openEvent = { nav.navigate("event/${enc(it)}") },
+                newEvent = { day -> nav.navigate("new/$day") },
+                openSettings = { nav.navigate("settings") },
+            )
+        }
+        composable("event/{key}") { e ->
+            val key = Uri.decode(e.arguments?.getString("key") ?: "")
+            EventDetailScreen(
+                key = key,
+                back = { nav.popBackStack() },
+                openAttachment = { idx -> nav.navigate("attachment/${enc(key)}/$idx") },
+            )
+        }
+        composable("attachment/{key}/{idx}") { e ->
+            AttachmentScreen(
+                key = Uri.decode(e.arguments?.getString("key") ?: ""),
+                index = e.arguments?.getString("idx")?.toIntOrNull() ?: 0,
+                back = { nav.popBackStack() },
+            )
+        }
+        composable("new/{day}") { e ->
+            NewEventScreen(day = e.arguments?.getString("day")?.toLongOrNull(), back = { nav.popBackStack() })
+        }
+        composable("settings") {
+            SettingsScreen(
+                back = { nav.popBackStack() },
+                openNotifications = { nav.navigate("notifications") },
+                openKeywords = { nav.navigate("keywords") },
+                signedOut = { nav.navigate("login") { popUpTo(0) } },
+            )
+        }
+        composable("notifications") { NotificationsScreen(back = { nav.popBackStack() }) }
+        composable("keywords") {
+            KeywordsScreen(back = { nav.popBackStack() }, openEvent = { nav.navigate("event/${enc(it)}") })
+        }
+    }
+}
