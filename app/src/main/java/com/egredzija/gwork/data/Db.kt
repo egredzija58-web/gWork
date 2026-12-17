@@ -1,6 +1,7 @@
 package com.egredzija.gwork.data
 
 import android.content.Context
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -22,6 +23,7 @@ data class CalendarEntity(
     val color: Long,
     val accessRole: String,
     val primary: Boolean,
+    @ColumnInfo(defaultValue = "[]") val defaultReminders: String = "[]",   // minute (popup)
 )
 
 @Entity(tableName = "events")
@@ -47,6 +49,7 @@ data class EventEntity(
     val htmlLink: String,
     val updated: String,
     val keyword: String?,                 // prva pronađena ključna riječ
+    @ColumnInfo(defaultValue = "default") val reminders: String = "default", // "default" ili JSON minuta
 )
 
 @Entity(tableName = "reminders")
@@ -102,6 +105,9 @@ interface EventDao {
 
     @Query("SELECT * FROM events WHERE calendarId = :cal AND endMs > :from AND startMs < :to")
     suspend fun inWindow(cal: String, from: Long, to: Long): List<EventEntity>
+
+    @Query("SELECT * FROM events WHERE status != 'cancelled' AND startMs > :from AND startMs < :to")
+    suspend fun startingBetween(from: Long, to: Long): List<EventEntity>
 
     @Query("SELECT COUNT(*) FROM events")
     suspend fun count(): Int
@@ -161,9 +167,17 @@ interface KeywordDao {
     suspend fun clear()
 }
 
+/** Čuva osobne podsjetnike pri nadogradnji s 0.1.10. */
+val MIGRATION_3_4 = object : androidx.room.migration.Migration(3, 4) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE calendars ADD COLUMN defaultReminders TEXT NOT NULL DEFAULT '[]'")
+        db.execSQL("ALTER TABLE events ADD COLUMN reminders TEXT NOT NULL DEFAULT 'default'")
+    }
+}
+
 @Database(
     entities = [CalendarEntity::class, EventEntity::class, LocalReminder::class, KeywordHit::class],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 abstract class AppDb : RoomDatabase() {
@@ -175,6 +189,7 @@ abstract class AppDb : RoomDatabase() {
     companion object {
         fun create(context: Context): AppDb =
             Room.databaseBuilder(context, AppDb::class.java, "gwork.db")
+                .addMigrations(MIGRATION_3_4)
                 .fallbackToDestructiveMigration()
                 .build()
     }

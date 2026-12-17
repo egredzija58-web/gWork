@@ -88,6 +88,7 @@ class Repository(
             db.calendars().deleteOthers(keep)
             db.events().deleteCalendarsNotIn(keep)
             prefs.update { it.copy(lastSync = System.currentTimeMillis()) }
+            runCatching { scheduleGoogleReminders() }
             _lastError.value = errors.takeIf { it.isNotEmpty() }?.joinToString("; ")
             if (errors.size == accounts.size) Result.failure(IllegalStateException(errors.joinToString("; "))) else Result.success(Unit)
         } finally {
@@ -107,6 +108,7 @@ class Repository(
         val knownHits = db.keywords().keys().toSet()
         val newHits = mutableListOf<KeywordHit>()
         val suffix = if (multi) " · ${acc.short}" else ""
+        val announced = mutableSetOf<String>()
         for (cal in cals) {
             val old = db.events().inWindow(cal.id, from.toEpochMilli(), to.toEpochMilli()).associateBy { it.key }
             val fresh = api.events(cal, from, to).map { e ->
@@ -116,7 +118,7 @@ class Repository(
                 }
                 e.copy(keyword = kw)
             }
-            if (!firstSync) notifyChanges(old, fresh, suffix)
+            if (!firstSync) notifyChanges(old, fresh, suffix, announced, cal.id)
             db.events().replaceWindow(cal.id, from.toEpochMilli(), to.toEpochMilli(), fresh)
         }
         if (newHits.isNotEmpty()) {
@@ -130,14 +132,19 @@ class Repository(
         }
     }
 
-    private fun notifyChanges(old: Map<String, EventEntity>, fresh: List<EventEntity>, suffix: String) {
+    private fun notifyChanges(old: Map<String, EventEntity>, fresh: List<EventEntity>, suffix: String, announced: MutableSet<String>, calKey: String) {
         val now = System.currentTimeMillis()
         val freshKeys = fresh.associateBy { it.key }
+        val s = prefs.value
+        val visible = calKey !in s.hiddenCalendars && s.accounts.firstOrNull { calKey.startsWith(it.id + "|") }?.visible != false
         for (e in fresh) {
             if (e.endMs < now) continue
             val prev = old[e.key]
             if (prev == null && e.selfResponse == "needsAction") {
                 Notifier.show(ctx, prefs, NotifKind.INVITE, e.key.hashCode(), "Nova pozivnica", "${e.title} · ${fmtWhen(e.startMs)}$suffix", e.key)
+            } else if (prev == null && visible && e.startMs < now + 90L * 86_400_000 && announced.add(calKey + "|" + e.title)) {
+                // Ponavljajući događaj javi samo jednom (po naslovu u istoj sinkronizaciji).
+                Notifier.show(ctx, prefs, NotifKind.NEW_EVENT, e.key.hashCode() + 3, "Novi događaj: ${e.title}", fmtWhen(e.startMs) + (if (e.location.isNotBlank()) " · ${e.location}" else "") + suffix, e.key)
             } else if (prev != null && prev.selfResponse == "accepted" &&
                 (prev.startMs != e.startMs || prev.endMs != e.endMs || e.status == "cancelled")
             ) {
@@ -220,6 +227,48 @@ class Repository(
         val pi = reminderIntent(id)
         if (am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
         else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+    }
+
+    // ---------- Podsjetnici iz Google kalendara (npr. 10 min prije) ----------
+
+    private fun minutesOf(json: String): List<Int> = runCatching {
+        val a = JSONArray(json); List(a.length()) { a.getInt(it) }
+    }.getOrDefault(emptyList())
+
+    private fun googleIntent(id: Int, key: String, minutes: Int): PendingIntent = PendingIntent.getBroadcast(
+        ctx, id,
+        Intent(ctx, com.egredzija.gwork.sync.CalendarReminderReceiver::class.java)
+            .setData(android.net.Uri.parse("gwork://grem/$id"))
+            .putExtra("eventKey", key).putExtra("minutes", minutes),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    /** Zakazuje Googleove podsjetnike za događaje u sljedeća 3 dana (osvježava se pri svakoj sinkronizaciji). */
+    suspend fun scheduleGoogleReminders() = withContext(Dispatchers.IO) {
+        val s = prefs.value
+        val now = System.currentTimeMillis()
+        val cals = db.calendars().allNow().associateBy { it.id }
+        val wanted = mutableMapOf<Int, Triple<Long, String, Int>>()
+        for (e in db.events().startingBetween(now, now + 3L * 86_400_000)) {
+            if (e.calendarId in s.hiddenCalendars) continue
+            if (s.accounts.firstOrNull { it.id == e.accountId }?.visible == false) continue
+            if (e.selfResponse == "declined") continue
+            val mins = if (e.reminders == "default") minutesOf(cals[e.calendarId]?.defaultReminders ?: "[]") else minutesOf(e.reminders)
+            for (m in mins.distinct().take(5)) {
+                val at = e.startMs - m * 60_000L
+                if (at > now) wanted[(e.key + "|" + m).hashCode()] = Triple(at, e.key, m)
+            }
+        }
+        val sp = ctx.getSharedPreferences("gwork_grem", Context.MODE_PRIVATE)
+        val prev = sp.getStringSet("ids", emptySet())!!.mapNotNull { it.toIntOrNull() }
+        val am = alarmManager()
+        prev.filter { it !in wanted.keys }.forEach { id -> am.cancel(googleIntent(id, "", 0)) }
+        wanted.forEach { (id, t) ->
+            val pi = googleIntent(id, t.second, t.third)
+            if (am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t.first, pi)
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t.first, pi)
+        }
+        sp.edit().putStringSet("ids", wanted.keys.map { it.toString() }.toSet()).apply()
     }
 
     // ---------- Odgovori i događaji ----------

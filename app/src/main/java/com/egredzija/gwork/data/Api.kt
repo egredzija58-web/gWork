@@ -63,6 +63,7 @@ class Api(private val auth: AuthManager) {
                     color = parseColor(c.optString("backgroundColor", "#3584e4")),
                     accessRole = c.optString("accessRole", "reader"),
                     primary = c.optBoolean("primary", false),
+                    defaultReminders = popupMinutes(c.optJSONArray("defaultReminders")),
                 )
             }
             page = o.optString("nextPageToken").ifBlank { null }
@@ -168,6 +169,15 @@ class Api(private val auth: AuthManager) {
     companion object {
         fun enc(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
+        fun popupMinutes(a: JSONArray?): String {
+            val out = JSONArray()
+            if (a != null) for (i in 0 until a.length()) {
+                val o = a.getJSONObject(i)
+                if (o.optString("method", "popup") == "popup") out.put(o.optInt("minutes", 10))
+            }
+            return out.toString()
+        }
+
         fun parseColor(hex: String): Long = runCatching {
             0xFF000000 or hex.removePrefix("#").toLong(16)
         }.getOrDefault(0xFF3584E4)
@@ -218,6 +228,9 @@ class Api(private val auth: AuthManager) {
                 htmlLink = e.optString("htmlLink"),
                 updated = e.optString("updated"),
                 keyword = null,
+                reminders = e.optJSONObject("reminders").let { r ->
+                    if (r == null || r.optBoolean("useDefault", true)) "default" else popupMinutes(r.optJSONArray("overrides"))
+                },
             )
         }
     }

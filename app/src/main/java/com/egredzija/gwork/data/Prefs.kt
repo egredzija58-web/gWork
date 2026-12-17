@@ -18,6 +18,8 @@ enum class NotifMode(val label: String) {
 /** Vrste obavijesti; svaka može naslijediti globalni način ili imati svoj. */
 enum class NotifKind(val label: String, val sub: String) {
     REMINDER("Moji podsjetnici", "Osobni, samo na ovom uređaju"),
+    CAL_REMINDER("Podsjetnici iz kalendara", "Kao u Google kalendaru, npr. 10 min prije"),
+    NEW_EVENT("Novi događaji", "Netko je dodao događaj u kalendar"),
     KEYWORD("Spomenut si", "Pronađena ključna riječ"),
     INVITE("Nove pozivnice", "Stigla je pozivnica za potvrdu"),
     CHANGE("Promjene događaja", "Pomaknut ili otkazan termin");

@@ -64,12 +64,42 @@ class ReminderReceiver : BroadcastReceiver() {
     }
 }
 
+/** Okida podsjetnik postavljen u Google kalendaru (npr. 10 min prije početka). */
+class CalendarReminderReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val key = intent.getStringExtra("eventKey") ?: return
+        val minutes = intent.getIntExtra("minutes", 0)
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val repo = context.repo
+                val ev = repo.db.events().byKeyNow(key) ?: return@launch
+                if (ev.status == "cancelled") return@launch
+                val whenTxt = when {
+                    minutes <= 0 -> "Počinje sada"
+                    minutes < 60 -> "Za $minutes min"
+                    minutes % 1440 == 0 -> "Za ${minutes / 1440} d"
+                    minutes % 60 == 0 -> "Za ${minutes / 60} h"
+                    else -> "Za ${minutes / 60} h ${minutes % 60} min"
+                }
+                val text = "$whenTxt · ${Repository.fmtWhen(ev.startMs)}" + if (ev.location.isNotBlank()) " · ${ev.location}" else ""
+                Notifier.show(context, repo.prefs, NotifKind.CAL_REMINDER, (key + "|" + minutes).hashCode(), ev.title, text, key)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+}
+
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
-            try { context.repo.rescheduleAll() } finally { pending.finish() }
+            try {
+                context.repo.rescheduleAll()
+                runCatching { context.repo.scheduleGoogleReminders() }
+            } finally { pending.finish() }
         }
     }
 }
