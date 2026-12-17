@@ -73,6 +73,7 @@ class MainActivity : ComponentActivity() {
                 Box(Modifier.fillMaxSize().background(LocalAdw.current.window)) {
                     val nav = rememberNavController()
                     AppNav(nav, start = if (repo.activeAccounts().isNotEmpty()) "home" else "login")
+                    com.egredzija.gwork.ui.TimeWheelHost()
                     val pe by pendingEvent
                     LaunchedEffect(pe) {
                         pe?.let { if (repo.auth.hasAnyAccount) nav.navigate("event/${enc(it)}") }

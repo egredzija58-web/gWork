@@ -1,6 +1,6 @@
 package com.egredzija.gwork.ui.screens
 
-import android.app.TimePickerDialog
+import com.egredzija.gwork.ui.showTimeWheel
 import android.content.Intent
 import android.provider.Settings as AndroidSettings
 import androidx.compose.foundation.background
@@ -312,7 +312,7 @@ fun NotificationsScreen(back: () -> Unit) {
     val s by repo.prefs.state.collectAsStateWithLifecycle()
 
     fun pickTime(min: Int, set: (Int) -> Unit) =
-        TimePickerDialog(ctx, { _, h, m -> set(h * 60 + m) }, min / 60, min % 60, true).show()
+        showTimeWheel(min / 60, min % 60) { h, m -> set(h * 60 + m) }
 
     Page("Obavijesti", back) {
         Group("Način prikaza") {

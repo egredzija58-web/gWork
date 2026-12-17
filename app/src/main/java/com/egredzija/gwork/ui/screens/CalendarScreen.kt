@@ -334,7 +334,7 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
                 CalView.YEAR -> YearView(sel.year, events) { m -> setSel(m.atDay(1)); view = CalView.MONTH }
             }
             SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).padding(12.dp)) { data ->
-                if (data.visuals.actionLabel == null) androidx.compose.material3.Snackbar(data)
+                if (data.visuals.actionLabel == null) InfoSnack(data.visuals.message)
                 else SavedSnack(data.visuals.message, onOk = { data.dismiss() }, onShow = { data.performAction() })
             }
         }
@@ -435,6 +435,21 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
 
 private suspend fun snackText(snack: SnackbarHostState, msg: String) {
     snack.showSnackbar(message = msg, actionLabel = null, duration = SnackbarDuration.Short)
+}
+
+/** Kratka obavijest (npr. „Događaj obrisan”) – tamna podloga, bijeli tekst, dobro čitljivo. */
+@Composable
+fun InfoSnack(message: String) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFF3A3A3F)).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(32.dp).clip(CircleShape).background(Color(0xFF2EC27E)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(message, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
 }
 
 @Composable
@@ -575,7 +590,7 @@ private fun MonthView(
     val days = remember(month) { (1..month.lengthOfMonth()).map { month.atDay(it) } }
     // Popis: 0 = gornji razmak (s tipkom „Prethodni mjesec”), 1..n = dani, n+1 = donji razmak (s tipkom „Sljedeći mjesec”).
     // Popis nema contentPadding, pa su položaji stavki mjereni od vrha popisa; traka je na bandTop.
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (sel.dayOfMonth - 1).coerceAtLeast(0))
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = sel.dayOfMonth)
     var programmatic by remember { mutableStateOf(false) }
     val selRef = rememberUpdatedState(sel)
     val onSelectRef = rememberUpdatedState(onSelect)
@@ -605,7 +620,7 @@ private fun MonthView(
     val snapProvider = remember(listState, bandTopPx) {
         object : androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider {
             override fun calculateSnapOffset(velocity: Float): Float {
-                val dayItems = listState.layoutInfo.visibleItemsInfo.filter { it.key is Long }
+                val dayItems = listState.layoutInfo.visibleItemsInfo.filter { it.key is Long || it.key == "prev" || it.key == "next" }
                 val target = dayItems.minByOrNull { kotlin.math.abs(it.offset - bandTopPx) } ?: return 0f
                 return target.offset - bandTopPx
             }
@@ -615,14 +630,22 @@ private fun MonthView(
 
     // Dan koji prelazi traku postaje označen u mreži, uz kratku vibraciju.
     LaunchedEffect(listState) {
+        var lastBandKey: Any? = null
         snapshotFlow {
             val y = bandTopPx + hitPx
             val hit = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.offset <= y && it.offset + it.size > y }
             hit?.key to listState.isScrollInProgress
         }.collect { (key, scrolling) ->
-            if (scrolling && !programmatic && key is Long) {
-                val d = LocalDate.ofEpochDay(key)
-                if (d != selRef.value) { onSelectRef.value(d); tick(ctx) }
+            if (!scrolling || programmatic) { if (key != null) lastBandKey = key }
+            else {
+                if ((key is Long || key == "prev" || key == "next") && key != lastBandKey) {
+                    tick(ctx)
+                    lastBandKey = key
+                    if (key is Long) {
+                        val d = LocalDate.ofEpochDay(key)
+                        if (d != selRef.value) onSelectRef.value(d)
+                    }
+                }
             }
         }
     }
@@ -630,18 +653,22 @@ private fun MonthView(
     val selKey = sel.toEpochDay()
     var selHeight by remember { mutableStateOf(56.dp) }
     LaunchedEffect(listState, selKey) {
-        snapshotFlow { listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == selKey }?.size ?: 0 }
-            .collect { px -> if (px > 0) selHeight = with(density) { px.toDp() } }
+        snapshotFlow {
+            val items = listState.layoutInfo.visibleItemsInfo
+            val y = bandTopPx + hitPx
+            val inBand = items.firstOrNull { it.offset <= y && it.offset + it.size > y && (it.key == "prev" || it.key == "next") }
+            (inBand ?: items.firstOrNull { it.key == selKey })?.size ?: 0
+        }.collect { px -> if (px > 0) selHeight = with(density) { px.toDp() } }
     }
     val bandHeight by androidx.compose.animation.core.animateDpAsState(selHeight, label = "band")
     // Pri otvaranju: odabrani dan odmah u traci.
     LaunchedEffect(Unit) {
         snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it > 0 }
-        scrollDayToBand(sel.dayOfMonth, animate = false)
+        scrollDayToBand(sel.dayOfMonth + 1, animate = false)
     }
     // Dodir na dan u mreži ili „Danas” -> dan klizne u traku.
     LaunchedEffect(sel) {
-        if (!listState.isScrollInProgress && !programmatic) scrollDayToBand(sel.dayOfMonth, animate = true)
+        if (!listState.isScrollInProgress && !programmatic) scrollDayToBand(sel.dayOfMonth + 1, animate = true)
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -712,11 +739,10 @@ private fun MonthView(
                 .background(if (c.dark) Color(0x40000000) else Color(0x12000006)),
         )
         LazyColumn(state = listState, flingBehavior = fling, modifier = Modifier.fillMaxSize()) {
-            item(key = "top") {
-                Box(Modifier.fillMaxWidth().height(bandTop), contentAlignment = Alignment.BottomCenter) {
-                    val pm = month.minusMonths(1)
-                    MonthJump("Prethodni mjesec · ${Hr.monthsNom[pm.monthValue - 1]}", forward = false) { stepMonth(-1) }
-                }
+            item(key = "top") { Spacer(Modifier.fillMaxWidth().height(bandTop)) }
+            item(key = "prev") {
+                val pm = month.minusMonths(1)
+                MonthJump("Prethodni mjesec · ${Hr.monthsNom[pm.monthValue - 1]}", forward = false) { stepMonth(-1) }
             }
             itemsIndexed(days, key = { _, d -> d.toEpochDay() }) { _, d ->
                 val list = eventsOn(events, d)
@@ -747,13 +773,12 @@ private fun MonthView(
                     }
                 }
             }
-            item(key = "bottom") {
-                // Dovoljno prostora da i zadnji dan može sjesti u traku.
-                Column(Modifier.fillMaxWidth().height((viewportH - bandTop).coerceAtLeast(120.dp))) {
-                    val nm = month.plusMonths(1)
-                    MonthJump("Sljedeći mjesec · ${Hr.monthsNom[nm.monthValue - 1]}", forward = true) { stepMonth(1) }
-                }
+            item(key = "next") {
+                val nm = month.plusMonths(1)
+                MonthJump("Sljedeći mjesec · ${Hr.monthsNom[nm.monthValue - 1]}", forward = true) { stepMonth(1) }
             }
+            // Dovoljno prostora da i tipka „Sljedeći mjesec” može sjesti u traku.
+            item(key = "bottom") { Spacer(Modifier.fillMaxWidth().height((viewportH - bandTop - 68.dp).coerceAtLeast(0.dp))) }
         }
         }
     }

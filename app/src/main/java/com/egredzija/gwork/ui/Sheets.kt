@@ -1,7 +1,6 @@
 package com.egredzija.gwork.ui
 
 import android.app.DatePickerDialog
-import android.app.TimePickerDialog
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -233,9 +232,9 @@ fun ReminderSheet(e: EventEntity, onDismiss: () -> Unit, onSaved: (Long) -> Unit
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Vrijeme", fontSize = 12.sp, color = c.dim)
                     FieldButton(fmtTime(atLdt)) {
-                        TimePickerDialog(ctx, { _, h, min ->
+                        showTimeWheel(atLdt.hour, atLdt.minute) { h, min ->
                             at = atLdt.withHour(h).withMinute(min).atZone(zoneId).toInstant().toEpochMilli(); label = "Prilagođeno"
-                        }, atLdt.hour, atLdt.minute, true).show()
+                        }
                     }
                 }
             }

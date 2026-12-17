@@ -1,7 +1,7 @@
 package com.egredzija.gwork.ui.screens
 
 import android.app.DatePickerDialog
-import android.app.TimePickerDialog
+import com.egredzija.gwork.ui.showTimeWheel
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -423,10 +423,10 @@ private fun ReminderDialog(e: EventEntity, onDismiss: () -> Unit, onPick: (Long,
                     modifier = Modifier.fillMaxWidth().clickable {
                         val now = LocalDateTime.now()
                         DatePickerDialog(ctx, { _, y, m, d ->
-                            TimePickerDialog(ctx, { _, h, min ->
+                            showTimeWheel(now.hour, now.minute) { h, min ->
                                 val at = LocalDateTime.of(y, m + 1, d, h, min).atZone(zoneId).toInstant().toEpochMilli()
                                 onPick(at, "Prilagođeno")
-                            }, now.hour, now.minute, true).show()
+                            }
                         }, now.year, now.monthValue - 1, now.dayOfMonth).show()
                     }.padding(vertical = 12.dp))
             }
@@ -594,7 +594,7 @@ fun NewEventScreen(day: Long?, account: String?, back: () -> Unit) {
     fun pickDate(t: LocalDateTime, set: (LocalDateTime) -> Unit) =
         DatePickerDialog(ctx, { _, y, m, d -> set(t.withYear(y).withMonth(m + 1).withDayOfMonth(d)) }, t.year, t.monthValue - 1, t.dayOfMonth).show()
     fun pickTime(t: LocalDateTime, set: (LocalDateTime) -> Unit) =
-        TimePickerDialog(ctx, { _, h, min -> set(t.withHour(h).withMinute(min)) }, t.hour, t.minute, true).show()
+        showTimeWheel(t.hour, t.minute) { h, min -> set(t.withHour(h).withMinute(min)) }
 
     saveError?.let { msg ->
         AlertDialog(
