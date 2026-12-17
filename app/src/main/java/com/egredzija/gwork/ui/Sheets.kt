@@ -34,6 +34,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.AttachFile
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.NotificationsNone
@@ -525,5 +527,52 @@ private fun ActionLine(icon: ImageVector, text: String, color: Color, onClick: (
         Icon(icon, null, tint = color, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Text(text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = color)
+    }
+}
+
+// ---------------- Sudionik: kopiraj adresu / pošalji mail ----------------
+
+/** Otvori aplikaciju za e-poštu s upisanim primateljima i naslovom. */
+fun mailTo(ctx: Context, emails: List<String>, subject: String) {
+    val to = emails.filter { it.isNotBlank() }.distinct()
+    if (to.isEmpty()) return
+    val i = android.content.Intent(android.content.Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
+        putExtra(android.content.Intent.EXTRA_EMAIL, to.toTypedArray())
+        putExtra(android.content.Intent.EXTRA_SUBJECT, subject)
+    }
+    runCatching { ctx.startActivity(android.content.Intent.createChooser(i, "Pošalji mail").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        .onFailure { android.widget.Toast.makeText(ctx, "Nema aplikacije za e-poštu", android.widget.Toast.LENGTH_SHORT).show() }
+}
+
+/** Kopiraj tekst u međuspremnik i kratko potvrdi. */
+fun copyText(ctx: Context, label: String, text: String, toast: String) {
+    val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
+    cm.setPrimaryClip(android.content.ClipData.newPlainText(label, text))
+    // Android 13+ sam prikaže potvrdu kopiranja.
+    if (android.os.Build.VERSION.SDK_INT < 33) android.widget.Toast.makeText(ctx, toast, android.widget.Toast.LENGTH_SHORT).show()
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PersonSheet(name: String, email: String, subject: String, onDismiss: () -> Unit) {
+    val c = LocalAdw.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = c.header) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)) {
+                Box(Modifier.size(40.dp).clip(CircleShape).background(c.accent.copy(alpha = 0.8f)), contentAlignment = Alignment.Center) {
+                    Text(name.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                }
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(name, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (email != name) Text(email, fontSize = 14.sp, color = c.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            ActionLine(Icons.Outlined.Email, "Pošalji mail", c.text) { onDismiss(); mailTo(ctx, listOf(email), subject) }
+            ActionLine(Icons.Outlined.ContentCopy, "Kopiraj adresu", c.text) {
+                copyText(ctx, "E-pošta", email, "Adresa kopirana"); onDismiss()
+            }
+        }
     }
 }

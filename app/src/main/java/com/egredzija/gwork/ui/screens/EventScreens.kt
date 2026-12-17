@@ -40,6 +40,11 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.AttachFile
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Email
+import com.egredzija.gwork.ui.PersonSheet
+import com.egredzija.gwork.ui.mailTo
+import com.egredzija.gwork.ui.copyText
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.NotificationsNone
@@ -287,15 +292,19 @@ fun EventDetailScreen(key: String, back: () -> Unit, openAttachment: (Int) -> Un
 
             // Sudionici
             val people = e.attendees()
+            var person by remember { mutableStateOf<com.egredzija.gwork.data.Attendee?>(null) }
             if (people.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SectionTitle("Sudionici (${people.size})")
                     BoxedList {
                         people.forEachIndexed { i, p ->
                             if (i > 0) RowSeparator()
+                            val showEmail = p.email.isNotBlank() && p.email != p.name
                             ActionRow(
                                 title = if (p.self) "Ti" else p.name,
-                                subtitle = if (p.organizer) "Organizator" else null,
+                                subtitle = listOfNotNull(if (p.organizer) "Organizator" else null, if (showEmail) p.email else null)
+                                    .joinToString(" · ").ifBlank { null },
+                                onClick = if (!p.self && p.email.isNotBlank()) ({ person = p }) else null,
                                 leading = {
                                     Box(Modifier.size(32.dp).clip(CircleShape).background(c.accent.copy(alpha = 0.8f)), contentAlignment = Alignment.Center) {
                                         Text(p.name.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -308,8 +317,20 @@ fun EventDetailScreen(key: String, back: () -> Unit, openAttachment: (Int) -> Un
                             )
                         }
                     }
+                    val others = people.filter { !it.self && it.email.isNotBlank() }.map { it.email }
+                    if (others.isNotEmpty()) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            PillAction(Icons.Outlined.Email, if (others.size > 1) "Mail svima" else "Pošalji mail", Modifier.weight(1f)) {
+                                mailTo(ctx, others, e.title)
+                            }
+                            PillAction(Icons.Outlined.ContentCopy, if (others.size > 1) "Kopiraj adrese" else "Kopiraj adresu", Modifier.weight(1f)) {
+                                copyText(ctx, "E-pošta", others.joinToString(", "), if (others.size > 1) "Adrese kopirane" else "Adresa kopirana")
+                            }
+                        }
+                    }
                 }
             }
+            person?.let { p -> PersonSheet(p.name, p.email, e.title) { person = null } }
 
             // Opis
             if (e.description.isNotBlank()) {
@@ -711,5 +732,19 @@ private fun ColorChoice(color: Color, selected: Boolean, name: String, onClick: 
         Box(Modifier.size(30.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
             if (selected) Icon(Icons.Filled.Check, name, tint = Color.White, modifier = Modifier.size(18.dp))
         }
+    }
+}
+
+
+@Composable
+private fun PillAction(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, modifier: Modifier, onClick: () -> Unit) {
+    val c = LocalAdw.current
+    Row(
+        modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).background(c.button).clickable(onClick = onClick).padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+    ) {
+        Icon(icon, null, tint = c.text, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(text, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = c.text, maxLines = 1)
     }
 }
