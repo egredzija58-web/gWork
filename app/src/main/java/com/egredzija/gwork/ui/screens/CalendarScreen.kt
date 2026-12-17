@@ -7,7 +7,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -539,13 +541,31 @@ private fun MonthView(
     val onSelectRef = rememberUpdatedState(onSelect)
 
     // Skrolanje popisa -> dan koji prelazi zatamnjenu traku postaje označen u mreži (uz kratku vibraciju).
+    // Koordinate stavki: 0 = gornji rub trake (popis ima gornji razmak jednak položaju trake).
     val ctx = LocalContext.current
     val bandTop = 96.dp
-    val bandH = 72.dp
-    val bandCenterPx = with(LocalDensity.current) { (bandH / 2).toPx() }
+    val density = LocalDensity.current
+    val hitPx = with(density) { 22.dp.toPx() }
+
+    /** Pomakni popis tako da gornji rub stavke idx bude točno na gornjem rubu trake. */
+    suspend fun alignTo(idx: Int, animate: Boolean) {
+        programmatic = true
+        try {
+            var info = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == idx }
+            if (info == null) {
+                listState.scrollToItem(idx)
+                info = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == idx }
+            }
+            val off = info?.offset ?: 0
+            if (off != 0) { if (animate) listState.animateScrollBy(off.toFloat()) else listState.scrollBy(off.toFloat()) }
+        } finally {
+            programmatic = false
+        }
+    }
+
     LaunchedEffect(listState) {
         snapshotFlow {
-            val hit = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.offset <= bandCenterPx && it.offset + it.size > bandCenterPx }
+            val hit = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.offset <= hitPx && it.offset + it.size > hitPx }
             hit?.key to listState.isScrollInProgress
         }.collect { (key, scrolling) ->
             if (scrolling && !programmatic && key is Long) {
@@ -554,36 +574,24 @@ private fun MonthView(
             }
         }
     }
-    // Kad skrolanje stane, poravnaj odabrani dan točno u traku.
+    // Kad prst pusti i skrolanje stane, odabrani dan sjedne točno u traku.
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress }.collect { scrolling ->
-            if (!scrolling && !programmatic) {
-                val idx = selRef.value.dayOfMonth
-                val info = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == idx }
-                if (info == null || info.offset != 0) {
-                    programmatic = true
-                    try { listState.animateScrollToItem(idx) } finally { programmatic = false }
-                }
-            }
+            if (!scrolling && !programmatic) alignTo(selRef.value.dayOfMonth, animate = true)
         }
     }
-    // Traka je visoka kao odabrani dan (najmanje 72 dp).
+    // Traka je točno visoka kao odabrani dan.
     val selKey = sel.toEpochDay()
-    val density = LocalDensity.current
-    var selHeight by remember { mutableStateOf(0.dp) }
+    var selHeight by remember { mutableStateOf(56.dp) }
     LaunchedEffect(listState, selKey) {
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == selKey }?.size ?: 0 }
             .collect { px -> if (px > 0) selHeight = with(density) { px.toDp() } }
     }
-    val bandHeight by androidx.compose.animation.core.animateDpAsState(maxOf(bandH, selHeight), label = "band")
-    LaunchedEffect(Unit) { listState.scrollToItem(sel.dayOfMonth) }
+    val bandHeight by androidx.compose.animation.core.animateDpAsState(selHeight, label = "band")
+    LaunchedEffect(Unit) { alignTo(sel.dayOfMonth, animate = false) }
     // Odabir dana u mreži -> skrolaj popis na taj dan
     LaunchedEffect(sel) {
-        val idx = sel.dayOfMonth
-        if (listState.firstVisibleItemIndex != idx && !listState.isScrollInProgress) {
-            programmatic = true
-            try { listState.animateScrollToItem(idx) } finally { programmatic = false }
-        }
+        if (!listState.isScrollInProgress) alignTo(sel.dayOfMonth, animate = true)
     }
 
     Column(Modifier.fillMaxSize()) {
