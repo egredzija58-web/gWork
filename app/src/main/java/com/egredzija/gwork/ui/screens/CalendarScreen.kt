@@ -532,7 +532,7 @@ private fun MonthView(
     val gridStart = month.atDay(1).mondayOfWeek()
     val today = LocalDate.now()
     val days = remember(month) { (1..month.lengthOfMonth()).map { month.atDay(it) } }
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = sel.dayOfMonth - 1)
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = sel.dayOfMonth)
     var programmatic by remember { mutableStateOf(false) }
     val selRef = rememberUpdatedState(sel)
     val onSelectRef = rememberUpdatedState(onSelect)
@@ -541,13 +541,13 @@ private fun MonthView(
     // Samo kad korisnik sam skrola (ne pri otvaranju), označi dan s vrha popisa.
     LaunchedEffect(listState) {
         snapshotFlow { listState.firstVisibleItemIndex to listState.isScrollInProgress }.collect { (i, scrolling) ->
-            if (scrolling && !programmatic) days.getOrNull(i)?.let { if (it != selRef.value) onSelectRef.value(it) }
+            if (scrolling && !programmatic) days.getOrNull((i - 1).coerceAtLeast(0))?.let { if (it != selRef.value) onSelectRef.value(it) }
         }
     }
-    LaunchedEffect(Unit) { listState.scrollToItem((sel.dayOfMonth - 1).coerceAtLeast(0)) }
+    LaunchedEffect(Unit) { listState.scrollToItem(sel.dayOfMonth) }
     // Odabir dana u mreži -> skrolaj popis na taj dan
     LaunchedEffect(sel) {
-        val idx = sel.dayOfMonth - 1
+        val idx = sel.dayOfMonth
         if (listState.firstVisibleItemIndex != idx && !listState.isScrollInProgress) {
             programmatic = true
             try { listState.animateScrollToItem(idx) } finally { programmatic = false }
@@ -615,6 +615,10 @@ private fun MonthView(
         HorizontalDivider(color = if (c.dark) Color(0x24FFFFFF) else Color(0x24000006), thickness = 1.dp, modifier = Modifier.padding(top = 12.dp))
 
         LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth()) {
+            item(key = "prev") {
+                val pm = month.minusMonths(1)
+                MonthJump("Prethodni mjesec · ${Hr.monthsNom[pm.monthValue - 1]}", forward = false) { stepMonth(-1) }
+            }
             itemsIndexed(days, key = { _, d -> d.toEpochDay() }) { _, d ->
                 val list = eventsOn(events, d)
                 val isSel = d == sel
@@ -637,7 +641,11 @@ private fun MonthView(
                     }
                 }
             }
-            item { Spacer(Modifier.height(420.dp)) }
+            item(key = "next") {
+                val nm = month.plusMonths(1)
+                MonthJump("Sljedeći mjesec · ${Hr.monthsNom[nm.monthValue - 1]}", forward = true) { stepMonth(1) }
+            }
+            item { Spacer(Modifier.height(360.dp)) }
         }
     }
 }
@@ -951,5 +959,20 @@ private fun YearView(year: Int, events: List<EventEntity>, openMonth: (YearMonth
                 }
             }
         }
+    }
+}
+
+
+@Composable
+private fun MonthJump(text: String, forward: Boolean, onClick: () -> Unit) {
+    val c = LocalAdw.current
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp).height(48.dp)
+            .clip(RoundedCornerShape(24.dp)).background(c.button).clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+    ) {
+        if (!forward) Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = c.text)
+        Text(text, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, modifier = Modifier.padding(horizontal = 6.dp))
+        if (forward) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.text)
     }
 }
