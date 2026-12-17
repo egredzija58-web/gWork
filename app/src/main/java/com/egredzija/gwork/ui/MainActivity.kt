@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -52,7 +53,7 @@ class MainActivity : ComponentActivity() {
     private val pendingEvent = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val splash = androidx.core.splashscreen.SplashScreen.installSplashScreen(this)
+        val splash = installSplashScreen()
         if (savedInstanceState == null) Startup.coldStart = android.os.SystemClock.elapsedRealtime()
         splash.setKeepOnScreenCondition { Startup.splashVisible() }
         super.onCreate(savedInstanceState)
