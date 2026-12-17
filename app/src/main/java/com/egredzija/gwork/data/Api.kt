@@ -5,6 +5,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -104,6 +106,7 @@ class Api(private val auth: AuthManager) {
     suspend fun createEvent(
         cal: CalendarEntity, title: String, location: String, description: String,
         allDay: Boolean, start: java.time.LocalDateTime, end: java.time.LocalDateTime,
+        attachments: JSONArray = JSONArray(),
     ) {
         val zone = ZoneId.systemDefault()
         fun point(t: java.time.LocalDateTime, isEnd: Boolean): JSONObject =
@@ -115,7 +118,30 @@ class Api(private val auth: AuthManager) {
             .put("description", description)
             .put("start", point(start, false))
             .put("end", point(end, true))
-        call(cal.accountId, Request.Builder().url("$base/calendars/${enc(cal.gId)}/events").post(o.toString().toRequestBody(json)))
+        if (attachments.length() > 0) o.put("attachments", attachments)
+        call(cal.accountId, Request.Builder().url("$base/calendars/${enc(cal.gId)}/events?supportsAttachments=true").post(o.toString().toRequestBody(json)))
+    }
+
+    /** Sprema datoteku na Google Drive računa i vraća podatke za prilog događaja. */
+    suspend fun uploadToDrive(acc: String, file: File, mime: String): JSONObject {
+        val meta = JSONObject().put("name", file.name).toString()
+        val body = MultipartBody.Builder().setType("multipart/related".toMediaType())
+            .addPart(meta.toRequestBody(json))
+            .addPart(file.asRequestBody(mime.toMediaType()))
+            .build()
+        val url = "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,webViewLink,iconLink"
+        val r = try {
+            JSONObject(call(acc, Request.Builder().url(url).post(body)))
+        } catch (e: ApiException) {
+            if (e.code == 403 || e.code == 401) throw ApiException(e.code, "Nema dopuštenja za spremanje na Google Drive. U Postavkama → Računi → ⋮ odaberi „Obnovi prijavu” i ostavi sve kvačice.")
+            throw e
+        }
+        return JSONObject()
+            .put("fileUrl", r.optString("webViewLink"))
+            .put("title", r.optString("name", file.name))
+            .put("mimeType", r.optString("mimeType", mime))
+            .put("fileId", r.optString("id"))
+            .put("iconLink", r.optString("iconLink"))
     }
 
     suspend fun deleteEvent(ev: EventEntity) {

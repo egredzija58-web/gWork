@@ -193,8 +193,8 @@ class Repository(
 
     // ---------- Osobni podsjetnici (samo na uređaju) ----------
 
-    suspend fun addReminder(eventKey: String, triggerAt: Long, label: String) {
-        val id = db.reminders().insert(LocalReminder(eventKey = eventKey, triggerAt = triggerAt, label = label))
+    suspend fun addReminder(eventKey: String, triggerAt: Long, label: String, note: String = "", files: List<String> = emptyList()) {
+        val id = db.reminders().insert(LocalReminder(eventKey = eventKey, triggerAt = triggerAt, label = label, note = note, files = JSONArray(files).toString()))
         schedule(id, triggerAt)
     }
 

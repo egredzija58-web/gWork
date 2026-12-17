@@ -32,6 +32,7 @@ import com.egredzija.gwork.ui.screens.KeywordsScreen
 import com.egredzija.gwork.ui.screens.LoginScreen
 import com.egredzija.gwork.ui.screens.NewEventScreen
 import com.egredzija.gwork.ui.screens.NotificationsScreen
+import com.egredzija.gwork.ui.screens.PickEventScreen
 import com.egredzija.gwork.ui.screens.SettingsScreen
 import com.egredzija.gwork.ui.theme.GWorkTheme
 import com.egredzija.gwork.ui.theme.LocalAdw
@@ -89,7 +90,11 @@ fun AppNav(nav: NavHostController, start: String) {
                 openEvent = { nav.navigate("event/${enc(it)}") },
                 newEvent = { day -> nav.navigate("new/$day") },
                 openSettings = { nav.navigate("settings") },
+                pickEvent = { nav.navigate("pickEvent") },
             )
+        }
+        composable("pickEvent") {
+            PickEventScreen(back = { nav.popBackStack() })
         }
         composable("event/{key}") { e ->
             val key = Uri.decode(e.arguments?.getString("key") ?: "")

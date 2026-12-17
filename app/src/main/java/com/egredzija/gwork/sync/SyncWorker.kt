@@ -54,7 +54,8 @@ class ReminderReceiver : BroadcastReceiver() {
                 val r = repo.db.reminders().byId(id) ?: return@launch
                 val ev = repo.db.events().byKeyNow(r.eventKey)
                 val title = ev?.title ?: "Podsjetnik"
-                val text = ev?.let { "Počinje ${Repository.fmtWhen(it.startMs)}" + (if (it.location.isNotBlank()) " · ${it.location}" else "") } ?: r.label
+                val base = ev?.let { "Počinje ${Repository.fmtWhen(it.startMs)}" + (if (it.location.isNotBlank()) " · ${it.location}" else "") } ?: r.label
+                val text = if (r.note.isNotBlank()) "$base\n${r.note}" else base
                 Notifier.show(context, repo.prefs, NotifKind.REMINDER, (100000 + id).toInt(), title, text, r.eventKey)
             } finally {
                 pending.finish()

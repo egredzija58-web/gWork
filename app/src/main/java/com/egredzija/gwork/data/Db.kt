@@ -55,6 +55,8 @@ data class LocalReminder(
     val eventKey: String,
     val triggerAt: Long,
     val label: String,
+    val note: String = "",
+    val files: String = "[]",             // JSON popis putanja lokalnih datoteka
 )
 
 @Entity(tableName = "keyword_hits")
@@ -161,7 +163,7 @@ interface KeywordDao {
 
 @Database(
     entities = [CalendarEntity::class, EventEntity::class, LocalReminder::class, KeywordHit::class],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class AppDb : RoomDatabase() {

@@ -1,0 +1,364 @@
+package com.egredzija.gwork.ui
+
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
+import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
+import android.webkit.MimeTypeMap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.AttachFile
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.NotificationsNone
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.core.content.FileProvider
+import com.egredzija.gwork.data.EventEntity
+import com.egredzija.gwork.repo
+import com.egredzija.gwork.ui.theme.LocalAdw
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.util.UUID
+
+/** Zahtjev da kalendar prikaže i istakne događaj (npr. nakon spremanja podsjetnika). */
+object UiBus {
+    val focusEvent = MutableStateFlow<String?>(null)
+}
+
+fun guessMime(name: String): String =
+    MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
+
+private fun displayName(ctx: Context, uri: Uri): String =
+    runCatching {
+        ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }
+    }.getOrNull() ?: "datoteka_${System.currentTimeMillis()}"
+
+/** Kopira odabranu datoteku u mapu aplikacije (da ostane dostupna i kad je original obrisan). */
+suspend fun copyIntoApp(ctx: Context, uri: Uri, dir: File): File = withContext(Dispatchers.IO) {
+    dir.mkdirs()
+    val name = displayName(ctx, uri).replace(Regex("[\\\\/:*?\"<>|]"), "_")
+    val out = File(dir, "${UUID.randomUUID().toString().take(6)}_$name")
+    ctx.contentResolver.openInputStream(uri)!!.use { inp -> out.outputStream().use { inp.copyTo(it) } }
+    out
+}
+
+fun File.prettyName(): String = name.substringAfter('_', name)
+
+/** Tipke Slika / Kamera / Datoteka i popis dodanih datoteka. */
+@Composable
+fun AttachmentPicker(files: MutableList<File>, dir: File) {
+    val ctx = LocalContext.current
+    val c = LocalAdw.current
+    val scope = rememberCoroutineScope()
+    var cameraFile by remember { mutableStateOf<File?>(null) }
+
+    val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch { runCatching { copyIntoApp(ctx, uri, dir) }.onSuccess { files += it } }
+    }
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch { runCatching { copyIntoApp(ctx, uri, dir) }.onSuccess { files += it } }
+    }
+    val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val f = cameraFile
+        if (ok && f != null && f.length() > 0) files += f else f?.delete()
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PickButton(Icons.Outlined.Image, "Slika", Modifier.weight(1f)) {
+                pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }
+            PickButton(Icons.Outlined.PhotoCamera, "Kamera", Modifier.weight(1f)) {
+                dir.mkdirs()
+                val f = File(dir, "${UUID.randomUUID().toString().take(6)}_foto_${System.currentTimeMillis()}.jpg")
+                cameraFile = f
+                takePhoto.launch(FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f))
+            }
+            PickButton(Icons.Outlined.AttachFile, "Datoteka", Modifier.weight(1f)) {
+                pickFile.launch(arrayOf("*/*"))
+            }
+        }
+        files.toList().forEach { f ->
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(c.button).padding(start = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val ext = f.name.substringAfterLast('.', "").uppercase().take(4).ifBlank { "DAT" }
+                Box(Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)).background(c.accent.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
+                    Text(ext, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = c.accentText)
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(f.prettyName(), fontSize = 14.sp, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("%.1f MB".format(f.length() / 1_048_576.0), fontSize = 12.sp, color = c.dim)
+                }
+                IconBtn(Icons.Filled.Close, "Ukloni ${f.prettyName()}", tint = c.dim) { files.remove(f) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PickButton(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
+    val c = LocalAdw.current
+    Row(
+        modifier.height(44.dp).clip(RoundedCornerShape(10.dp)).background(c.button).clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+    ) {
+        Icon(icon, null, tint = c.text, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c.text)
+    }
+}
+
+/** Ploča odozdo: osobni podsjetnik na događaj, s vremenom, napomenom i prilozima. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun ReminderSheet(e: EventEntity, onDismiss: () -> Unit, onSaved: (Long) -> Unit) {
+    val ctx = LocalContext.current
+    val repo = ctx.repo
+    val c = LocalAdw.current
+    val scope = rememberCoroutineScope()
+    val zoneId = ZoneId.systemDefault()
+    val now = System.currentTimeMillis()
+    val start = e.startMs
+    val startDate = start.toDate()
+    val presets = listOf(
+        "15 min prije" to start - 15 * 60_000,
+        "1 sat prije" to start - 60 * 60_000,
+        "Dan prije u 19:00" to startDate.minusDays(1).atTime(19, 0).atZone(zoneId).toInstant().toEpochMilli(),
+        "Ujutro u 7:00" to startDate.atTime(7, 0).atZone(zoneId).toInstant().toEpochMilli(),
+    ).filter { it.second > now && it.second <= start }
+    var at by remember { mutableStateOf(presets.firstOrNull { it.first.startsWith("Dan prije") }?.second ?: presets.firstOrNull()?.second ?: (now + 60 * 60_000)) }
+    var label by remember { mutableStateOf(presets.firstOrNull { it.second == at }?.first ?: "Prilagođeno") }
+    var note by remember { mutableStateOf("") }
+    val files = remember { mutableStateListOf<File>() }
+    var saving by remember { mutableStateOf(false) }
+    val dir = File(ctx.filesDir, "reminder_files")
+    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val atLdt = at.toLdt()
+
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = c.header) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp).navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Column {
+                Text("Želiš li podsjetnik?", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = c.text)
+                Text("${e.title} · ${fmtDateShort(startDate)}${if (e.allDay) "" else ", " + fmtTime(start)}", fontSize = 14.sp, color = c.dim, maxLines = 2)
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                presets.forEach { (l, v) ->
+                    val on = v == at
+                    Text(
+                        l, fontSize = 14.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold,
+                        color = if (on) Color.White else c.text,
+                        modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(if (on) c.accent else c.button)
+                            .clickable { at = v; label = l }.padding(horizontal = 12.dp, vertical = 9.dp),
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Datum", fontSize = 12.sp, color = c.dim)
+                    FieldButton(fmtDateShort(atLdt.toLocalDate())) {
+                        DatePickerDialog(ctx, { _, y, m, d ->
+                            at = atLdt.withYear(y).withMonth(m + 1).withDayOfMonth(d).atZone(zoneId).toInstant().toEpochMilli(); label = "Prilagođeno"
+                        }, atLdt.year, atLdt.monthValue - 1, atLdt.dayOfMonth).show()
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Vrijeme", fontSize = 12.sp, color = c.dim)
+                    FieldButton(fmtTime(atLdt)) {
+                        TimePickerDialog(ctx, { _, h, min ->
+                            at = atLdt.withHour(h).withMinute(min).atZone(zoneId).toInstant().toEpochMilli(); label = "Prilagođeno"
+                        }, atLdt.hour, atLdt.minute, true).show()
+                    }
+                }
+            }
+            OutlinedTextField(note, { note = it }, label = { Text("Napomena (neobavezno)") }, placeholder = { Text("npr. ponijeti alat i nacrt") }, modifier = Modifier.fillMaxWidth())
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Prilozi (neobavezno)", fontSize = 12.sp, color = c.dim)
+                AttachmentPicker(files, dir)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Lock, null, tint = c.dim, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Vidiš ga samo ti, ne upisuje se u Google kalendar.", fontSize = 13.sp, color = c.dim)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PillButton("Odustani", Modifier.weight(1f), primary = false) {
+                    files.forEach { it.delete() }; onDismiss()
+                }
+                PillButton(if (saving) "Spremam…" else "Spremi podsjetnik", Modifier.weight(1f), primary = true, enabled = !saving && at > System.currentTimeMillis()) {
+                    saving = true
+                    scope.launch {
+                        repo.addReminder(e.key, at, label, note.trim(), files.map { it.absolutePath })
+                        onSaved(at)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun FieldButton(text: String, onClick: () -> Unit) {
+    val c = LocalAdw.current
+    Box(
+        Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(10.dp)).background(c.button).clickable(onClick = onClick).padding(horizontal = 12.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) { Text(text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text) }
+}
+
+@Composable
+fun PillButton(text: String, modifier: Modifier = Modifier, primary: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+    val c = LocalAdw.current
+    Box(
+        modifier.height(48.dp).clip(RoundedCornerShape(24.dp))
+            .background(if (primary && enabled) c.accent else c.button)
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (primary && enabled) Color.White else c.text, textAlign = TextAlign.Center)
+    }
+}
+
+/** Ploča za tipku +: novi događaj ili podsjetnik na postojeći događaj. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PlusSheet(onDismiss: () -> Unit, newEvent: () -> Unit, reminderForExisting: () -> Unit) {
+    val c = LocalAdw.current
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = c.header) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Što želiš dodati?", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = c.text, modifier = Modifier.padding(start = 4.dp))
+            PlusOption(Icons.Filled.Add, c.accent, "Novi događaj", "Upisuje se u Google kalendar", newEvent)
+            PlusOption(Icons.Outlined.NotificationsNone, Color(0xFF3584E4), "Podsjetnik na postojeći događaj", "Odabereš događaj iz kalendara · vidiš ga samo ti", reminderForExisting)
+            PillButton("Odustani", Modifier.fillMaxWidth(), primary = false, onClick = onDismiss)
+        }
+    }
+}
+
+@Composable
+private fun PlusOption(icon: ImageVector, bg: Color, title: String, sub: String, onClick: () -> Unit) {
+    val c = LocalAdw.current
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.button).clickable(onClick = onClick).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(44.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text)
+            Text(sub, fontSize = 13.sp, color = c.dim)
+        }
+    }
+}
+
+sealed interface SyncUi {
+    data object Busy : SyncUi
+    data object Done : SyncUi
+    data class Failed(val msg: String) : SyncUi
+}
+
+/** Mali prozor: vrteći krug dok traje sinkronizacija, zatim zelena kvačica koja sama nestane. */
+@Composable
+fun SyncDialog(state: SyncUi, onClose: () -> Unit) {
+    val c = LocalAdw.current
+    LaunchedEffect(state) { if (state is SyncUi.Done) { delay(1200); onClose() } }
+    Dialog(onDismissRequest = { if (state !is SyncUi.Busy) onClose() }) {
+        Column(
+            Modifier.width(230.dp).clip(RoundedCornerShape(20.dp)).background(c.header).padding(horizontal = 20.dp, vertical = 26.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            when (state) {
+                SyncUi.Busy -> {
+                    CircularProgressIndicator(Modifier.size(56.dp), color = c.accent, strokeWidth = 5.dp, trackColor = c.button)
+                    Text("Sinkronizacija…", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text)
+                    Text("Dohvaćam kalendare s Googlea", fontSize = 13.sp, color = c.dim, textAlign = TextAlign.Center)
+                }
+                SyncUi.Done -> {
+                    var shown by remember { mutableStateOf(false) }
+                    LaunchedEffect(Unit) { shown = true }
+                    val s by animateFloatAsState(if (shown) 1f else 0.5f, label = "pop")
+                    Box(Modifier.size(56.dp).scale(s).clip(CircleShape).background(Color(0xFF2EC27E)), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(32.dp))
+                    }
+                    Text("Sinkronizirano", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text)
+                }
+                is SyncUi.Failed -> {
+                    Box(Modifier.size(56.dp).clip(CircleShape).background(c.destructive), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.Close, null, tint = Color.White, modifier = Modifier.size(32.dp))
+                    }
+                    Text("Sinkronizacija nije uspjela", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text, textAlign = TextAlign.Center)
+                    Text(state.msg, fontSize = 13.sp, color = c.dim, textAlign = TextAlign.Center, maxLines = 4)
+                    PillButton("Zatvori", Modifier.fillMaxWidth(), primary = false, onClick = onClose)
+                }
+            }
+        }
+    }
+}

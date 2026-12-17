@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.NotificationsNone
@@ -233,10 +234,21 @@ fun EventDetailScreen(key: String, back: () -> Unit, openAttachment: (Int) -> Un
                     reminders.forEach { r ->
                         ActionRow(
                             title = r.triggerAt.toLdt().let { "${fmtDateShort(it.toLocalDate())} u ${fmtTime(it)}" },
-                            subtitle = r.label,
+                            subtitle = listOf(r.label, r.note).filter { it.isNotBlank() }.joinToString(" · "),
                             leading = { Icon(Icons.Outlined.NotificationsNone, null, tint = c.text) },
                             trailing = { IconBtn(Icons.Filled.Close, "Ukloni podsjetnik", tint = c.dim) { scope.launch { repo.deleteReminder(r.id) } } },
                         )
+                        val rf = remember(r.files) { runCatching { org.json.JSONArray(r.files).let { a -> List(a.length()) { File(a.getString(it)) } } }.getOrDefault(emptyList()).filter { it.exists() } }
+                        rf.forEach { f ->
+                            Row(
+                                Modifier.fillMaxWidth().clickable { openFileExternally(ctx, f, com.egredzija.gwork.ui.guessMime(f.name)) }.padding(start = 50.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(Icons.Outlined.AttachFile, null, tint = c.dim, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.size(8.dp))
+                                Text(f.name.substringAfter('_', f.name), fontSize = 14.sp, color = c.accentText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
                         RowSeparator()
                     }
                     ActionRow(
@@ -569,6 +581,8 @@ fun NewEventScreen(day: Long?, back: () -> Unit) {
     var calId by remember { mutableStateOf<String?>(null) }
     var calMenu by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
+    val files = remember { androidx.compose.runtime.mutableStateListOf<File>() }
+    val uploadDir = File(ctx.cacheDir, "uploads")
     val cal = writable.firstOrNull { it.id == calId } ?: writable.firstOrNull { it.primary } ?: writable.firstOrNull()
 
     fun pickDate(t: LocalDateTime, set: (LocalDateTime) -> Unit) =
@@ -582,11 +596,14 @@ fun NewEventScreen(day: Long?, back: () -> Unit) {
             start = { Box(Modifier.padding(start = 4.dp)) { FlatButton("Odustani", onClick = back) } },
             end = {
                 Box(Modifier.padding(end = 4.dp)) {
-                    SuggestedButton("Spremi", enabled = title.isNotBlank() && cal != null && !saving) {
+                    SuggestedButton(if (saving) "Spremam…" else "Spremi", enabled = title.isNotBlank() && cal != null && !saving) {
                         saving = true
                         scope.launch {
                             runCatching {
-                                repo.api.createEvent(cal!!, title.trim(), location.trim(), notes.trim(), allDay, start, if (end.isAfter(start)) end else start.plusHours(1))
+                                val att = org.json.JSONArray()
+                                files.forEach { f -> att.put(repo.api.uploadToDrive(cal!!.accountId, f, com.egredzija.gwork.ui.guessMime(f.name).let { m -> if (m == "application/octet-stream") "application/octet-stream" else m }).put("title", f.name.substringAfter('_', f.name))) }
+                                repo.api.createEvent(cal!!, title.trim(), location.trim(), notes.trim(), allDay, start, if (end.isAfter(start)) end else start.plusHours(1), att)
+                                files.forEach { it.delete() }
                                 repo.sync()
                             }.onSuccess { back() }.onFailure {
                                 saving = false
@@ -626,6 +643,14 @@ fun NewEventScreen(day: Long?, back: () -> Unit) {
                         }
                     })
                 }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionTitle("Prilozi")
+                BoxedList {
+                    Box(Modifier.padding(12.dp)) { com.egredzija.gwork.ui.AttachmentPicker(files, uploadDir) }
+                }
+                Text("Prilozi se spremaju na Google Drive računa i dodaju događaju, pa ih vide svi sudionici.",
+                    fontSize = 13.sp, color = c.dim, modifier = Modifier.padding(horizontal = 6.dp))
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SectionTitle("Detalji")

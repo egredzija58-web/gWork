@@ -1,6 +1,10 @@
+@file:OptIn(ExperimentalFoundationApi::class)
+
 package com.egredzija.gwork.ui.screens
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -32,7 +36,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Apps
@@ -47,6 +56,10 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -98,6 +111,13 @@ import com.egredzija.gwork.ui.relativeAgo
 import com.egredzija.gwork.ui.startMs
 import com.egredzija.gwork.ui.theme.LocalAdw
 import com.egredzija.gwork.ui.timeLabel
+import com.egredzija.gwork.ui.PlusSheet
+import com.egredzija.gwork.ui.ReminderSheet
+import com.egredzija.gwork.ui.SyncDialog
+import com.egredzija.gwork.ui.SyncUi
+import com.egredzija.gwork.ui.UiBus
+import com.egredzija.gwork.ui.fmtDateShort
+import com.egredzija.gwork.ui.fmtTime
 import com.egredzija.gwork.ui.toLdt
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -108,7 +128,7 @@ enum class CalView(val label: String) { DAY("Dan"), WEEK("Tjedan"), MONTH("Mjese
 enum class ListFilter(val label: String) { ALL("Sve"), CONFIRMED("Potvrđeno"), MENTIONED("Spominju me") }
 
 @Composable
-fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSettings: () -> Unit) {
+fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSettings: () -> Unit, pickEvent: () -> Unit) {
     val ctx = LocalContext.current
     val repo = ctx.repo
     val c = LocalAdw.current
@@ -146,12 +166,15 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSe
             when (view) {
                 CalView.DAY -> sel.plusDays(d.toLong())
                 CalView.WEEK -> sel.plusWeeks(d.toLong())
-                CalView.MONTH -> sel.plusMonths(d.toLong()).withDayOfMonth(1)
+                CalView.MONTH -> sel.plusMonths(d.toLong()).let { m ->
+                    if (YearMonth.from(m) == YearMonth.now()) LocalDate.now() else m.withDayOfMonth(1)
+                }
                 CalView.YEAR -> sel.plusYears(d.toLong())
             }
         )
     }
     val stepRef = rememberUpdatedState(step)
+    val viewRef = rememberUpdatedState(view)
 
     val title = when (view) {
         CalView.DAY -> fmtDayMid(sel)
@@ -160,8 +183,8 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSe
             if (m.month == e.month) "${m.dayOfMonth}. – ${e.dayOfMonth}. ${Hr.monthsGen[e.monthValue - 1]}"
             else "${m.dayOfMonth}. ${Hr.monthsShort[m.monthValue - 1]} – ${e.dayOfMonth}. ${Hr.monthsShort[e.monthValue - 1]}"
         }
-        CalView.MONTH -> "${Hr.monthsNom[sel.monthValue - 1]} ${sel.year}"
-        CalView.YEAR -> "${sel.year}."
+        CalView.MONTH -> Hr.monthsNom[sel.monthValue - 1]
+        CalView.YEAR -> "Pregled godine"
     }
     val subtitle = when {
         syncing -> "Sinkronizacija…"
@@ -169,24 +192,73 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSe
         else -> relativeAgo(settings.lastSync)
     }
 
-    var menu by remember { mutableStateOf(false) }
+    var viewMenu by remember { mutableStateOf(false) }
+    var yearMenu by remember { mutableStateOf(false) }
+    var syncUi by remember { mutableStateOf<SyncUi?>(null) }
+    var plus by remember { mutableStateOf(false) }
+    var reminderFor by remember { mutableStateOf<EventEntity?>(null) }
+    var highlight by remember { mutableStateOf<String?>(null) }
+    val snack = remember { SnackbarHostState() }
+    val focus by UiBus.focusEvent.collectAsState()
+
+    // Prikaži i istakni događaj (npr. nakon spremanja podsjetnika)
+    LaunchedEffect(focus) {
+        val key = focus ?: return@LaunchedEffect
+        val ev = repo.db.events().byKeyNow(key)
+        UiBus.focusEvent.value = null
+        if (ev != null) {
+            listMode = false
+            view = CalView.MONTH
+            setSel(ev.startMs.toLdt().toLocalDate())
+            highlight = key
+            kotlinx.coroutines.delay(3000)
+            if (highlight == key) highlight = null
+        }
+    }
+
+    val onLong: (EventEntity) -> Unit = { reminderFor = it }
+
+    fun doSync() {
+        syncUi = SyncUi.Busy
+        scope.launch {
+            val r = repo.sync()
+            syncUi = if (r.isSuccess) SyncUi.Done else SyncUi.Failed(r.exceptionOrNull()?.message ?: "Nepoznata greška")
+        }
+    }
 
     Column(Modifier.fillMaxSize().background(c.window)) {
         HeaderBar(
             title = title, subtitle = subtitle,
             start = {
-                IconBtn(Icons.Filled.Add, "Novi događaj") { newEvent(selEpoch) }
-                FlatButton("Danas") { setSel(LocalDate.now()) }
-            },
-            end = {
-                ViewToggle(listMode) { listMode = it }
-                Box {
-                    IconBtn(Icons.Filled.MoreVert, "Izbornik") { menu = true }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text("Sinkroniziraj sada") }, onClick = { menu = false; scope.launch { repo.sync() } })
-                        DropdownMenuItem(text = { Text("Postavke") }, onClick = { menu = false; openSettings() })
+                Box(Modifier.padding(start = 4.dp)) {
+                    DropButton(view.label, icon = viewIcon(view)) { viewMenu = true }
+                    DropdownMenu(expanded = viewMenu, onDismissRequest = { viewMenu = false }) {
+                        CalView.entries.forEach { v ->
+                            DropdownMenuItem(
+                                text = { Text(v.label, fontWeight = if (v == view) FontWeight.Bold else FontWeight.Normal) },
+                                leadingIcon = { Icon(viewIcon(v), null) },
+                                trailingIcon = { if (v == view) Icon(Icons.Filled.Check, null, tint = c.accentText) },
+                                onClick = { viewMenu = false; view = v },
+                            )
+                        }
                     }
                 }
+            },
+            end = {
+                Box {
+                    DropButton("${sel.year}") { yearMenu = true }
+                    DropdownMenu(expanded = yearMenu, onDismissRequest = { yearMenu = false }) {
+                        val now = LocalDate.now().year
+                        ((now - 2)..(now + 3)).forEach { y ->
+                            DropdownMenuItem(
+                                text = { Text("$y", fontWeight = if (y == sel.year) FontWeight.Bold else FontWeight.Normal) },
+                                trailingIcon = { if (y == sel.year) Icon(Icons.Filled.Check, null, tint = c.accentText) },
+                                onClick = { yearMenu = false; setSel(sel.withYear(y)) },
+                            )
+                        }
+                    }
+                }
+                IconBtn(Icons.Outlined.Refresh, "Sinkroniziraj") { doSync() }
             },
         )
 
@@ -196,63 +268,131 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSe
                 detectHorizontalDragGestures(
                     onDragStart = { total = 0f },
                     onDragEnd = {
-                        if (total > 140) stepRef.value(-1) else if (total < -140) stepRef.value(1)
+                        if (viewRef.value != CalView.MONTH) {
+                            if (total > 140) stepRef.value(-1) else if (total < -140) stepRef.value(1)
+                        }
                     },
                 ) { _, amount -> total += amount }
             },
         ) {
             if (listMode) {
-                EventList(from, to, sel, events, calColor, calName, openEvent)
+                EventList(from, to, sel, events, calColor, calName, openEvent, onLong, highlight)
             } else when (view) {
                 CalView.MONTH -> key(YearMonth.from(sel)) {
-                    MonthView(sel, events, calColor, calName, setSel, openEvent)
+                    MonthView(sel, events, calColor, calName, setSel, openEvent, onLong, highlight) { d -> step(d) }
                 }
-                CalView.WEEK -> WeekView(sel, events, calColor, setSel, openEvent) { d -> setSel(d); view = CalView.DAY }
-                CalView.DAY -> DayView(sel, events, calColor, setSel, openEvent)
+                CalView.WEEK -> WeekView(sel, events, calColor, setSel, openEvent, onLong) { d -> setSel(d); view = CalView.DAY }
+                CalView.DAY -> DayView(sel, events, calColor, setSel, openEvent, onLong)
                 CalView.YEAR -> YearView(sel.year, events) { m -> setSel(m.atDay(1)); view = CalView.MONTH }
+            }
+            SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).padding(12.dp)) { data ->
+                SavedSnack(data.visuals.message, onOk = { data.dismiss() }, onShow = {
+                    data.performAction()
+                })
             }
         }
 
-        BottomNav(view) { view = it }
+        BottomBar(
+            listMode = listMode,
+            onToday = { setSel(LocalDate.now()) },
+            onPlus = { plus = true },
+            onToggle = { listMode = it },
+            onSettings = openSettings,
+        )
     }
-}
 
-@Composable
-private fun ViewToggle(listMode: Boolean, onChange: (Boolean) -> Unit) {
-    val c = LocalAdw.current
-    Row(Modifier.clip(RoundedCornerShape(9.dp)).background(c.button)) {
-        listOf(false to Icons.Outlined.GridView, true to Icons.Outlined.Reorder).forEach { (mode, icon) ->
-            Box(
-                Modifier.size(38.dp, 34.dp).background(if (listMode == mode) c.buttonActive else Color.Transparent)
-                    .clickable { onChange(mode) },
-                contentAlignment = Alignment.Center,
-            ) { Icon(icon, if (mode) "Popis" else "Mreža", tint = c.text, modifier = Modifier.size(18.dp)) }
+    syncUi?.let { st -> SyncDialog(st) { syncUi = null } }
+    if (plus) PlusSheet(
+        onDismiss = { plus = false },
+        newEvent = { plus = false; newEvent(selEpoch) },
+        reminderForExisting = { plus = false; pickEvent() },
+    )
+    reminderFor?.let { ev ->
+        ReminderSheet(ev, onDismiss = { reminderFor = null }) { at ->
+            reminderFor = null
+            scope.launch {
+                val r = snack.showSnackbar(
+                    message = "${fmtDateShort(at.toLdt().toLocalDate())} u ${fmtTime(at.toLdt())} · ${ev.title}",
+                    actionLabel = "Prikaži u kalendaru",
+                    duration = SnackbarDuration.Long,
+                )
+                if (r == SnackbarResult.ActionPerformed) UiBus.focusEvent.value = ev.key
+            }
         }
     }
 }
 
 @Composable
-private fun BottomNav(view: CalView, onSelect: (CalView) -> Unit) {
+fun SavedSnack(message: String, onOk: () -> Unit, onShow: () -> Unit) {
+    val c = LocalAdw.current
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (c.dark) Color(0xFF3A3A3F) else Color(0xFF2E2E32)).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(36.dp).clip(CircleShape).background(Color(0xFF2EC27E)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Podsjetnik spremljen", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(message, fontSize = 13.sp, color = Color(0xFFB0B0B5), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(22.dp)).background(Color(0x22FFFFFF)).clickable(onClick = onOk), contentAlignment = Alignment.Center) {
+                Text("U redu", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            }
+            Box(Modifier.weight(1.4f).height(44.dp).clip(RoundedCornerShape(22.dp)).background(c.accent).clickable(onClick = onShow), contentAlignment = Alignment.Center) {
+                Text("Prikaži u kalendaru", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            }
+        }
+    }
+}
+
+private fun viewIcon(v: CalView) = when (v) {
+    CalView.DAY -> Icons.Outlined.ViewDay
+    CalView.WEEK -> Icons.Outlined.ViewWeek
+    CalView.MONTH -> Icons.Outlined.CalendarMonth
+    CalView.YEAR -> Icons.Outlined.Apps
+}
+
+@Composable
+private fun DropButton(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit) {
+    val c = LocalAdw.current
+    Row(
+        Modifier.height(36.dp).clip(RoundedCornerShape(9.dp)).background(c.button).clickable(onClick = onClick).padding(start = 10.dp, end = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) { Icon(icon, null, tint = c.text, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)) }
+        Text(text, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = c.text)
+        Icon(Icons.Filled.KeyboardArrowDown, null, tint = c.text, modifier = Modifier.size(18.dp))
+    }
+}
+
+@Composable
+private fun BottomBar(listMode: Boolean, onToday: () -> Unit, onPlus: () -> Unit, onToggle: (Boolean) -> Unit, onSettings: () -> Unit) {
     val c = LocalAdw.current
     Column(Modifier.background(c.header).navigationBarsPadding()) {
         HorizontalDivider(color = c.separator, thickness = 1.dp)
-        Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            CalView.entries.forEach { v ->
-                val on = v == view
-                Column(
-                    Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(9.dp))
-                        .background(if (on) c.button else Color.Transparent).clickable { onSelect(v) },
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-                ) {
-                    val icon = when (v) {
-                        CalView.DAY -> Icons.Outlined.ViewDay
-                        CalView.WEEK -> Icons.Outlined.ViewWeek
-                        CalView.MONTH -> Icons.Outlined.CalendarMonth
-                        CalView.YEAR -> Icons.Outlined.Apps
-                    }
-                    Icon(icon, null, tint = c.text, modifier = Modifier.size(20.dp))
-                    Text(v.label, fontSize = 12.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = c.text)
+        Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).background(c.button).clickable(onClick = onToday).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
+                Text("Danas", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text)
+            }
+            Box(Modifier.size(44.dp).clip(CircleShape).background(c.accent).clickable(onClick = onPlus), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Add, "Dodaj", tint = Color.White, modifier = Modifier.size(22.dp))
+            }
+            Spacer(Modifier.weight(1f))
+            Row(Modifier.clip(RoundedCornerShape(22.dp)).background(c.button)) {
+                listOf(false to Icons.Outlined.GridView, true to Icons.Outlined.Reorder).forEach { (mode, icon) ->
+                    Box(
+                        Modifier.size(44.dp).clip(RoundedCornerShape(22.dp)).background(if (listMode == mode) c.buttonActive else Color.Transparent).clickable { onToggle(mode) },
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(icon, if (mode) "Popis" else "Mreža", tint = c.text, modifier = Modifier.size(20.dp)) }
                 }
+            }
+            Box(Modifier.size(44.dp).clip(CircleShape).background(c.button).clickable(onClick = onSettings), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.Settings, "Postavke", tint = c.text, modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -261,10 +401,13 @@ private fun BottomNav(view: CalView, onSelect: (CalView) -> Unit) {
 // ---------------- Redak događaja ----------------
 
 @Composable
-fun EventRow(e: EventEntity, color: Color, calName: String?, onClick: () -> Unit) {
+fun EventRow(e: EventEntity, color: Color, calName: String?, highlighted: Boolean = false, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     val c = LocalAdw.current
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 58.dp).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 58.dp)
+            .background(if (highlighted) c.accent.copy(alpha = 0.28f) else Color.Transparent)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ColorDot(color)
@@ -293,7 +436,8 @@ private fun eventsOn(events: List<EventEntity>, d: LocalDate) = events.filter { 
 @Composable
 private fun MonthView(
     sel: LocalDate, events: List<EventEntity>, calColor: Map<String, Long>, calName: Map<String, String>,
-    onSelect: (LocalDate) -> Unit, openEvent: (String) -> Unit,
+    onSelect: (LocalDate) -> Unit, openEvent: (String) -> Unit, onLong: (EventEntity) -> Unit, highlight: String?,
+    stepMonth: (Int) -> Unit,
 ) {
     val c = LocalAdw.current
     val month = YearMonth.from(sel)
@@ -306,11 +450,13 @@ private fun MonthView(
     val onSelectRef = rememberUpdatedState(onSelect)
 
     // Skrolanje popisa -> označi dan u mreži
+    // Samo kad korisnik sam skrola (ne pri otvaranju), označi dan s vrha popisa.
     LaunchedEffect(listState) {
-        snapshotFlow { listState.firstVisibleItemIndex }.collect { i ->
-            if (!programmatic) days.getOrNull(i)?.let { if (it != selRef.value) onSelectRef.value(it) }
+        snapshotFlow { listState.firstVisibleItemIndex to listState.isScrollInProgress }.collect { (i, scrolling) ->
+            if (scrolling && !programmatic) days.getOrNull(i)?.let { if (it != selRef.value) onSelectRef.value(it) }
         }
     }
+    LaunchedEffect(Unit) { listState.scrollToItem((sel.dayOfMonth - 1).coerceAtLeast(0)) }
     // Odabir dana u mreži -> skrolaj popis na taj dan
     LaunchedEffect(sel) {
         val idx = sel.dayOfMonth - 1
@@ -321,8 +467,12 @@ private fun MonthView(
     }
 
     Column(Modifier.fillMaxSize()) {
+        Row(Modifier.padding(start = 8.dp, end = 8.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(36.dp, 48.dp).clip(RoundedCornerShape(9.dp)).background(c.button).clickable { stepMonth(-1) }, contentAlignment = Alignment.Center) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Prethodni mjesec", tint = c.text)
+        }
         Column(
-            Modifier.padding(12.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.card),
+            Modifier.weight(1f).padding(horizontal = 6.dp).clip(RoundedCornerShape(12.dp)).background(c.card),
         ) {
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                 Hr.daysLetter.forEach {
@@ -339,24 +489,24 @@ private fun MonthView(
                         val isToday = day == today
                         val dots = eventsOn(events, day).take(3).map { eventColor(calColor[it.calendarId]) }
                         Column(
-                            Modifier.weight(1f).height(52.dp)
+                            Modifier.weight(1f).height(42.dp)
                                 .background(if (d >= 5) c.window.copy(alpha = 0.6f) else Color.Transparent)
-                                .clickable { onSelect(day) }.padding(top = 4.dp),
+                                .clickable { onSelect(day) }.padding(top = 3.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Box(
-                                Modifier.size(30.dp, 26.dp).clip(RoundedCornerShape(13.dp))
+                                Modifier.size(28.dp, 22.dp).clip(RoundedCornerShape(11.dp))
                                     .background(if (isSel) c.accent else Color.Transparent)
-                                    .then(if (isToday && !isSel) Modifier.border(1.5.dp, c.accent, RoundedCornerShape(13.dp)) else Modifier),
+                                    .then(if (isToday && !isSel) Modifier.border(1.5.dp, c.accent, RoundedCornerShape(11.dp)) else Modifier),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
-                                    "${day.dayOfMonth}", fontSize = 14.sp,
+                                    "${day.dayOfMonth}", fontSize = 13.sp,
                                     fontWeight = if (isSel || isToday) FontWeight.Bold else FontWeight.Normal,
                                     color = when { isSel -> Color.White; !inMonth -> c.faint; else -> c.text },
                                 )
                             }
-                            Column(Modifier.width(30.dp).padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Column(Modifier.width(24.dp).padding(top = 3.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 dots.forEach { Box(Modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(it)) }
                             }
                         }
@@ -364,6 +514,12 @@ private fun MonthView(
                 }
             }
         }
+
+        Box(Modifier.size(36.dp, 48.dp).clip(RoundedCornerShape(9.dp)).background(c.button).clickable { stepMonth(1) }, contentAlignment = Alignment.Center) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Sljedeći mjesec", tint = c.text)
+        }
+        }
+        HorizontalDivider(color = if (c.dark) Color(0x24FFFFFF) else Color(0x24000006), thickness = 1.dp, modifier = Modifier.padding(top = 12.dp))
 
         LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth()) {
             itemsIndexed(days, key = { _, d -> d.toEpochDay() }) { _, d ->
@@ -383,7 +539,7 @@ private fun MonthView(
                     } else BoxedList {
                         list.forEachIndexed { i, e ->
                             if (i > 0) RowSeparator()
-                            EventRow(e, eventColor(calColor[e.calendarId]), calName[e.calendarId]) { openEvent(e.key) }
+                            EventRow(e, eventColor(calColor[e.calendarId]), calName[e.calendarId], highlighted = e.key == highlight, onLongClick = { onLong(e) }) { openEvent(e.key) }
                         }
                     }
                 }
@@ -399,6 +555,7 @@ private fun MonthView(
 private fun EventList(
     from: LocalDate, to: LocalDate, sel: LocalDate, events: List<EventEntity>,
     calColor: Map<String, Long>, calName: Map<String, String>, openEvent: (String) -> Unit,
+    onLong: (EventEntity) -> Unit, highlight: String?,
 ) {
     val c = LocalAdw.current
     var filter by rememberSaveable { mutableStateOf(ListFilter.ALL) }
@@ -449,7 +606,7 @@ private fun EventList(
                 BoxedList {
                     list.forEachIndexed { i, e ->
                         if (i > 0) RowSeparator()
-                        EventRow(e, eventColor(calColor[e.calendarId]), calName[e.calendarId]) { openEvent(e.key) }
+                        EventRow(e, eventColor(calColor[e.calendarId]), calName[e.calendarId], highlighted = e.key == highlight, onLongClick = { onLong(e) }) { openEvent(e.key) }
                     }
                 }
             }
@@ -495,7 +652,7 @@ private fun layoutDay(day: LocalDate, events: List<EventEntity>): List<Placed> {
 @Composable
 private fun TimeColumn(
     day: LocalDate, events: List<EventEntity>, calColor: Map<String, Long>, hourH: Dp,
-    compact: Boolean, openEvent: (String) -> Unit, modifier: Modifier = Modifier,
+    compact: Boolean, openEvent: (String) -> Unit, modifier: Modifier = Modifier, onLong: (EventEntity) -> Unit = {},
 ) {
     val c = LocalAdw.current
     val placed = remember(day, events) { layoutDay(day, events) }
@@ -515,7 +672,7 @@ private fun TimeColumn(
                     .width(w / p.lanes).height(height).padding(1.dp)
                     .clip(RoundedCornerShape(if (compact) 5.dp else 8.dp))
                     .background(color.copy(alpha = if (c.dark) 0.35f else 0.22f))
-                    .clickable { openEvent(p.e.key) }
+                    .combinedClickable(onClick = { openEvent(p.e.key) }, onLongClick = { onLong(p.e) })
                     .padding(horizontal = if (compact) 3.dp else 8.dp, vertical = 3.dp),
             ) {
                 Text(p.e.title, fontSize = if (compact) 11.sp else 14.sp, fontWeight = FontWeight.Bold, color = c.text,
@@ -581,7 +738,7 @@ private fun rememberHourScroll(hourH: Dp) = rememberScrollState().also { s ->
 @Composable
 private fun WeekView(
     sel: LocalDate, events: List<EventEntity>, calColor: Map<String, Long>,
-    onSelect: (LocalDate) -> Unit, openEvent: (String) -> Unit, openDay: (LocalDate) -> Unit,
+    onSelect: (LocalDate) -> Unit, openEvent: (String) -> Unit, onLong: (EventEntity) -> Unit, openDay: (LocalDate) -> Unit,
 ) {
     val c = LocalAdw.current
     val days = (0..6).map { sel.mondayOfWeek().plusDays(it.toLong()) }
@@ -606,7 +763,7 @@ private fun WeekView(
             HourGutter(hourH)
             days.forEachIndexed { i, d ->
                 TimeColumn(
-                    d, events, calColor, hourH, compact = true, openEvent = openEvent,
+                    d, events, calColor, hourH, compact = true, openEvent = openEvent, onLong = onLong,
                     modifier = Modifier.weight(1f).background(if (i >= 5) c.separator.copy(alpha = 0.3f) else Color.Transparent),
                 )
             }
@@ -615,7 +772,7 @@ private fun WeekView(
 }
 
 @Composable
-private fun DayView(sel: LocalDate, events: List<EventEntity>, calColor: Map<String, Long>, onSelect: (LocalDate) -> Unit, openEvent: (String) -> Unit) {
+private fun DayView(sel: LocalDate, events: List<EventEntity>, calColor: Map<String, Long>, onSelect: (LocalDate) -> Unit, openEvent: (String) -> Unit, onLong: (EventEntity) -> Unit) {
     val c = LocalAdw.current
     val days = (0..6).map { sel.mondayOfWeek().plusDays(it.toLong()) }
     val hourH = 56.dp
@@ -639,7 +796,7 @@ private fun DayView(sel: LocalDate, events: List<EventEntity>, calColor: Map<Str
         HorizontalDivider(color = c.separator)
         Row(Modifier.fillMaxSize().verticalScroll(scroll).padding(top = 8.dp, end = 12.dp)) {
             HourGutter(hourH)
-            TimeColumn(sel, events, calColor, hourH, compact = false, openEvent = openEvent, modifier = Modifier.weight(1f))
+            TimeColumn(sel, events, calColor, hourH, compact = false, openEvent = openEvent, modifier = Modifier.weight(1f), onLong = onLong)
         }
     }
 }

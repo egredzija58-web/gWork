@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="attachments" path="attachments/" />
+    <cache-path name="uploads" path="uploads/" />
+    <files-path name="reminder_files" path="reminder_files/" />
 </paths>

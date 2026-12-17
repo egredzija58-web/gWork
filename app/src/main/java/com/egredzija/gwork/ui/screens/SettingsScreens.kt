@@ -142,7 +142,7 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
                             menu = false
                             repo.prefs.update { st -> st.copy(accounts = st.accounts.map { if (it.id == a.id) it.copy(visible = !it.visible) else it }) }
                         })
-                        if (!repo.auth.isSignedIn(a.id)) DropdownMenuItem(text = { Text("Prijavi se ponovno") }, onClick = { menu = false; addAccount() })
+                        DropdownMenuItem(text = { Text(if (repo.auth.isSignedIn(a.id)) "Obnovi prijavu" else "Prijavi se ponovno") }, onClick = { menu = false; addAccount() })
                         DropdownMenuItem(text = { Text("Ukloni račun", color = c.destructive) }, onClick = { menu = false; confirmOut = a.id })
                     }
                 }

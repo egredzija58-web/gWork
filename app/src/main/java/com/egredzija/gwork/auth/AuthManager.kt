@@ -70,6 +70,7 @@ class AuthManager(private val context: Context) {
             "openid", "email", "profile",
             "https://www.googleapis.com/auth/calendar",
             "https://www.googleapis.com/auth/drive.readonly",
+            "https://www.googleapis.com/auth/drive.file",
         )
         private val CONFIG = AuthorizationServiceConfiguration(
             Uri.parse("https://accounts.google.com/o/oauth2/v2/auth"),
