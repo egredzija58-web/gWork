@@ -54,6 +54,8 @@ data class Settings(
     val accountEmail: String = "",
     val accounts: List<AccountInfo> = emptyList(),
     val colorByAccount: Boolean = true,
+    /** Prikazuju se samo događaji ovog maila; prazno = svi mailovi. */
+    val viewAccount: String = "",
     /** Račun čiji se odgovor („Potvrđeno”) prikazuje; prazno = svaki račun svoj. */
     val confirmAccount: String = "",
     val theme: ThemeMode = ThemeMode.SYSTEM,
@@ -102,6 +104,7 @@ class Prefs(context: Context) {
         return Settings(
             accounts = accounts,
             colorByAccount = sp.getBoolean("colorByAccount", true),
+            viewAccount = sp.getString("viewAccount", "") ?: "",
             confirmAccount = sp.getString("confirmAccount", "") ?: "",
             clientId = sp.getString("clientId", "") ?: "",
             accountEmail = sp.getString("accountEmail", "") ?: "",
@@ -137,6 +140,7 @@ class Prefs(context: Context) {
                 org.json.JSONObject().put("id", it.id).put("color", it.color).put("visible", it.visible).put("confirmed", it.confirmed).put("editable", it.editable).put("keywords", it.keywords).put("markColor", it.markColor)
             }).toString())
             putBoolean("colorByAccount", n.colorByAccount)
+            putString("viewAccount", n.viewAccount)
             putString("confirmAccount", n.confirmAccount)
             putString("theme", n.theme.name)
             putLong("accent", n.accent)

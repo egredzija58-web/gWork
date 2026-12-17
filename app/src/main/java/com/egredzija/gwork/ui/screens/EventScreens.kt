@@ -81,6 +81,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
@@ -591,7 +592,12 @@ fun NewEventScreen(day: Long?, account: String?, back: () -> Unit) {
     val scope = rememberCoroutineScope()
     val cals by repo.db.calendars().all().collectAsState(initial = emptyList())
     val settings by repo.prefs.state.collectAsState()
-    val writable = cals.filter { (it.accessRole == "owner" || it.accessRole == "writer") && com.egredzija.gwork.ui.canEditAccount(it.accountId, settings) }
+    val writableAll = cals.filter { (it.accessRole == "owner" || it.accessRole == "writer") && com.egredzija.gwork.ui.canEditAccount(it.accountId, settings) }
+    // Najprije se bira mail koji kreira događaj.
+    val accChoices = settings.accounts.filter { a -> writableAll.any { it.accountId == a.id } }
+    var acc by remember { mutableStateOf(account) }
+    if (acc == null && accChoices.size == 1) acc = accChoices.first().id
+    val writable = if (acc != null) writableAll.filter { it.accountId == acc } else writableAll
     val names = nameMap(cals, settings)
     val colors = colorMap(cals, settings)
     val baseDay = day?.let { LocalDate.ofEpochDay(it) } ?: LocalDate.now()
@@ -610,8 +616,7 @@ fun NewEventScreen(day: Long?, account: String?, back: () -> Unit) {
     var colorId by remember { mutableStateOf<String?>(null) }
     var saveError by remember { mutableStateOf<String?>(null) }
     val cal = writable.firstOrNull { it.id == calId }
-        ?: writable.firstOrNull { account != null && it.accountId == account && it.primary }
-        ?: writable.firstOrNull { account != null && it.accountId == account }
+        ?: writable.firstOrNull { it.primary }
         ?: writable.firstOrNull { it.primary } ?: writable.firstOrNull()
 
     fun pickDate(t: LocalDateTime, set: (LocalDateTime) -> Unit) =
@@ -626,6 +631,28 @@ fun NewEventScreen(day: Long?, account: String?, back: () -> Unit) {
             text = { Text(msg) },
             confirmButton = { TextButton(onClick = { saveError = null }) { Text("U redu") } },
         )
+    }
+    if (acc == null && accChoices.size > 1) {
+        Column(Modifier.fillMaxSize().background(c.window)) {
+            HeaderBar("Novi događaj", start = { Box(Modifier.padding(start = 4.dp)) { FlatButton("Odustani", onClick = back) } })
+            Column(Modifier.fillMaxSize().padding(PagePadding), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("S kojeg maila kreiraš događaj?", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = c.text, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+                accChoices.forEach { a ->
+                    Row(
+                        Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(14.dp)).background(c.card).clickable { acc = a.id; calId = null }.padding(horizontal = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.size(38.dp).clip(CircleShape).background(Color(a.color)), contentAlignment = Alignment.Center) {
+                            Text(a.id.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
+                        }
+                        Spacer(Modifier.size(14.dp))
+                        Text(a.id, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = c.text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.dim)
+                    }
+                }
+            }
+        }
+        return
     }
     Column(Modifier.fillMaxSize().background(c.window).imePadding()) {
         HeaderBar(

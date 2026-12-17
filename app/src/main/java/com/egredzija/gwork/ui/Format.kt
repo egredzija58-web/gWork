@@ -1,5 +1,6 @@
 package com.egredzija.gwork.ui
 
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import com.egredzija.gwork.data.EventEntity
 import java.time.Instant
@@ -74,7 +75,8 @@ fun nameMap(cals: List<com.egredzija.gwork.data.CalendarEntity>, s: com.egredzij
 }
 
 fun isVisible(e: EventEntity, s: com.egredzija.gwork.data.Settings): Boolean =
-    e.calendarId !in s.hiddenCalendars && s.accounts.firstOrNull { it.id == e.accountId }?.visible != false
+    e.calendarId !in s.hiddenCalendars && s.accounts.firstOrNull { it.id == e.accountId }?.visible != false &&
+        (s.viewAccount.isBlank() || s.accounts.none { it.id == s.viewAccount } || e.accountId == s.viewAccount)
 
 
 /**
@@ -122,3 +124,23 @@ fun evColor(e: EventEntity, calColor: Map<String, Long>): Color =
 
 /** Ključevi događaja za koje postoji osobni podsjetnik (za oznaku „!”). */
 val LocalReminderKeys = androidx.compose.runtime.compositionLocalOf<Set<String>> { emptySet() }
+
+
+/** Ikona naočala (za izbor čiji se događaji prikazuju). */
+val GlassesIcon: androidx.compose.ui.graphics.vector.ImageVector by lazy {
+    androidx.compose.ui.graphics.vector.ImageVector.Builder("Glasses", 24.dp, 24.dp, 24f, 24f).apply {
+        addPath(
+            pathData = androidx.compose.ui.graphics.vector.PathParser().parsePathString(
+                // dva okvira, most i ručice
+                "M2.5,14 a3.75,3.75 0 1,0 7.5,0 a3.75,3.75 0 1,0 -7.5,0 Z " +
+                    "M14,14 a3.75,3.75 0 1,0 7.5,0 a3.75,3.75 0 1,0 -7.5,0 Z " +
+                    "M10,13 Q12,11.6 14,13 M2.6,13 L2,8 Q2,6.8 3.2,6.8 M21.4,13 L22,8 Q22,6.8 20.8,6.8"
+            ).toNodes(),
+            fill = null,
+            stroke = androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color.Black),
+            strokeLineWidth = 1.8f,
+            strokeLineCap = androidx.compose.ui.graphics.StrokeCap.Round,
+            strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round,
+        )
+    }.build()
+}

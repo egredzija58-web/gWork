@@ -106,6 +106,7 @@ import com.egredzija.gwork.ui.RowSeparator
 import com.egredzija.gwork.ui.colorMap
 import com.egredzija.gwork.ui.coversDay
 import com.egredzija.gwork.ui.isVisible
+import com.egredzija.gwork.ui.GlassesIcon
 import com.egredzija.gwork.ui.applyConfirmAccount
 import com.egredzija.gwork.ui.nameMap
 import com.egredzija.gwork.ui.eventColor
@@ -525,47 +526,76 @@ private fun DropButton(text: String, icon: androidx.compose.ui.graphics.vector.I
 }
 
 @Composable
-private fun BottomBar(listMode: Boolean, unseen: Int, onNews: () -> Unit, onToday: () -> Unit, onPlus: () -> Unit, searchActive: Boolean, onSearch: () -> Unit, onToggle: (Boolean) -> Unit, onSettings: () -> Unit) {
+private fun BottomBar(
+    listMode: Boolean, unseen: Int, onNews: () -> Unit, onToday: () -> Unit, onPlus: () -> Unit,
+    searchActive: Boolean, onSearch: () -> Unit, onToggle: (Boolean) -> Unit, onSettings: () -> Unit,
+) {
     val c = LocalAdw.current
+    val repo = LocalContext.current.repo
+    val settings by repo.prefs.state.collectAsState()
+    var viewMenu by remember { mutableStateOf(false) }
+    val viewAcc = settings.accounts.firstOrNull { it.id == settings.viewAccount }
     Column(Modifier.background(c.header).navigationBarsPadding()) {
         HorizontalDivider(color = c.separator, thickness = 1.dp)
-        Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-          Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Sve tipke s jednakim razmakom.
+        Row(
+            Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
             Box(Modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).background(c.button).clickable(onClick = onToday).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                 Text("Danas", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text)
             }
             Box(Modifier.size(44.dp).clip(CircleShape).background(c.accent).clickable(onClick = onPlus), contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.Add, "Dodaj", tint = Color.White, modifier = Modifier.size(22.dp))
             }
-          }
-          // Pretraga: zelena dok postoje rezultati.
-          Box(
-              Modifier.size(44.dp).clip(CircleShape).background(if (searchActive) Color(0xFF2EC27E) else c.button).clickable(onClick = onSearch),
-              contentAlignment = Alignment.Center,
-          ) { Icon(Icons.Outlined.Search, "Traži", tint = if (searchActive) Color.White else c.text, modifier = Modifier.size(22.dp)) }
-          Spacer(Modifier.width(6.dp))
-          Box(Modifier.size(50.dp).clickable(onClick = onNews), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(44.dp).clip(CircleShape).background(c.button), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Notifications, "Novosti", tint = c.text, modifier = Modifier.size(22.dp))
-            }
-            if (unseen > 0) Box(
-                Modifier.align(Alignment.TopEnd).size(20.dp).clip(CircleShape).background(Color(0xFFE01B24)),
+            // Pretraga: zelena dok postoje rezultati.
+            Box(
+                Modifier.size(44.dp).clip(CircleShape).background(if (searchActive) Color(0xFF2EC27E) else c.button).clickable(onClick = onSearch),
                 contentAlignment = Alignment.Center,
-            ) { Text(if (unseen > 9) "9+" else "$unseen", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
-          }
-          Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
-            Row(Modifier.clip(RoundedCornerShape(22.dp)).background(c.button)) {
-                listOf(false to Icons.Outlined.GridView, true to Icons.Outlined.Reorder).forEach { (mode, icon) ->
-                    Box(
-                        Modifier.size(42.dp).clip(RoundedCornerShape(21.dp)).background(if (listMode == mode) c.buttonActive else Color.Transparent).clickable { onToggle(mode) },
-                        contentAlignment = Alignment.Center,
-                    ) { Icon(icon, if (mode) "Popis" else "Mreža", tint = c.text, modifier = Modifier.size(20.dp)) }
+            ) { Icon(Icons.Outlined.Search, "Traži", tint = if (searchActive) Color.White else c.text, modifier = Modifier.size(22.dp)) }
+            Box(Modifier.size(44.dp)) {
+                Box(Modifier.fillMaxSize().clip(CircleShape).background(c.button).clickable(onClick = onNews), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Notifications, "Novosti", tint = c.text, modifier = Modifier.size(22.dp))
+                }
+                if (unseen > 0) Box(
+                    Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp).size(20.dp).clip(CircleShape).background(Color(0xFFE01B24)),
+                    contentAlignment = Alignment.Center,
+                ) { Text(if (unseen > 9) "9+" else "$unseen", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+            }
+            // Naočale: čiji se događaji prikazuju (svi mailovi ili jedan).
+            Box {
+                Box(
+                    Modifier.size(44.dp).clip(CircleShape).background(if (viewAcc != null) Color(viewAcc.color) else c.button).clickable { viewMenu = true },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(GlassesIcon, "Prikaz mailova", tint = if (viewAcc != null) Color.White else c.text, modifier = Modifier.size(24.dp)) }
+                DropdownMenu(viewMenu, { viewMenu = false }) {
+                    Text("Prikaži događaje", fontSize = 13.sp, color = c.dim, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+                    DropdownMenuItem(
+                        text = { Text("Svi mailovi", fontWeight = if (viewAcc == null) FontWeight.Bold else FontWeight.Normal) },
+                        leadingIcon = { Icon(GlassesIcon, null, modifier = Modifier.size(20.dp)) },
+                        trailingIcon = { if (viewAcc == null) Icon(Icons.Filled.Check, null, tint = c.accentText) },
+                        onClick = { viewMenu = false; repo.prefs.update { it.copy(viewAccount = "") } },
+                    )
+                    settings.accounts.forEach { a ->
+                        DropdownMenuItem(
+                            text = { Text(a.id, fontWeight = if (viewAcc?.id == a.id) FontWeight.Bold else FontWeight.Normal) },
+                            leadingIcon = { Box(Modifier.size(14.dp).clip(CircleShape).background(Color(a.color))) },
+                            trailingIcon = { if (viewAcc?.id == a.id) Icon(Icons.Filled.Check, null, tint = c.accentText) },
+                            onClick = { viewMenu = false; repo.prefs.update { it.copy(viewAccount = a.id) } },
+                        )
+                    }
                 }
             }
-            Box(Modifier.size(44.dp).clip(CircleShape).background(c.button).clickable(onClick = onSettings), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Settings, "Postavke", tint = c.text, modifier = Modifier.size(20.dp))
+            // Jedna tipka: mreža + popis ili samo popis; ikona pokazuje trenutni prikaz.
+            Box(
+                Modifier.size(44.dp).clip(CircleShape).background(c.button).clickable { onToggle(!listMode) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(if (listMode) Icons.Outlined.Reorder else Icons.Outlined.GridView, if (listMode) "Samo popis" else "Mreža", tint = c.text, modifier = Modifier.size(22.dp))
             }
-          }
+            Box(Modifier.size(44.dp).clip(CircleShape).background(c.button).clickable(onClick = onSettings), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.Settings, "Postavke", tint = c.text, modifier = Modifier.size(22.dp))
+            }
         }
     }
 }

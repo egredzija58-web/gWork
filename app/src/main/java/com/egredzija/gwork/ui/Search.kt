@@ -99,7 +99,7 @@ fun SearchSheet(colorOf: (EventEntity) -> Color, onDismiss: () -> Unit, onOpen: 
     fun run(label: String, start: LocalDate, endExcl: LocalDate, filter: (EventEntity) -> Boolean) {
         busy = true
         scope.launch {
-            val s = repo.prefs.value
+            val s = repo.prefs.value.copy(viewAccount = "")
             val raw = repo.db.events().search(start.ms(), endExcl.ms())
             val list = applyConfirmAccount(raw.filter { (account == null || it.accountId == account) && isVisible(it, s) && filter(it) }, s)
                 .sortedWith(compareBy({ it.startMs }, { !it.allDay }))
