@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -153,6 +154,29 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
                 RowSeparator()
                 SwitchRow("Boji događaje bojom računa", "Inače se koristi boja kalendara", checked = s.colorByAccount) { on ->
                     repo.prefs.update { it.copy(colorByAccount = on) }
+                }
+                RowSeparator()
+                var confMenu by remember { mutableStateOf(false) }
+                val confValid = s.accounts.any { it.id == s.confirmAccount }
+                Box {
+                    ActionRow(
+                        "Potvrđeno prema računu",
+                        if (confValid) "Potvrde se gledaju samo na ovom računu, a isti događaj se prikazuje jednom"
+                        else "Svaki račun prikazuje svoje potvrde",
+                        trailing = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (confValid) s.confirmAccount.substringBefore("@") else "Svi", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c.accentText)
+                                Icon(Icons.Filled.KeyboardArrowDown, null, tint = c.accentText)
+                            }
+                        },
+                        onClick = { confMenu = true },
+                    )
+                    DropdownMenu(confMenu, { confMenu = false }) {
+                        DropdownMenuItem(text = { Text("Svaki račun svoje") }, onClick = { confMenu = false; repo.prefs.update { it.copy(confirmAccount = "") } })
+                        s.accounts.forEach { a ->
+                            DropdownMenuItem(text = { Text(a.id) }, onClick = { confMenu = false; repo.prefs.update { it.copy(confirmAccount = a.id) } })
+                        }
+                    }
                 }
             }
         }

@@ -106,6 +106,7 @@ import com.egredzija.gwork.ui.RowSeparator
 import com.egredzija.gwork.ui.colorMap
 import com.egredzija.gwork.ui.coversDay
 import com.egredzija.gwork.ui.isVisible
+import com.egredzija.gwork.ui.applyConfirmAccount
 import com.egredzija.gwork.ui.nameMap
 import com.egredzija.gwork.ui.eventColor
 import com.egredzija.gwork.ui.fmtDayLong
@@ -167,7 +168,7 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
     }
     val flow = remember(from, to) { repo.db.events().between(from.startMs(), to.startMs()) }
     val all by flow.collectAsState(initial = emptyList())
-    val events = remember(all, settings) { all.filter { isVisible(it, settings) } }
+    val events = remember(all, settings) { applyConfirmAccount(all.filter { isVisible(it, settings) }, settings) }
 
 
     val step: (Int) -> Unit = { d ->

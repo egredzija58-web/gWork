@@ -77,6 +77,28 @@ fun isVisible(e: EventEntity, s: com.egredzija.gwork.data.Settings): Boolean =
     e.calendarId !in s.hiddenCalendars && s.accounts.firstOrNull { it.id == e.accountId }?.visible != false
 
 
+/**
+ * Ako je odabran račun za potvrde: isti događaj koji je na više računa prikaži samo jednom
+ * (kopiju s odabranog računa), a „Potvrđeno” uzmi samo s tog računa.
+ */
+fun applyConfirmAccount(events: List<EventEntity>, s: com.egredzija.gwork.data.Settings): List<EventEntity> {
+    val acc = s.confirmAccount
+    if (acc.isBlank() || s.accounts.none { it.id == acc }) return events
+    val onAcc = events.filter { it.accountId == acc }.map { it.eventId }.toHashSet()
+    return events.mapNotNull { e ->
+        when {
+            e.accountId == acc -> e
+            e.eventId in onAcc -> null
+            e.selfResponse == "accepted" -> e.copy(selfResponse = null)
+            else -> e
+        }
+    }
+}
+
+/** Je li događaj potvrđen, uz poštivanje odabranog računa za potvrde. */
+fun confirmedFor(e: EventEntity, s: com.egredzija.gwork.data.Settings): Boolean =
+    e.selfResponse == "accepted" && (s.confirmAccount.isBlank() || s.accounts.none { it.id == s.confirmAccount } || e.accountId == s.confirmAccount)
+
 /** Googleove boje događaja (colorId 1–11). */
 val EventPalette: List<Triple<String, String, Long>> = listOf(
     Triple("1", "Lavanda", 0xFF7986CB), Triple("2", "Kadulja", 0xFF33B679), Triple("3", "Grožđe", 0xFF8E24AA),

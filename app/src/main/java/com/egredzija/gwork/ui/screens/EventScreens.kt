@@ -207,7 +207,7 @@ fun EventDetailScreen(key: String, back: () -> Unit, openAttachment: (Int) -> Un
                 Text(if (sd == ed) fmtDayLong(sd) + " ${sd.year}." else "${fmtDateShort(sd)} – ${fmtDateShort(ed)}", fontSize = 15.sp, color = c.text)
                 Text(e.timeLabel(), fontSize = 15.sp, color = c.dim)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (e.selfResponse == "accepted") Chip("Potvrdio si", c.success, c.success.copy(alpha = 0.15f), Icons.Filled.Check)
+                    if (com.egredzija.gwork.ui.confirmedFor(e, settings)) Chip("Potvrdio si", c.success, c.success.copy(alpha = 0.15f), Icons.Filled.Check)
                     if (e.selfResponse == "needsAction") Chip("Čeka tvoj odgovor", c.accentText, c.accent.copy(alpha = 0.14f))
                     if (e.keyword != null) Chip("Ključna riječ: ${e.keyword}", c.accentText, c.accent.copy(alpha = 0.14f), Icons.Outlined.Search)
                 }

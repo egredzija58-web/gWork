@@ -44,6 +44,8 @@ data class Settings(
     val accountEmail: String = "",
     val accounts: List<AccountInfo> = emptyList(),
     val colorByAccount: Boolean = true,
+    /** Račun čiji se odgovor („Potvrđeno”) prikazuje; prazno = svaki račun svoj. */
+    val confirmAccount: String = "",
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val accent: Long = 0xFF3584E4,
     val notifMode: NotifMode = NotifMode.SYSTEM,
@@ -90,6 +92,7 @@ class Prefs(context: Context) {
         return Settings(
             accounts = accounts,
             colorByAccount = sp.getBoolean("colorByAccount", true),
+            confirmAccount = sp.getString("confirmAccount", "") ?: "",
             clientId = sp.getString("clientId", "") ?: "",
             accountEmail = sp.getString("accountEmail", "") ?: "",
             theme = runCatching { ThemeMode.valueOf(sp.getString("theme", "SYSTEM")!!) }.getOrDefault(ThemeMode.SYSTEM),
@@ -124,6 +127,7 @@ class Prefs(context: Context) {
                 org.json.JSONObject().put("id", it.id).put("color", it.color).put("visible", it.visible)
             }).toString())
             putBoolean("colorByAccount", n.colorByAccount)
+            putString("confirmAccount", n.confirmAccount)
             putString("theme", n.theme.name)
             putLong("accent", n.accent)
             putString("notifMode", n.notifMode.name)
