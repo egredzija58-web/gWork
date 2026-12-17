@@ -16,6 +16,7 @@ import com.egredzija.gwork.data.NotifMode
 import com.egredzija.gwork.data.Prefs
 import com.egredzija.gwork.ui.MainActivity
 import java.time.LocalTime
+import kotlinx.coroutines.launch
 
 /**
  * Android ne dopušta mijenjanje važnosti kanala nakon stvaranja,
@@ -66,7 +67,20 @@ object Notifier {
         }
     }
 
+    private val NEWS_KINDS = setOf(NotifKind.NEW_EVENT, NotifKind.CHANGE, NotifKind.REMOVED, NotifKind.INVITE,
+        NotifKind.RESPONSE, NotifKind.ATTACHMENT, NotifKind.KEYWORD)
+
     fun show(ctx: Context, prefs: Prefs, kind: NotifKind, id: Int, title: String, text: String, eventKey: String?) {
+        if (kind in NEWS_KINDS) {
+            val now = System.currentTimeMillis()
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                runCatching {
+                    val dao = (ctx.applicationContext as com.egredzija.gwork.GWorkApp).repo.db.news()
+                    dao.insert(com.egredzija.gwork.data.NewsItem(kind = kind.name, title = title, text = text, eventKey = eventKey, at = now))
+                    dao.prune(now - 30L * 86_400_000)
+                }
+            }
+        }
         val channel = channelFor(prefs, kind) ?: return
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val open = Intent(ctx, MainActivity::class.java).apply {
@@ -74,7 +88,7 @@ object Notifier {
             eventKey?.let { putExtra("eventKey", it) }
         }
         val pi = PendingIntent.getActivity(ctx, id, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val group = "gwork_" + kind.name
+        val group = "gwork_all"
         val n = NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_stat_gwork)
             .setContentTitle(title)
@@ -92,31 +106,32 @@ object Notifier {
 
         // Sažetak grupe: sve obavijesti iste vrste skupljene pod jednom.
         val sp = ctx.getSharedPreferences("gwork_notif", Context.MODE_PRIVATE)
-        val lines = (listOf("$title — $text".take(120)) + (sp.getString("lines_${kind.name}", "") ?: "").split("\n").filter { it.isNotBlank() }).take(7)
-        sp.edit().putString("lines_${kind.name}", lines.joinToString("\n")).apply()
-        val inbox = NotificationCompat.InboxStyle().setSummaryText(kind.label)
+        val lines = (listOf("$title — $text".take(120)) + (sp.getString("lines_all", "") ?: "").split("\n").filter { it.isNotBlank() }).take(7)
+        val total = sp.getInt("count_all", 0) + 1
+        sp.edit().putString("lines_all", lines.joinToString("\n")).putInt("count_all", total).apply()
+        val inbox = NotificationCompat.InboxStyle().setSummaryText("gWork")
         lines.take(6).forEach { inbox.addLine(it) }
         val summary = NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_stat_gwork)
-            .setContentTitle(kind.label)
-            .setContentText(if (lines.size > 1) "${lines.size} obavijesti" else title)
+            .setContentTitle("gWork")
+            .setContentText(if (total > 1) "$total obavijesti" else title)
             .setStyle(inbox)
             .setColor(0xFFE95420.toInt())
             .setGroup(group)
             .setGroupSummary(true)
             .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
-            .setContentIntent(PendingIntent.getActivity(ctx, 900_000 + kind.ordinal,
+            .setContentIntent(PendingIntent.getActivity(ctx, 900_000,
                 Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             .setAutoCancel(true)
             .build()
-        nm.notify(900_000 + kind.ordinal, summary)
+        nm.notify(900_000, summary)
     }
 
     /** Pri otvaranju aplikacije zaboravi stare retke sažetaka. */
     fun resetSummaries(ctx: Context) {
         ctx.getSharedPreferences("gwork_notif", Context.MODE_PRIVATE).edit().apply {
-            NotifKind.entries.forEach { remove("lines_${it.name}") }
+            remove("lines_all"); remove("count_all")
         }.apply()
     }
 }

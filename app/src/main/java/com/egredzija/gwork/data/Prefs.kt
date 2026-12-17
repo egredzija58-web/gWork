@@ -61,6 +61,7 @@ data class Settings(
     val kwWholeWords: Boolean = true,
     val syncMinutes: Int = 30,
     val wifiOnly: Boolean = false,
+    val syncOnOpen: Boolean = true,
     val hiddenCalendars: Set<String> = emptySet(),
     val lastSync: Long = 0L,
 )
@@ -108,6 +109,7 @@ class Prefs(context: Context) {
             kwWholeWords = sp.getBoolean("kwWholeWords", true),
             syncMinutes = sp.getInt("syncMinutes", 30),
             wifiOnly = sp.getBoolean("wifiOnly", false),
+            syncOnOpen = sp.getBoolean("syncOnOpen", true),
             hiddenCalendars = sp.getStringSet("hiddenCalendars", emptySet())?.toSet() ?: emptySet(),
             lastSync = sp.getLong("lastSync", 0L),
         )
@@ -142,6 +144,7 @@ class Prefs(context: Context) {
             putBoolean("kwWholeWords", n.kwWholeWords)
             putInt("syncMinutes", n.syncMinutes)
             putBoolean("wifiOnly", n.wifiOnly)
+            putBoolean("syncOnOpen", n.syncOnOpen)
             putStringSet("hiddenCalendars", n.hiddenCalendars)
             putLong("lastSync", n.lastSync)
         }.apply()

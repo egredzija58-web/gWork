@@ -249,6 +249,10 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
                 }
             }
             RowSeparator()
+            SwitchRow("Sinkroniziraj pri otvaranju", "I pokaži što je novo", checked = s.syncOnOpen) { on ->
+                repo.prefs.update { it.copy(syncOnOpen = on) }
+            }
+            RowSeparator()
             SwitchRow("Samo na Wi-Fi mreži", checked = s.wifiOnly) { on ->
                 repo.prefs.update { it.copy(wifiOnly = on) }
                 SyncWorker.schedule(ctx, repo.prefs.value)

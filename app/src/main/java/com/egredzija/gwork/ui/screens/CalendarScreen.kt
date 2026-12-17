@@ -40,6 +40,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.filled.Check
@@ -111,6 +112,7 @@ import com.egredzija.gwork.ui.relativeAgo
 import com.egredzija.gwork.ui.startMs
 import com.egredzija.gwork.ui.theme.LocalAdw
 import com.egredzija.gwork.ui.timeLabel
+import com.egredzija.gwork.ui.NewsDialog
 import com.egredzija.gwork.ui.PlusSheet
 import com.egredzija.gwork.ui.ReminderSheet
 import com.egredzija.gwork.ui.SyncDialog
@@ -157,9 +159,6 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSe
     val all by flow.collectAsState(initial = emptyList())
     val events = remember(all, settings) { all.filter { isVisible(it, settings) } }
 
-    LaunchedEffect(Unit) {
-        if (System.currentTimeMillis() - repo.prefs.value.lastSync > 5 * 60_000) repo.sync()
-    }
 
     val step: (Int) -> Unit = { d ->
         setSel(
@@ -217,6 +216,26 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSe
     }
 
     val onLong: (EventEntity) -> Unit = { reminderFor = it }
+
+    // Novosti: sinkronizacija pri otvaranju i prozor s popisom novih stvari
+    var newsList by remember { mutableStateOf<List<com.egredzija.gwork.data.NewsItem>?>(null) }
+    var newsTitle by remember { mutableStateOf("Novosti") }
+    val recentNews by repo.db.news().recent().collectAsState(initial = emptyList())
+    val unseen by repo.db.news().unseenCount().collectAsState(initial = 0)
+    var lastAuto by remember { mutableLongStateOf(0L) }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+        val now = System.currentTimeMillis()
+        if (repo.prefs.value.syncOnOpen && now - lastAuto > 60_000) {
+            lastAuto = now
+            scope.launch {
+                val r = repo.sync()
+                if (r.isSuccess) {
+                    val fresh = repo.db.news().unseenSince(now - 1000)
+                    if (fresh.isNotEmpty()) { newsTitle = "Novo u kalendaru"; newsList = fresh }
+                }
+            }
+        }
+    }
 
     fun doSync() {
         syncUi = SyncUi.Busy
@@ -294,6 +313,8 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSe
 
         BottomBar(
             listMode = listMode,
+            unseen = unseen,
+            onNews = { newsTitle = "Novosti"; newsList = recentNews.take(40) },
             onToday = { setSel(LocalDate.now()) },
             onPlus = { plus = true },
             onToggle = { listMode = it },
@@ -302,6 +323,18 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSe
     }
 
     syncUi?.let { st -> SyncDialog(st) { syncUi = null } }
+    newsList?.let { list ->
+        NewsDialog(
+            list, newsTitle,
+            onOpen = { n ->
+                newsList = null
+                scope.launch { repo.db.news().markSeen(listOf(n.id)) }
+                n.eventKey?.let { UiBus.focusEvent.value = it }
+            },
+            onMarkAll = { scope.launch { repo.db.news().markAllSeen() }; newsList = null },
+            onClose = { scope.launch { repo.db.news().markSeen(list.map { it.id }) }; newsList = null },
+        )
+    }
     if (plus) PlusSheet(
         onDismiss = { plus = false },
         newEvent = { plus = false; newEvent(selEpoch) },
@@ -371,18 +404,29 @@ private fun DropButton(text: String, icon: androidx.compose.ui.graphics.vector.I
 }
 
 @Composable
-private fun BottomBar(listMode: Boolean, onToday: () -> Unit, onPlus: () -> Unit, onToggle: (Boolean) -> Unit, onSettings: () -> Unit) {
+private fun BottomBar(listMode: Boolean, unseen: Int, onNews: () -> Unit, onToday: () -> Unit, onPlus: () -> Unit, onToggle: (Boolean) -> Unit, onSettings: () -> Unit) {
     val c = LocalAdw.current
     Column(Modifier.background(c.header).navigationBarsPadding()) {
         HorizontalDivider(color = c.separator, thickness = 1.dp)
-        Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).background(c.button).clickable(onClick = onToday).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
+        Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+          Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).background(c.button).clickable(onClick = onToday).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
                 Text("Danas", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text)
             }
             Box(Modifier.size(44.dp).clip(CircleShape).background(c.accent).clickable(onClick = onPlus), contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.Add, "Dodaj", tint = Color.White, modifier = Modifier.size(22.dp))
             }
-            Spacer(Modifier.weight(1f))
+          }
+          Box(Modifier.size(52.dp).clickable(onClick = onNews), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).clip(CircleShape).background(c.button), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.Notifications, "Novosti", tint = c.text, modifier = Modifier.size(22.dp))
+            }
+            if (unseen > 0) Box(
+                Modifier.align(Alignment.TopEnd).size(20.dp).clip(CircleShape).background(Color(0xFFE01B24)),
+                contentAlignment = Alignment.Center,
+            ) { Text(if (unseen > 9) "9+" else "$unseen", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+          }
+          Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
             Row(Modifier.clip(RoundedCornerShape(22.dp)).background(c.button)) {
                 listOf(false to Icons.Outlined.GridView, true to Icons.Outlined.Reorder).forEach { (mode, icon) ->
                     Box(
@@ -394,6 +438,7 @@ private fun BottomBar(listMode: Boolean, onToday: () -> Unit, onPlus: () -> Unit
             Box(Modifier.size(44.dp).clip(CircleShape).background(c.button).clickable(onClick = onSettings), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.Settings, "Postavke", tint = c.text, modifier = Modifier.size(20.dp))
             }
+          }
         }
     }
 }

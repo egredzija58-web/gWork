@@ -71,6 +71,42 @@ data class KeywordHit(
     val foundAt: Long,
 )
 
+/** Novost iz sinkronizacije (novi događaj, promjena, pozivnica…) za prozor „Novosti”. */
+@Entity(tableName = "news")
+data class NewsItem(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val kind: String,
+    val title: String,
+    val text: String,
+    val eventKey: String?,
+    val at: Long,
+    val seen: Boolean = false,
+)
+
+@Dao
+interface NewsDao {
+    @Query("SELECT * FROM news ORDER BY at DESC LIMIT 60")
+    fun recent(): Flow<List<NewsItem>>
+
+    @Query("SELECT COUNT(*) FROM news WHERE seen = 0")
+    fun unseenCount(): Flow<Int>
+
+    @Query("SELECT * FROM news WHERE seen = 0 AND at >= :since ORDER BY at DESC")
+    suspend fun unseenSince(since: Long): List<NewsItem>
+
+    @Insert
+    suspend fun insert(n: NewsItem)
+
+    @Query("UPDATE news SET seen = 1 WHERE id IN (:ids)")
+    suspend fun markSeen(ids: List<Long>)
+
+    @Query("UPDATE news SET seen = 1")
+    suspend fun markAllSeen()
+
+    @Query("DELETE FROM news WHERE at < :before")
+    suspend fun prune(before: Long)
+}
+
 @Dao
 interface CalendarDao {
     @Query("SELECT * FROM calendars ORDER BY `primary` DESC, summary")
@@ -175,9 +211,15 @@ val MIGRATION_3_4 = object : androidx.room.migration.Migration(3, 4) {
     }
 }
 
+val MIGRATION_4_5 = object : androidx.room.migration.Migration(4, 5) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `news` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `kind` TEXT NOT NULL, `title` TEXT NOT NULL, `text` TEXT NOT NULL, `eventKey` TEXT, `at` INTEGER NOT NULL, `seen` INTEGER NOT NULL)")
+    }
+}
+
 @Database(
-    entities = [CalendarEntity::class, EventEntity::class, LocalReminder::class, KeywordHit::class],
-    version = 4,
+    entities = [CalendarEntity::class, EventEntity::class, LocalReminder::class, KeywordHit::class, NewsItem::class],
+    version = 5,
     exportSchema = false,
 )
 abstract class AppDb : RoomDatabase() {
@@ -185,11 +227,12 @@ abstract class AppDb : RoomDatabase() {
     abstract fun events(): EventDao
     abstract fun reminders(): ReminderDao
     abstract fun keywords(): KeywordDao
+    abstract fun news(): NewsDao
 
     companion object {
         fun create(context: Context): AppDb =
             Room.databaseBuilder(context, AppDb::class.java, "gwork.db")
-                .addMigrations(MIGRATION_3_4)
+                .addMigrations(MIGRATION_3_4, MIGRATION_4_5)
                 .fallbackToDestructiveMigration()
                 .build()
     }

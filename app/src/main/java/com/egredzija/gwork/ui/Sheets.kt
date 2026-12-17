@@ -362,3 +362,51 @@ fun SyncDialog(state: SyncUi, onClose: () -> Unit) {
         }
     }
 }
+
+/** Prozor „Novosti”: što se promijenilo u kalendaru; dodir vodi na događaj. */
+@Composable
+fun NewsDialog(items: List<com.egredzija.gwork.data.NewsItem>, title: String, onOpen: (com.egredzija.gwork.data.NewsItem) -> Unit, onMarkAll: () -> Unit, onClose: () -> Unit) {
+    val c = LocalAdw.current
+    Dialog(onDismissRequest = onClose) {
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.header).padding(vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(title, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = c.text, modifier = Modifier.padding(horizontal = 18.dp))
+            if (items.isEmpty()) {
+                Text("Nema novosti.", fontSize = 15.sp, color = c.dim, modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp))
+            }
+            Column(Modifier.fillMaxWidth().height((items.size.coerceIn(1, 6) * 68).dp).verticalScroll(rememberScrollState())) {
+                items.forEach { n ->
+                    val kind = runCatching { com.egredzija.gwork.data.NotifKind.valueOf(n.kind) }.getOrNull()
+                    val dot = when (kind) {
+                        com.egredzija.gwork.data.NotifKind.NEW_EVENT -> Color(0xFF2EC27E)
+                        com.egredzija.gwork.data.NotifKind.CHANGE -> Color(0xFFE95420)
+                        com.egredzija.gwork.data.NotifKind.REMOVED -> Color(0xFFE01B24)
+                        com.egredzija.gwork.data.NotifKind.INVITE -> Color(0xFF3584E4)
+                        com.egredzija.gwork.data.NotifKind.KEYWORD -> Color(0xFF9141AC)
+                        else -> c.dim
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().clickable(enabled = n.eventKey != null) { onOpen(n) }
+                            .background(if (!n.seen) c.accent.copy(alpha = 0.08f) else Color.Transparent)
+                            .padding(horizontal = 18.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.size(10.dp).clip(CircleShape).background(dot))
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(n.title, fontSize = 15.sp, fontWeight = if (n.seen) FontWeight.Normal else FontWeight.Bold, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(n.text, fontSize = 13.sp, color = c.dim, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                        if (n.eventKey != null) Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.dim)
+                    }
+                }
+            }
+            Row(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (items.any { !it.seen }) PillButton("Označi pročitano", Modifier.weight(1f), primary = false, onClick = onMarkAll)
+                PillButton("Zatvori", Modifier.weight(1f), primary = true, onClick = onClose)
+            }
+        }
+    }
+}
