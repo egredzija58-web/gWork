@@ -1,6 +1,5 @@
 package com.egredzija.gwork.ui
 
-import android.app.DatePickerDialog
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -226,9 +225,9 @@ fun ReminderSheet(e: EventEntity, onDismiss: () -> Unit, onSaved: (Long) -> Unit
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Datum", fontSize = 12.sp, color = c.dim)
                     FieldButton(fmtDateShort(atLdt.toLocalDate())) {
-                        DatePickerDialog(ctx, { _, y, m, d ->
-                            at = atLdt.withYear(y).withMonth(m + 1).withDayOfMonth(d).atZone(zoneId).toInstant().toEpochMilli(); label = "Prilagođeno"
-                        }, atLdt.year, atLdt.monthValue - 1, atLdt.dayOfMonth).show()
+                        showDateWheel(atLdt.toLocalDate()) { nd ->
+                            at = atLdt.with(nd).atZone(zoneId).toInstant().toEpochMilli(); label = "Prilagođeno"
+                        }
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

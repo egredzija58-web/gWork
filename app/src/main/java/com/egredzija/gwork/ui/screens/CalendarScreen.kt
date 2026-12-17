@@ -169,6 +169,11 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
     val flow = remember(from, to) { repo.db.events().between(from.startMs(), to.startMs()) }
     val all by flow.collectAsState(initial = emptyList())
     val events = remember(all, settings) { applyConfirmAccount(all.filter { isVisible(it, settings) }, settings) }
+    // Događaji koje si kreirao s računa koji ima boju markiranja (prije spajanja duplikata).
+    val marked = remember(all, settings) {
+        val colors = settings.accounts.filter { it.markColor != 0L }.associate { it.id to it.markColor }
+        all.filter { it.organizerSelf && it.accountId in colors && isVisible(it, settings) }.map { it to colors.getValue(it.accountId) }
+    }
 
 
     val step: (Int) -> Unit = { d ->
@@ -330,7 +335,7 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
                 EventList(from, to, sel, events, calColor, calName, openEvent, onLong, highlight)
             } else when (view) {
                 CalView.MONTH -> key(YearMonth.from(sel)) {
-                    MonthView(sel, events, calColor, calName, setSel, openEvent, onLong, highlight, { d -> step(d) }) { day -> dayAction = day }
+                    MonthView(sel, events, marked, calColor, calName, setSel, openEvent, onLong, highlight, { d -> step(d) }) { day -> dayAction = day }
                 }
                 CalView.WEEK -> WeekView(sel, events, calColor, setSel, openEvent, onLong) { d -> setSel(d); view = CalView.DAY }
                 CalView.DAY -> DayView(sel, events, calColor, setSel, openEvent, onLong)
@@ -640,7 +645,7 @@ private fun eventsOn(events: List<EventEntity>, d: LocalDate) = events.filter { 
 
 @Composable
 private fun MonthView(
-    sel: LocalDate, events: List<EventEntity>, calColor: Map<String, Long>, calName: Map<String, String>,
+    sel: LocalDate, events: List<EventEntity>, marked: List<Pair<EventEntity, Long>>, calColor: Map<String, Long>, calName: Map<String, String>,
     onSelect: (LocalDate) -> Unit, openEvent: (String) -> Unit, onLong: (EventEntity) -> Unit, highlight: String?,
     stepMonth: (Int) -> Unit, onDayLong: (LocalDate) -> Unit,
 ) {
@@ -736,10 +741,14 @@ private fun MonthView(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Box {
+                            val mark = marked.firstOrNull { it.first.coversDay(day) }?.second?.let { Color(it) }
                             Box(
-                                Modifier.size(28.dp, 22.dp).clip(RoundedCornerShape(11.dp))
-                                    .background(if (isSel) c.accent else Color.Transparent)
-                                    .then(if (isToday && !isSel) Modifier.border(1.5.dp, c.accent, RoundedCornerShape(11.dp)) else Modifier),
+                                Modifier.size(28.dp, 22.dp)
+                                    .then(if (mark != null) Modifier.border(2.dp, mark, RoundedCornerShape(11.dp)) else Modifier)
+                                    .clip(RoundedCornerShape(11.dp))
+                                    .background(if (isSel) c.accent else mark?.copy(alpha = 0.30f) ?: Color.Transparent)
+                                    .then(if (isSel && mark != null) Modifier.border(2.dp, mark, RoundedCornerShape(11.dp)) else Modifier)
+                                    .then(if (isToday && !isSel && mark == null) Modifier.border(1.5.dp, c.accent, RoundedCornerShape(11.dp)) else Modifier),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(

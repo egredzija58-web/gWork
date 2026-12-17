@@ -2,6 +2,7 @@ package com.egredzija.gwork.ui.screens
 
 import android.app.DatePickerDialog
 import com.egredzija.gwork.ui.showTimeWheel
+import com.egredzija.gwork.ui.showDateWheel
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -444,12 +445,12 @@ private fun ReminderDialog(e: EventEntity, onDismiss: () -> Unit, onPick: (Long,
                 Text("Odaberi datum i vrijeme…", fontSize = 16.sp, color = LocalAdw.current.accentText,
                     modifier = Modifier.fillMaxWidth().clickable {
                         val now = LocalDateTime.now()
-                        DatePickerDialog(ctx, { _, y, m, d ->
+                        showDateWheel(now.toLocalDate()) { nd ->
                             showTimeWheel(now.hour, now.minute) { h, min ->
-                                val at = LocalDateTime.of(y, m + 1, d, h, min).atZone(zoneId).toInstant().toEpochMilli()
+                                val at = nd.atTime(h, min).atZone(zoneId).toInstant().toEpochMilli()
                                 onPick(at, "Prilagođeno")
                             }
-                        }, now.year, now.monthValue - 1, now.dayOfMonth).show()
+                        }
                     }.padding(vertical = 12.dp))
             }
         },
@@ -614,7 +615,7 @@ fun NewEventScreen(day: Long?, account: String?, back: () -> Unit) {
         ?: writable.firstOrNull { it.primary } ?: writable.firstOrNull()
 
     fun pickDate(t: LocalDateTime, set: (LocalDateTime) -> Unit) =
-        DatePickerDialog(ctx, { _, y, m, d -> set(t.withYear(y).withMonth(m + 1).withDayOfMonth(d)) }, t.year, t.monthValue - 1, t.dayOfMonth).show()
+        showDateWheel(t.toLocalDate()) { nd -> set(t.with(nd)) }
     fun pickTime(t: LocalDateTime, set: (LocalDateTime) -> Unit) =
         showTimeWheel(t.hour, t.minute) { h, min -> set(t.withHour(h).withMinute(min)) }
 

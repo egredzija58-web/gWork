@@ -1,6 +1,5 @@
 package com.egredzija.gwork.ui
 
-import android.app.DatePickerDialog
 import android.text.Html
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -90,18 +89,22 @@ fun SearchSheet(colorOf: (EventEntity) -> Color, onDismiss: () -> Unit, onOpen: 
     var date by remember { mutableStateOf(LocalDate.now()) }
     var word by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    val accounts = remember { repo.prefs.value.accounts }
+    var account by remember { mutableStateOf<String?>(null) }
+    var accChosen by remember { mutableStateOf(accounts.size < 2) }
 
     fun pickDate(d: LocalDate, set: (LocalDate) -> Unit) =
-        DatePickerDialog(ctx, { _, y, m, dd -> set(LocalDate.of(y, m + 1, dd)) }, d.year, d.monthValue - 1, d.dayOfMonth).show()
+        showDateWheel(d, set)
 
     fun run(label: String, start: LocalDate, endExcl: LocalDate, filter: (EventEntity) -> Boolean) {
         busy = true
         scope.launch {
             val s = repo.prefs.value
             val raw = repo.db.events().search(start.ms(), endExcl.ms())
-            val list = applyConfirmAccount(raw.filter { isVisible(it, s) && filter(it) }, s)
+            val list = applyConfirmAccount(raw.filter { (account == null || it.accountId == account) && isVisible(it, s) && filter(it) }, s)
                 .sortedWith(compareBy({ it.startMs }, { !it.allDay }))
-            SearchState.result.value = SearchResult(label, list)
+            val who = if (accounts.size < 2) "" else " · " + (account?.substringBefore("@") ?: "svi mailovi")
+            SearchState.result.value = SearchResult(label + who, list)
             busy = false
         }
     }
@@ -143,14 +146,28 @@ fun SearchSheet(colorOf: (EventEntity) -> Color, onDismiss: () -> Unit, onOpen: 
                     }
                 }
                 SearchOption(Icons.Filled.Close, "Poništi traženje", c.destructive) {
-                    SearchState.result.value = null; mode = SearchMode.MENU
+                    SearchState.result.value = null; mode = SearchMode.MENU; accChosen = accounts.size < 2
                 }
                 return@Column
             }
 
             when (mode) {
-                SearchMode.MENU -> {
-                    Text("Traži događaje", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = c.text, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
+                SearchMode.MENU -> if (!accChosen) {
+                    Text("Na kojem mailu tražiš?", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = c.text, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
+                    accounts.forEach { a ->
+                        AccountOption(a.id, Color(a.color)) { account = a.id; accChosen = true }
+                    }
+                    AccountOption("Svi", null) { account = null; accChosen = true }
+                } else {
+                    if (accounts.size >= 2) Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(40.dp).clip(CircleShape).clickable { accChosen = false }, contentAlignment = Alignment.Center) {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Natrag", tint = c.text)
+                        }
+                        Column {
+                            Text("Traži događaje", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = c.text)
+                            Text(account ?: "Svi mailovi", fontSize = 13.sp, color = c.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    } else Text("Traži događaje", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = c.text, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
                     SearchOption(Icons.Outlined.DateRange, "Prema razdoblju", c.text) { mode = SearchMode.RANGE }
                     SearchOption(Icons.Outlined.CalendarMonth, "Točan datum", c.text) { mode = SearchMode.DATE }
                     SearchOption(Icons.Outlined.Search, "Ključna riječ", c.text) { mode = SearchMode.KEYWORD }
@@ -221,5 +238,22 @@ private fun SearchOption(icon: ImageVector, text: String, color: Color, onClick:
         Spacer(Modifier.width(14.dp))
         Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = color, modifier = Modifier.weight(1f))
         if (color != c.destructive && color != c.faint) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.dim)
+    }
+}
+
+@Composable
+private fun AccountOption(text: String, color: Color?, onClick: () -> Unit) {
+    val c = LocalAdw.current
+    Row(
+        Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(12.dp)).background(c.button).clickable(onClick = onClick).padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(30.dp).clip(CircleShape).background(color ?: c.accent), contentAlignment = Alignment.Center) {
+            if (color != null) Text(text.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
+            else Icon(Icons.Outlined.Search, null, tint = Color.White, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = c.text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.dim)
     }
 }

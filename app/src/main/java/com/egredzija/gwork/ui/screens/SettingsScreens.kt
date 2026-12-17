@@ -116,6 +116,7 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
     val syncing by repo.syncing.collectAsState()
     var confirmOut by remember { mutableStateOf<String?>(null) }
     var colorFor by remember { mutableStateOf<String?>(null) }
+    var markFor by remember { mutableStateOf<String?>(null) }
     var freqMenu by remember { mutableStateOf(false) }
 
     Page("Postavke", back) {
@@ -139,6 +140,11 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
                     )
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, modifier = Modifier) {
                         DropdownMenuItem(text = { Text("Promijeni boju") }, onClick = { menu = false; colorFor = a.id })
+                        DropdownMenuItem(
+                            text = { Text("Boja markiranja") },
+                            trailingIcon = { if (a.markColor != 0L) Box(Modifier.size(14.dp).clip(CircleShape).background(Color(a.markColor))) },
+                            onClick = { menu = false; markFor = a.id },
+                        )
                         DropdownMenuItem(text = { Text(if (a.visible) "Sakrij događaje" else "Prikaži događaje") }, onClick = {
                             menu = false
                             repo.prefs.update { st -> st.copy(accounts = st.accounts.map { if (it.id == a.id) it.copy(visible = !it.visible) else it }) }
@@ -288,6 +294,41 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
                 }) { Text("Ukloni", color = c.destructive) }
             },
             dismissButton = { TextButton(onClick = { confirmOut = null }) { Text("Odustani") } },
+        )
+    }
+
+    markFor?.let { id ->
+        val current = s.accounts.firstOrNull { it.id == id }?.markColor ?: 0L
+        fun setMark(v: Long) {
+            repo.prefs.update { st -> st.copy(accounts = st.accounts.map { if (it.id == id) it.copy(markColor = v) else it }) }
+            markFor = null
+        }
+        AlertDialog(
+            onDismissRequest = { markFor = null },
+            title = { Text("Boja markiranja") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(id, fontSize = 14.sp, color = c.dim)
+                    Text("Dan u mreži kalendara bit će zaokružen ovom bojom kad na njemu imaš događaj koji si kreirao s ovog maila.", fontSize = 14.sp, color = c.text)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Accents.forEach { (name, hex) ->
+                            Box(
+                                Modifier.size(44.dp).clip(CircleShape).background(Color(hex)).clickable { setMark(hex) },
+                                contentAlignment = Alignment.Center,
+                            ) { if (hex == current) Icon(Icons.Filled.Check, name, tint = Color.White) }
+                        }
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (current == 0L) c.accent.copy(alpha = 0.18f) else c.button)
+                            .clickable { setMark(0L) }.padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("Standardno (bez markiranja)", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text, modifier = Modifier.weight(1f))
+                        if (current == 0L) Icon(Icons.Filled.Check, null, tint = c.accentText)
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { markFor = null }) { Text("Zatvori") } },
         )
     }
 

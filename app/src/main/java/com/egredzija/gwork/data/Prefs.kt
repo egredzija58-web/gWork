@@ -41,6 +41,8 @@ data class AccountInfo(
     val editable: Boolean = true,
     /** Traže li se ključne riječi u događajima s ovog računa. */
     val keywords: Boolean = true,
+    /** Boja kojom se u mreži označi dan s događajem koji si kreirao s ovog računa; 0 = bez oznake. */
+    val markColor: Long = 0L,
 ) {
     val short: String get() = id.substringBefore('@')
 }
@@ -94,7 +96,7 @@ class Prefs(context: Context) {
             val a = JSONArray(sp.getString("accounts", "[]"))
             List(a.length()) {
                 val o = a.getJSONObject(it)
-                AccountInfo(o.getString("id"), o.getLong("color"), o.optBoolean("visible", true), o.optBoolean("confirmed", true), o.optBoolean("editable", true), o.optBoolean("keywords", true))
+                AccountInfo(o.getString("id"), o.getLong("color"), o.optBoolean("visible", true), o.optBoolean("confirmed", true), o.optBoolean("editable", true), o.optBoolean("keywords", true), o.optLong("markColor", 0L))
             }
         }.getOrDefault(emptyList())
         return Settings(
@@ -132,7 +134,7 @@ class Prefs(context: Context) {
             putString("clientId", n.clientId)
             putString("accountEmail", n.accountEmail)
             putString("accounts", JSONArray(n.accounts.map {
-                org.json.JSONObject().put("id", it.id).put("color", it.color).put("visible", it.visible).put("confirmed", it.confirmed).put("editable", it.editable).put("keywords", it.keywords)
+                org.json.JSONObject().put("id", it.id).put("color", it.color).put("visible", it.visible).put("confirmed", it.confirmed).put("editable", it.editable).put("keywords", it.keywords).put("markColor", it.markColor)
             }).toString())
             putBoolean("colorByAccount", n.colorByAccount)
             putString("confirmAccount", n.confirmAccount)
