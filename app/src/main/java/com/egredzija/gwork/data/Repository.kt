@@ -79,6 +79,18 @@ class Repository(
                 } catch (e: Exception) {
                     failedAccounts += acc.id
                     errors += "${acc.short}: ${e.message}"
+                    val authProblem = e is net.openid.appauth.AuthorizationException ||
+                        (e is ApiException && (e.code == 401 || e.code == 403)) ||
+                        (e.message ?: "").contains("prijav", ignoreCase = true)
+                    if (authProblem) {
+                        val sp = ctx.getSharedPreferences("gwork_notif", Context.MODE_PRIVATE)
+                        val last = sp.getLong("acc_${acc.id}", 0L)
+                        if (System.currentTimeMillis() - last > 12 * 3_600_000L) {
+                            sp.edit().putLong("acc_${acc.id}", System.currentTimeMillis()).apply()
+                            Notifier.show(ctx, prefs, NotifKind.ACCOUNT, acc.id.hashCode(), "Račun treba ponovnu prijavu",
+                                "${acc.id}: otvori gWork → Postavke → Računi → ⋮ → Obnovi prijavu", null)
+                        }
+                    }
                 }
             }
             // Ukloni kalendare računa koji više ne postoje (samo za uspješno sinkronizirane račune).
@@ -132,31 +144,87 @@ class Repository(
         }
     }
 
+    private fun respLabel(r: String) = when (r) { "accepted" -> "prihvatio/la"; "declined" -> "odbio/la"; "tentative" -> "možda dolazi"; else -> "još nije odgovorio/la" }
+
     private fun notifyChanges(old: Map<String, EventEntity>, fresh: List<EventEntity>, suffix: String, announced: MutableSet<String>, calKey: String) {
         val now = System.currentTimeMillis()
         val freshKeys = fresh.associateBy { it.key }
         val s = prefs.value
         val visible = calKey !in s.hiddenCalendars && s.accounts.firstOrNull { calKey.startsWith(it.id + "|") }?.visible != false
+        if (!visible) return
         for (e in fresh) {
             if (e.endMs < now) continue
             val prev = old[e.key]
-            if (prev == null && e.selfResponse == "needsAction") {
-                Notifier.show(ctx, prefs, NotifKind.INVITE, e.key.hashCode(), "Nova pozivnica", "${e.title} · ${fmtWhen(e.startMs)}$suffix", e.key)
-            } else if (prev == null && visible && e.startMs < now + 90L * 86_400_000 && announced.add(calKey + "|" + e.title)) {
-                // Ponavljajući događaj javi samo jednom (po naslovu u istoj sinkronizaciji).
-                Notifier.show(ctx, prefs, NotifKind.NEW_EVENT, e.key.hashCode() + 3, "Novi događaj: ${e.title}", fmtWhen(e.startMs) + (if (e.location.isNotBlank()) " · ${e.location}" else "") + suffix, e.key)
-            } else if (prev != null && prev.selfResponse == "accepted" &&
-                (prev.startMs != e.startMs || prev.endMs != e.endMs || e.status == "cancelled")
-            ) {
-                val what = if (e.status == "cancelled") "Otkazano" else "Pomaknuto na ${fmtWhen(e.startMs)}"
-                Notifier.show(ctx, prefs, NotifKind.CHANGE, e.key.hashCode() + 1, "Promjena: ${e.title}", what + suffix, e.key)
+            val whenTxt = fmtWhen(e.startMs)
+            if (prev == null) {
+                if (e.selfResponse == "needsAction") {
+                    if (announced.add("inv|" + e.title))
+                        Notifier.show(ctx, prefs, NotifKind.INVITE, e.key.hashCode(), "Nova pozivnica: ${e.title}", "$whenTxt — otvori i odgovori Da / Možda / Ne$suffix", e.key)
+                } else if (e.startMs < now + 90L * 86_400_000 && announced.add("new|" + e.title)) {
+                    Notifier.show(ctx, prefs, NotifKind.NEW_EVENT, e.key.hashCode() + 3, "Novi događaj: ${e.title}",
+                        whenTxt + (if (e.location.isNotBlank()) " · ${e.location}" else "") + suffix, e.key)
+                }
+                continue
+            }
+            val what = mutableListOf<String>()
+            if (prev.startMs != e.startMs || prev.endMs != e.endMs) what += "novo vrijeme: $whenTxt"
+            if (prev.location != e.location) what += if (e.location.isBlank()) "lokacija uklonjena" else "lokacija: ${e.location}"
+            if (prev.title != e.title) what += "prije: ${prev.title}"
+            if (prev.description != e.description) what += "opis je izmijenjen"
+            if (what.isNotEmpty() && announced.add("chg|" + e.title + "|" + what.joinToString()))
+                Notifier.show(ctx, prefs, NotifKind.CHANGE, e.key.hashCode() + 1, "Promjena: ${e.title}",
+                    what.joinToString(" · ").replaceFirstChar { it.uppercase() } + suffix, e.key)
+
+            val added = e.attachments().map { it.title } - prev.attachments().map { it.title }.toSet()
+            if (added.isNotEmpty() && announced.add("att|" + e.title + "|" + added.joinToString()))
+                Notifier.show(ctx, prefs, NotifKind.ATTACHMENT, e.key.hashCode() + 4, "Novi prilog: ${e.title}", added.joinToString(", ") + suffix, e.key)
+
+            if (e.organizerSelf) {
+                val before = prev.attendees().associate { it.email to it.response }
+                e.attendees().filter { !it.self }.forEach { a ->
+                    val b = before[a.email]
+                    if (b != null && b != a.response && a.response != "needsAction" && announced.add("rsp|" + e.title + "|" + a.email + "|" + a.response))
+                        Notifier.show(ctx, prefs, NotifKind.RESPONSE, (e.key + a.email).hashCode(), "${a.name} ${respLabel(a.response)}", "${e.title} · $whenTxt$suffix", e.key)
+                }
             }
         }
         for ((k, prev) in old) {
-            if (k !in freshKeys && prev.selfResponse == "accepted" && prev.startMs > now) {
-                Notifier.show(ctx, prefs, NotifKind.CHANGE, k.hashCode() + 2, "Uklonjeno: ${prev.title}", "Događaj je obrisan iz kalendara$suffix", null)
-            }
+            if (k !in freshKeys && prev.startMs > now && announced.add("del|" + prev.title))
+                Notifier.show(ctx, prefs, NotifKind.REMOVED, k.hashCode() + 2, "Otkazano: ${prev.title}", "Bilo je zakazano za ${fmtWhen(prev.startMs)}$suffix", null)
         }
+    }
+
+    // ---------- Jutarnji pregled ----------
+
+    private fun dailyIntent(): PendingIntent = PendingIntent.getBroadcast(
+        ctx, 777_001, Intent(ctx, com.egredzija.gwork.sync.DailyReceiver::class.java),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    fun scheduleDaily() {
+        val t = prefs.value.dailyTime
+        var next = java.time.LocalDate.now().atTime(t / 60, t % 60)
+        if (!next.isAfter(java.time.LocalDateTime.now())) next = next.plusDays(1)
+        val at = next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val am = alarmManager()
+        if (am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, dailyIntent())
+        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, dailyIntent())
+    }
+
+    suspend fun showDailySummary() = withContext(Dispatchers.IO) {
+        val s = prefs.value
+        val day = java.time.LocalDate.now()
+        val from = day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val to = day.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val list = db.events().startingBetween(from - 1, to)
+            .filter { it.calendarId !in s.hiddenCalendars && s.accounts.firstOrNull { a -> a.id == it.accountId }?.visible != false }
+            .sortedBy { it.startMs }
+        val hhmm = DateTimeFormatter.ofPattern("HH:mm")
+        val text = if (list.isEmpty()) "Danas nemaš zakazanih događaja." else list.take(8).joinToString("\n") {
+            (if (it.allDay) "Cijeli dan" else hhmm.format(Instant.ofEpochMilli(it.startMs).atZone(ZoneId.systemDefault()))) + "  " + it.title
+        }
+        val title = when (list.size) { 0 -> "Dobro jutro"; 1 -> "Danas imaš 1 događaj"; else -> "Danas imaš ${list.size} događaja" }
+        Notifier.show(ctx, prefs, NotifKind.DAILY, 777_002, title, text, null)
     }
 
     // ---------- Ključne riječi ----------

@@ -70,6 +70,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        com.egredzija.gwork.sync.Notifier.resetSummaries(this)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.getStringExtra("eventKey")?.let { pendingEvent.value = it }

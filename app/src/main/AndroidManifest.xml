@@ -39,6 +39,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".sync.DailyReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".sync.BootReceiver"
             android:exported="false">
             <intent-filter>

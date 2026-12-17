@@ -91,6 +91,23 @@ class CalendarReminderReceiver : BroadcastReceiver() {
     }
 }
 
+/** Jutarnji pregled današnjih događaja; nakon prikaza zakazuje sljedeći dan. */
+class DailyReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val repo = context.repo
+                runCatching { repo.sync() }
+                repo.showDailySummary()
+                repo.scheduleDaily()
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+}
+
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
@@ -99,6 +116,7 @@ class BootReceiver : BroadcastReceiver() {
             try {
                 context.repo.rescheduleAll()
                 runCatching { context.repo.scheduleGoogleReminders() }
+                context.repo.scheduleDaily()
             } finally { pending.finish() }
         }
     }

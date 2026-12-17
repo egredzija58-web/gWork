@@ -74,16 +74,49 @@ object Notifier {
             eventKey?.let { putExtra("eventKey", it) }
         }
         val pi = PendingIntent.getActivity(ctx, id, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val group = "gwork_" + kind.name
         val n = NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_stat_gwork)
             .setContentTitle(title)
             .setContentText(text)
+            .setSubText(kind.label)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(pi)
             .setAutoCancel(true)
             .setColor(0xFFE95420.toInt())
-            .setCategory(if (kind == NotifKind.REMINDER) NotificationCompat.CATEGORY_REMINDER else NotificationCompat.CATEGORY_EVENT)
+            .setGroup(group)
+            .setCategory(if (kind == NotifKind.REMINDER || kind == NotifKind.CAL_REMINDER) NotificationCompat.CATEGORY_REMINDER else NotificationCompat.CATEGORY_EVENT)
             .build()
-        NotificationManagerCompat.from(ctx).notify(id, n)
+        val nm = NotificationManagerCompat.from(ctx)
+        nm.notify(id, n)
+
+        // Sažetak grupe: sve obavijesti iste vrste skupljene pod jednom.
+        val sp = ctx.getSharedPreferences("gwork_notif", Context.MODE_PRIVATE)
+        val lines = (listOf("$title — $text".take(120)) + (sp.getString("lines_${kind.name}", "") ?: "").split("\n").filter { it.isNotBlank() }).take(7)
+        sp.edit().putString("lines_${kind.name}", lines.joinToString("\n")).apply()
+        val inbox = NotificationCompat.InboxStyle().setSummaryText(kind.label)
+        lines.take(6).forEach { inbox.addLine(it) }
+        val summary = NotificationCompat.Builder(ctx, channel)
+            .setSmallIcon(R.drawable.ic_stat_gwork)
+            .setContentTitle(kind.label)
+            .setContentText(if (lines.size > 1) "${lines.size} obavijesti" else title)
+            .setStyle(inbox)
+            .setColor(0xFFE95420.toInt())
+            .setGroup(group)
+            .setGroupSummary(true)
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
+            .setContentIntent(PendingIntent.getActivity(ctx, 900_000 + kind.ordinal,
+                Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            .setAutoCancel(true)
+            .build()
+        nm.notify(900_000 + kind.ordinal, summary)
+    }
+
+    /** Pri otvaranju aplikacije zaboravi stare retke sažetaka. */
+    fun resetSummaries(ctx: Context) {
+        ctx.getSharedPreferences("gwork_notif", Context.MODE_PRIVATE).edit().apply {
+            NotifKind.entries.forEach { remove("lines_${it.name}") }
+        }.apply()
     }
 }

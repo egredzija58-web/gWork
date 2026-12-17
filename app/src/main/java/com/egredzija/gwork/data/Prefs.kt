@@ -19,10 +19,15 @@ enum class NotifMode(val label: String) {
 enum class NotifKind(val label: String, val sub: String) {
     REMINDER("Moji podsjetnici", "Osobni, samo na ovom uređaju"),
     CAL_REMINDER("Podsjetnici iz kalendara", "Kao u Google kalendaru, npr. 10 min prije"),
+    DAILY("Jutarnji pregled", "Svako jutro popis današnjih događaja"),
     NEW_EVENT("Novi događaji", "Netko je dodao događaj u kalendar"),
-    KEYWORD("Spomenut si", "Pronađena ključna riječ"),
+    CHANGE("Promjene događaja", "Novo vrijeme, lokacija, naslov ili opis"),
+    REMOVED("Otkazani događaji", "Događaj je obrisan iz kalendara"),
     INVITE("Nove pozivnice", "Stigla je pozivnica za potvrdu"),
-    CHANGE("Promjene događaja", "Pomaknut ili otkazan termin");
+    RESPONSE("Odgovori sudionika", "Tko je prihvatio ili odbio tvoj događaj"),
+    ATTACHMENT("Novi prilozi", "Događaju je dodan prilog"),
+    KEYWORD("Spomenut si", "Pronađena ključna riječ"),
+    ACCOUNT("Račun i sinkronizacija", "Kad račun treba ponovnu prijavu");
 }
 
 enum class ThemeMode(val label: String) { SYSTEM("Sustav"), LIGHT("Svijetla"), DARK("Tamna") }
@@ -48,6 +53,7 @@ data class Settings(
     val quietEnabled: Boolean = false,
     val quietFrom: Int = 22 * 60,
     val quietTo: Int = 7 * 60,
+    val dailyTime: Int = 7 * 60,
     val keywords: List<String> = emptyList(),
     val kwTitle: Boolean = true,
     val kwDescription: Boolean = true,
@@ -94,6 +100,7 @@ class Prefs(context: Context) {
             quietEnabled = sp.getBoolean("quietEnabled", false),
             quietFrom = sp.getInt("quietFrom", 22 * 60),
             quietTo = sp.getInt("quietTo", 7 * 60),
+            dailyTime = sp.getInt("dailyTime", 7 * 60),
             keywords = kw,
             kwTitle = sp.getBoolean("kwTitle", true),
             kwDescription = sp.getBoolean("kwDescription", true),
@@ -127,6 +134,7 @@ class Prefs(context: Context) {
             putBoolean("quietEnabled", n.quietEnabled)
             putInt("quietFrom", n.quietFrom)
             putInt("quietTo", n.quietTo)
+            putInt("dailyTime", n.dailyTime)
             putString("keywords", JSONArray(n.keywords).toString())
             putBoolean("kwTitle", n.kwTitle)
             putBoolean("kwDescription", n.kwDescription)
