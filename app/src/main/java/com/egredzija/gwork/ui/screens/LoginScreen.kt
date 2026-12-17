@@ -99,16 +99,31 @@ fun AppIcon(size: Int = 112) {
 }
 
 @Composable
+private fun StepRow(n: Int, title: String, sub: String) {
+    val c = LocalAdw.current
+    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(32.dp).clip(RoundedCornerShape(16.dp)).background(c.accent), contentAlignment = Alignment.Center) {
+            Text("$n", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        }
+        Spacer(Modifier.size(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 15.sp, color = c.text, fontWeight = FontWeight.SemiBold)
+            Text(sub, fontSize = 13.sp, color = c.dim)
+        }
+    }
+}
+
+@Composable
 fun LoginScreen(addMode: Boolean, onDone: () -> Unit, back: () -> Unit = {}) {
     val ctx = LocalContext.current
     val repo = ctx.repo
     val c = LocalAdw.current
     val scope = rememberCoroutineScope()
-    var clientId by remember { mutableStateOf(repo.prefs.value.clientId) }
-    var email by remember { mutableStateOf("") }
+    val builtIn = com.egredzija.gwork.BuildConfig.GOOGLE_CLIENT_ID
+    var clientId by remember { mutableStateOf(builtIn.ifBlank { repo.prefs.value.clientId }) }
     var busy by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
-    var showSetup by remember { mutableStateOf(clientId.isBlank()) }
+    var showSetup by remember { mutableStateOf(builtIn.isBlank() && clientId.isBlank()) }
 
     LaunchedEffect(Unit) { repo.auth.prepare() }
 
@@ -120,11 +135,14 @@ fun LoginScreen(addMode: Boolean, onDone: () -> Unit, back: () -> Unit = {}) {
                 repo.prefs.update { it.copy(clientId = clientId.trim()) }
                 repo.addAccount(acc)
                 SyncWorker.schedule(ctx, repo.prefs.value)
-                busy = "Sinkronizacija kalendara…"
+                busy = "Učitavanje kalendara…"
                 repo.sync()
                 onDone()
+            } catch (e: com.egredzija.gwork.auth.MissingCalendarPermission) {
+                error = "Nedostaje dopuštenje za kalendar.\nDodirni „Prijavi se” ponovno i na Googleovom zaslonu ostavi SVE kvačice označene."
             } catch (e: Exception) {
-                error = if (res.resultCode != android.app.Activity.RESULT_OK && res.data == null) "Prijava je prekinuta" else (e.message ?: "Prijava nije uspjela")
+                error = if (res.data == null) "Prijava je prekinuta. Dodirni „Prijavi se” za ponovni pokušaj."
+                else "Prijava nije uspjela: ${e.message ?: "nepoznata greška"}"
             } finally {
                 busy = null
             }
@@ -133,66 +151,60 @@ fun LoginScreen(addMode: Boolean, onDone: () -> Unit, back: () -> Unit = {}) {
 
     fun start() {
         error = null
-        if (clientId.isBlank()) { showSetup = true; error = "Najprije upiši Client ID (Napredno)"; return }
-        repo.prefs.update { it.copy(clientId = clientId.trim()) }
-        val h = (ctx.resources.displayMetrics.heightPixels * 0.82).toInt()
-        runCatching { launcher.launch(repo.auth.signInIntent(clientId.trim(), email, h)) }
+        if (clientId.isBlank()) { showSetup = true; error = "Nedostaje Client ID"; return }
+        val h = (ctx.resources.displayMetrics.heightPixels * 0.85).toInt()
+        runCatching { launcher.launch(repo.auth.signInIntent(clientId.trim(), null, h)) }
             .onFailure { error = "Nije moguće otvoriti prozor za prijavu: ${it.message}" }
     }
 
     Column(
-        Modifier.fillMaxSize().background(c.window).statusBarsPadding().navigationBarsPadding().imePadding()
+        Modifier.fillMaxSize().background(c.window).statusBarsPadding().navigationBarsPadding()
             .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (addMode) Row(Modifier.fillMaxWidth()) { com.egredzija.gwork.ui.BackBtn(back) }
         Spacer(Modifier.height(if (addMode) 8.dp else 32.dp))
         AppIcon(96)
-        Text(if (addMode) "Dodaj račun" else "Prijava u gWork", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = c.text, modifier = Modifier.padding(top = 24.dp, bottom = 8.dp))
-        Text(
-            "Upiši Gmail adresu. Lozinku upisuješ u malom Googleovom prozoru koji se otvori preko aplikacije. Račun ostaje samo u gWorku.",
-            fontSize = 15.sp, color = c.dim, textAlign = TextAlign.Center,
-        )
+        Text(if (addMode) "Dodaj račun" else "Dobrodošli u gWork", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = c.text, modifier = Modifier.padding(top = 24.dp, bottom = 8.dp))
+        Text("Prijava traje pola minute. Lozinku vidi samo Google.", fontSize = 15.sp, color = c.dim, textAlign = TextAlign.Center)
         Spacer(Modifier.height(24.dp))
 
-        BoxedList {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
-                    value = email, onValueChange = { email = it.trim() },
-                    label = { Text("Gmail adresa") }, singleLine = true,
-                    placeholder = { Text("ime@gmail.com") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Go),
-                    keyboardActions = KeyboardActions(onGo = { if (busy == null) start() }),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (busy != null) Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                    CircularProgressIndicator(Modifier.size(22.dp), color = c.accent, strokeWidth = 2.5.dp)
-                    Spacer(Modifier.size(12.dp))
-                    Text(busy!!, color = c.text, fontSize = 15.sp)
-                } else SuggestedButton("Nastavi", pill = true, enabled = email.contains("@") || email.isBlank(), modifier = Modifier.fillMaxWidth()) { start() }
+        if (busy != null) {
+            Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                CircularProgressIndicator(Modifier.size(24.dp), color = c.accent, strokeWidth = 2.5.dp)
+                Spacer(Modifier.size(12.dp))
+                Text(busy!!, color = c.text, fontSize = 16.sp)
             }
+        } else {
+            Box(
+                Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(30.dp)).background(c.accent).clickable { start() },
+                contentAlignment = Alignment.Center,
+            ) { Text("Prijavi se", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
         }
-        error?.let { Text(it, color = c.destructive, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp)) }
+        error?.let {
+            Text(it, color = c.destructive, fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 14.dp))
+        }
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(28.dp))
+        Text("Što će se dogoditi", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, modifier = Modifier.fillMaxWidth().padding(start = 6.dp, bottom = 8.dp))
         BoxedList {
-            ActionRow("Lozinku vidi samo Google", "gWork dobiva samo pristupni ključ", leading = { Icon(Icons.Outlined.VpnKey, null, tint = c.text) })
+            StepRow(1, "Odaberi svoj Google račun", "Ako ga nema na popisu, upiši Gmail i lozinku")
             RowSeparator()
-            ActionRow("Šifrirano na uređaju", "Ključ čuva Android Keystore", leading = { Icon(Icons.Outlined.Lock, null, tint = c.text) })
+            StepRow(2, "„Google nije provjerio ovu aplikaciju”", "Dodirni Napredno, zatim Idi na gWork. To je normalno.")
             RowSeparator()
-            ActionRow("Radi bez interneta", "Prikazuje zadnje sinkronizirano stanje", leading = { Icon(Icons.Outlined.CloudOff, null, tint = c.text) })
+            StepRow(3, "Ostavi sve kvačice označene", "Zatim dodirni Nastavi")
+            RowSeparator()
+            StepRow(4, "Gotovo", "Prozor se sam zatvori i kalendar se učita")
         }
+        Text("Račun ostaje samo u gWorku i ne dodaje se u postavke telefona.", fontSize = 13.sp, color = c.dim, textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 12.dp))
 
-        Spacer(Modifier.height(16.dp))
-        Text(if (showSetup) "Sakrij napredno" else "Napredno: Google OAuth klijent", color = c.accentText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.clickable { showSetup = !showSetup }.padding(8.dp))
-        if (showSetup) {
-            BoxedList {
+        if (builtIn.isBlank()) {
+            Spacer(Modifier.height(16.dp))
+            Text(if (showSetup) "Sakrij napredno" else "Napredno: Google OAuth klijent", color = c.accentText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.clickable { showSetup = !showSetup }.padding(8.dp))
+            if (showSetup) BoxedList {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        "Jednokratno: u Google Cloud Consoleu napravi OAuth klijent tipa Android s ovim podacima, u naprednim postavkama uključi „Custom URI scheme” i zalijepi Client ID.",
-                        fontSize = 13.sp, color = c.dim,
-                    )
                     CopyLine("Package name", ctx.packageName)
                     CopyLine("SHA-1", signingSha1(ctx))
                     CopyLine("Redirect URI", AuthManager.REDIRECT)

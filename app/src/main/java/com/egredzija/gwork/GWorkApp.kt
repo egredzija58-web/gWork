@@ -15,7 +15,7 @@ class GWorkApp : Application() {
     override fun onCreate() {
         super.onCreate()
         val prefs = Prefs(this)
-        if (prefs.value.clientId.isBlank() && BuildConfig.GOOGLE_CLIENT_ID.isNotBlank()) {
+        if (BuildConfig.GOOGLE_CLIENT_ID.isNotBlank() && prefs.value.clientId != BuildConfig.GOOGLE_CLIENT_ID) {
             prefs.update { it.copy(clientId = BuildConfig.GOOGLE_CLIENT_ID) }
         }
         repo = Repository(this, prefs, AuthManager(this), AppDb.create(this))

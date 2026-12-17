@@ -19,7 +19,9 @@ android {
         versionName = "0.1.$buildNumber"
         // Redirect URI za Google prijavu: com.egredzija.gwork:/oauth2redirect
         manifestPlaceholders["appAuthRedirectScheme"] = "com.egredzija.gwork"
-        buildConfigField("String", "GOOGLE_CLIENT_ID", "\"${System.getenv("GOOGLE_CLIENT_ID") ?: ""}\"")
+        val clientId = System.getenv("GOOGLE_CLIENT_ID")?.takeIf { it.isNotBlank() }
+            ?: "945151462206-q9edonej1u0cctt2f63nfrqrvvdgr43p.apps.googleusercontent.com"
+        buildConfigField("String", "GOOGLE_CLIENT_ID", "\"$clientId\"")
     }
 
     signingConfigs {

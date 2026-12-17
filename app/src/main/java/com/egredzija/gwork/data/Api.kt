@@ -132,7 +132,7 @@ class Api(private val auth: AuthManager) {
         val token = auth.accessToken(acc)
         val req = Request.Builder().url(url).header("Authorization", "Bearer $token").build()
         http.newCall(req).execute().use { r ->
-            if (!r.isSuccessful) throw ApiException(r.code, "Preuzimanje nije uspjelo (${r.code})")
+            if (!r.isSuccessful) throw ApiException(r.code, if (r.code == 403 || r.code == 401) "Nema dopuštenja za Google Drive. Ukloni i ponovno dodaj račun te ostavi sve kvačice označene." else "Preuzimanje nije uspjelo (${r.code})")
             target.parentFile?.mkdirs()
             target.outputStream().use { out -> r.body!!.byteStream().copyTo(out) }
         }

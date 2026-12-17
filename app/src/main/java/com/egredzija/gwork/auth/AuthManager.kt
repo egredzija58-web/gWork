@@ -24,6 +24,8 @@ import javax.crypto.spec.GCMParameterSpec
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
+class MissingCalendarPermission : Exception("Nedostaje dopuštenje za kalendar")
+
 /** Šifrira tekst ključem iz Android Keystorea (ključ nikad ne napušta uređaj). */
 object Crypto {
     private const val ALIAS = "gwork_auth_key"
@@ -125,7 +127,7 @@ class AuthManager(private val context: Context) {
     fun signInIntent(clientId: String, email: String?, heightPx: Int): Intent {
         val req = AuthorizationRequest.Builder(CONFIG, clientId, ResponseTypeValues.CODE, Uri.parse(REDIRECT))
             .setScopes(SCOPES)
-            .setPrompt("consent")
+            .setPrompt(if (email.isNullOrBlank()) "select_account consent" else "consent")
             .apply { if (!email.isNullOrBlank()) setLoginHint(email.trim()) }
             .build()
         prepare()
@@ -155,6 +157,10 @@ class AuthManager(private val context: Context) {
             st.update(token, null)
         } finally {
             service.dispose()
+        }
+        val granted = st.scopeSet
+        if (granted != null && SCOPES.none { it.endsWith("/auth/calendar") && it in granted }) {
+            throw MissingCalendarPermission()
         }
         val email = emailFromIdToken(st.idToken) ?: throw IllegalStateException("Google nije vratio e-mail adresu")
         save(email, st)
