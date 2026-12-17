@@ -121,6 +121,7 @@ import com.egredzija.gwork.ui.UiBus
 import com.egredzija.gwork.ui.fmtDateShort
 import com.egredzija.gwork.ui.fmtTime
 import com.egredzija.gwork.ui.toLdt
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalTime
@@ -223,15 +224,28 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSe
     val recentNews by repo.db.news().recent().collectAsState(initial = emptyList())
     val unseen by repo.db.news().unseenCount().collectAsState(initial = 0)
     var lastAuto by remember { mutableLongStateOf(0L) }
+    var pendingNews by remember { mutableStateOf<List<com.egredzija.gwork.data.NewsItem>?>(null) }
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
         val now = System.currentTimeMillis()
+        val coldStart = !com.egredzija.gwork.ui.Startup.handled
+        com.egredzija.gwork.ui.Startup.handled = true
         if (repo.prefs.value.syncOnOpen && now - lastAuto > 60_000) {
             lastAuto = now
             scope.launch {
-                val r = repo.sync()
-                if (r.isSuccess) {
-                    val fresh = repo.db.news().unseenSince(now - 1000)
-                    if (fresh.isNotEmpty()) { newsTitle = "Novo u kalendaru"; newsList = fresh }
+                val job = async { repo.sync() }
+                var shownDialog = false
+                if (coldStart) {
+                    // Nakon početnog zaslona: ako sinkronizacija još traje, pokaži njenu animaciju.
+                    kotlinx.coroutines.delay(com.egredzija.gwork.ui.Startup.msUntilSplashEnds())
+                    if (job.isActive) { syncUi = SyncUi.Busy; shownDialog = true }
+                }
+                val r = job.await()
+                val fresh = if (r.isSuccess) repo.db.news().unseenSince(now - 1000) else emptyList()
+                if (shownDialog) {
+                    syncUi = if (r.isSuccess) SyncUi.Done else SyncUi.Failed(r.exceptionOrNull()?.message ?: "Nepoznata greška")
+                    if (fresh.isNotEmpty()) pendingNews = fresh
+                } else if (fresh.isNotEmpty()) {
+                    newsTitle = "Novo u kalendaru"; newsList = fresh
                 }
             }
         }
@@ -322,7 +336,12 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSe
         )
     }
 
-    syncUi?.let { st -> SyncDialog(st) { syncUi = null } }
+    syncUi?.let { st ->
+        SyncDialog(st) {
+            syncUi = null
+            pendingNews?.let { newsTitle = "Novo u kalendaru"; newsList = it; pendingNews = null }
+        }
+    }
     newsList?.let { list ->
         NewsDialog(
             list, newsTitle,

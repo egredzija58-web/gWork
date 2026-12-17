@@ -39,10 +39,22 @@ import com.egredzija.gwork.ui.theme.LocalAdw
 
 fun enc(s: String): String = Uri.encode(s)
 
+/** Početni zaslon traje 1,5 s; za to vrijeme već teče sinkronizacija. */
+object Startup {
+    const val SPLASH_MS = 1500L
+    var coldStart = 0L
+    var handled = false
+    fun splashVisible() = coldStart > 0 && android.os.SystemClock.elapsedRealtime() - coldStart < SPLASH_MS
+    fun msUntilSplashEnds() = (SPLASH_MS - (android.os.SystemClock.elapsedRealtime() - coldStart)).coerceAtLeast(0)
+}
+
 class MainActivity : ComponentActivity() {
     private val pendingEvent = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splash = androidx.core.splashscreen.SplashScreen.installSplashScreen(this)
+        if (savedInstanceState == null) Startup.coldStart = android.os.SystemClock.elapsedRealtime()
+        splash.setKeepOnScreenCondition { Startup.splashVisible() }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         pendingEvent.value = intent?.getStringExtra("eventKey")
