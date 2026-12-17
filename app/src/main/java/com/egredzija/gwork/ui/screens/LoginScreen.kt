@@ -87,7 +87,7 @@ fun AppIcon(size: Int = 112) {
         androidx.compose.foundation.Image(
             painter = androidx.compose.ui.res.painterResource(com.egredzija.gwork.R.drawable.ic_launcher_foreground),
             contentDescription = "gWork",
-            modifier = Modifier.fillMaxSize().scale(1.3f),
+            modifier = Modifier.fillMaxSize().scale(1.25f),
         )
     }
 }
