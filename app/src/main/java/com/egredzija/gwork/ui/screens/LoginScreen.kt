@@ -188,7 +188,7 @@ fun LoginScreen(addMode: Boolean, onDone: () -> Unit, back: () -> Unit = {}) {
         Spacer(Modifier.height(28.dp))
         Text("Što će se dogoditi", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, modifier = Modifier.fillMaxWidth().padding(start = 6.dp, bottom = 8.dp))
         BoxedList {
-            StepRow(1, "Odaberi svoj Google račun", "Ako ga nema na popisu, upiši Gmail i lozinku")
+            StepRow(1, "Odaberi svoj račun", "Nema ga na popisu? Dodirni „Upotrijebi drugi račun”, upiši poslovni ili Gmail mail, lozinku i potvrdni kod ako ga Google traži")
             RowSeparator()
             StepRow(2, "„Google nije provjerio ovu aplikaciju”", "Dodirni Napredno, zatim Idi na gWork. To je normalno.")
             RowSeparator()
