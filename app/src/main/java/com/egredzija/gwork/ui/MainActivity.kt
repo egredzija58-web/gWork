@@ -58,10 +58,10 @@ class MainActivity : ComponentActivity() {
             GWorkTheme(settings.theme, settings.accent) {
                 Box(Modifier.fillMaxSize().background(LocalAdw.current.window)) {
                     val nav = rememberNavController()
-                    AppNav(nav, start = if (repo.auth.isSignedIn) "home" else "login")
+                    AppNav(nav, start = if (repo.activeAccounts().isNotEmpty()) "home" else "login")
                     val pe by pendingEvent
                     LaunchedEffect(pe) {
-                        pe?.let { if (repo.auth.isSignedIn) nav.navigate("event/${enc(it)}") }
+                        pe?.let { if (repo.auth.hasAnyAccount) nav.navigate("event/${enc(it)}") }
                         pendingEvent.value = null
                     }
                 }
@@ -79,7 +79,10 @@ class MainActivity : ComponentActivity() {
 fun AppNav(nav: NavHostController, start: String) {
     NavHost(navController = nav, startDestination = start) {
         composable("login") {
-            LoginScreen(onDone = { nav.navigate("home") { popUpTo("login") { inclusive = true } } })
+            LoginScreen(addMode = false, onDone = { nav.navigate("home") { popUpTo("login") { inclusive = true } } })
+        }
+        composable("addAccount") {
+            LoginScreen(addMode = true, onDone = { nav.popBackStack() }, back = { nav.popBackStack() })
         }
         composable("home") {
             CalendarScreen(
@@ -111,6 +114,7 @@ fun AppNav(nav: NavHostController, start: String) {
                 back = { nav.popBackStack() },
                 openNotifications = { nav.navigate("notifications") },
                 openKeywords = { nav.navigate("keywords") },
+                addAccount = { nav.navigate("addAccount") },
                 signedOut = { nav.navigate("login") { popUpTo(0) } },
             )
         }

@@ -19,8 +19,9 @@ class GWorkApp : Application() {
             prefs.update { it.copy(clientId = BuildConfig.GOOGLE_CLIENT_ID) }
         }
         repo = Repository(this, prefs, AuthManager(this), AppDb.create(this))
+        repo.migrateAccounts()
         Notifier.createChannels(this)
-        if (repo.auth.isSignedIn) SyncWorker.schedule(this, prefs.value)
+        if (repo.auth.hasAnyAccount) SyncWorker.schedule(this, prefs.value)
     }
 }
 

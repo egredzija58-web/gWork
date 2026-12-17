@@ -25,7 +25,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -103,7 +105,7 @@ private fun minutesLabel(m: Int) = "%02d:%02d".format(m / 60, m % 60)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords: () -> Unit, signedOut: () -> Unit) {
+fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords: () -> Unit, addAccount: () -> Unit, signedOut: () -> Unit) {
     val ctx = LocalContext.current
     val repo = ctx.repo
     val c = LocalAdw.current
@@ -111,20 +113,48 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
     val s by repo.prefs.state.collectAsStateWithLifecycle()
     val cals by repo.db.calendars().all().collectAsState(initial = emptyList())
     val syncing by repo.syncing.collectAsState()
-    var confirmOut by remember { mutableStateOf(false) }
+    var confirmOut by remember { mutableStateOf<String?>(null) }
+    var colorFor by remember { mutableStateOf<String?>(null) }
     var freqMenu by remember { mutableStateOf(false) }
 
     Page("Postavke", back) {
-        Group("Račun") {
-            ActionRow(
-                "Google račun", s.accountEmail.ifBlank { "Prijavljen" },
-                leading = {
-                    Box(Modifier.size(40.dp).clip(CircleShape).background(c.accent), contentAlignment = Alignment.Center) {
-                        Text(s.accountEmail.take(1).uppercase().ifBlank { "G" }, color = Color.White, fontWeight = FontWeight.Bold)
+        Group("Računi", footer = "Svaki račun ostaje samo unutar gWorka. Dodirni boju za promjenu.") {
+            s.accounts.forEachIndexed { i, a ->
+                if (i > 0) RowSeparator()
+                var menu by remember { mutableStateOf(false) }
+                val count = cals.count { it.accountId == a.id }
+                Box {
+                    ActionRow(
+                        a.id,
+                        if (repo.auth.isSignedIn(a.id)) "$count kalendara" + if (!a.visible) " · skriveno" else "" else "Potrebna ponovna prijava",
+                        leading = {
+                            Box(
+                                Modifier.size(40.dp).clip(CircleShape).background(Color(a.color)).clickable { colorFor = a.id },
+                                contentAlignment = Alignment.Center,
+                            ) { Text(a.id.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold) }
+                        },
+                        trailing = { IconBtn(Icons.Filled.MoreVert, "Mogućnosti računa") { menu = true } },
+                        minHeight = 60.dp,
+                    )
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, modifier = Modifier) {
+                        DropdownMenuItem(text = { Text("Promijeni boju") }, onClick = { menu = false; colorFor = a.id })
+                        DropdownMenuItem(text = { Text(if (a.visible) "Sakrij događaje" else "Prikaži događaje") }, onClick = {
+                            menu = false
+                            repo.prefs.update { st -> st.copy(accounts = st.accounts.map { if (it.id == a.id) it.copy(visible = !it.visible) else it }) }
+                        })
+                        if (!repo.auth.isSignedIn(a.id)) DropdownMenuItem(text = { Text("Prijavi se ponovno") }, onClick = { menu = false; addAccount() })
+                        DropdownMenuItem(text = { Text("Ukloni račun", color = c.destructive) }, onClick = { menu = false; confirmOut = a.id })
                     }
-                },
-                trailing = { FlatButton("Odjava", destructive = true) { confirmOut = true } },
-            )
+                }
+            }
+            if (s.accounts.isNotEmpty()) RowSeparator()
+            ActionRow("Dodaj račun", titleColor = c.accentText, leading = { Icon(Icons.Filled.Add, null, tint = c.accentText) }, onClick = addAccount)
+            if (s.accounts.size > 1) {
+                RowSeparator()
+                SwitchRow("Boji događaje bojom računa", "Inače se koristi boja kalendara", checked = s.colorByAccount) { on ->
+                    repo.prefs.update { it.copy(colorByAccount = on) }
+                }
+            }
         }
 
         Group("Izgled") {
@@ -181,12 +211,22 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
             ActionRow("O aplikaciji gWork", "Inačica ${BuildConfig.VERSION_NAME}")
         }
 
-        Group("Prikazani kalendari") {
-            if (cals.isEmpty()) ActionRow("Još nema kalendara", "Pokreni sinkronizaciju")
-            cals.forEachIndexed { i, cal ->
-                if (i > 0) RowSeparator()
-                SwitchRow(cal.summary, checked = cal.id !in s.hiddenCalendars, leading = { ColorDot(eventColor(cal.color)) }) { on ->
-                    repo.prefs.update { it.copy(hiddenCalendars = if (on) it.hiddenCalendars - cal.id else it.hiddenCalendars + cal.id) }
+        if (cals.isEmpty()) Group("Prikazani kalendari") { ActionRow("Još nema kalendara", "Pokreni sinkronizaciju") }
+        s.accounts.forEach { a ->
+            val list = cals.filter { it.accountId == a.id }
+            if (list.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(Color(a.color)))
+                    Spacer(Modifier.size(8.dp))
+                    Text(if (s.accounts.size > 1) "Kalendari · ${a.short}" else "Prikazani kalendari", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text)
+                }
+                BoxedList {
+                    list.forEachIndexed { i, cal ->
+                        if (i > 0) RowSeparator()
+                        SwitchRow(cal.summary, checked = cal.id !in s.hiddenCalendars, leading = { ColorDot(eventColor(cal.color)) }) { on ->
+                            repo.prefs.update { it.copy(hiddenCalendars = if (on) it.hiddenCalendars - cal.id else it.hiddenCalendars + cal.id) }
+                        }
+                    }
                 }
             }
         }
@@ -216,18 +256,48 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
         }
     }
 
-    if (confirmOut) AlertDialog(
-        onDismissRequest = { confirmOut = false },
-        title = { Text("Odjaviti se?") },
-        text = { Text("Lokalno spremljeni događaji bit će obrisani s ovog telefona. Google kalendar ostaje netaknut.") },
-        confirmButton = {
-            TextButton(onClick = {
-                confirmOut = false
-                scope.launch { SyncWorker.cancel(ctx); repo.signOut(); signedOut() }
-            }) { Text("Odjava", color = c.destructive) }
-        },
-        dismissButton = { TextButton(onClick = { confirmOut = false }) { Text("Odustani") } },
-    )
+    confirmOut?.let { id ->
+        AlertDialog(
+            onDismissRequest = { confirmOut = null },
+            title = { Text("Ukloniti račun?") },
+            text = { Text("Račun $id i njegovi događaji bit će uklonjeni s ovog telefona. Google kalendar ostaje netaknut.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmOut = null
+                    scope.launch {
+                        repo.removeAccount(id)
+                        if (repo.activeAccounts().isEmpty()) { SyncWorker.cancel(ctx); signedOut() }
+                    }
+                }) { Text("Ukloni", color = c.destructive) }
+            },
+            dismissButton = { TextButton(onClick = { confirmOut = null }) { Text("Odustani") } },
+        )
+    }
+
+    colorFor?.let { id ->
+        val current = s.accounts.firstOrNull { it.id == id }?.color
+        AlertDialog(
+            onDismissRequest = { colorFor = null },
+            title = { Text("Boja računa") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(id, fontSize = 14.sp, color = c.dim)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Accents.forEach { (name, hex) ->
+                            Box(
+                                Modifier.size(44.dp).clip(CircleShape).background(Color(hex)).clickable {
+                                    repo.prefs.update { st -> st.copy(accounts = st.accounts.map { if (it.id == id) it.copy(color = hex) else it }) }
+                                    colorFor = null
+                                },
+                                contentAlignment = Alignment.Center,
+                            ) { if (hex == current) Icon(Icons.Filled.Check, name, tint = Color.White) }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { colorFor = null }) { Text("Zatvori") } },
+        )
+    }
 }
 
 @Composable

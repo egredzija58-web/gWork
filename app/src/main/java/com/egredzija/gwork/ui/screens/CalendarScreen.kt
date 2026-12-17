@@ -86,7 +86,10 @@ import com.egredzija.gwork.ui.HeaderBar
 import com.egredzija.gwork.ui.Hr
 import com.egredzija.gwork.ui.IconBtn
 import com.egredzija.gwork.ui.RowSeparator
+import com.egredzija.gwork.ui.colorMap
 import com.egredzija.gwork.ui.coversDay
+import com.egredzija.gwork.ui.isVisible
+import com.egredzija.gwork.ui.nameMap
 import com.egredzija.gwork.ui.eventColor
 import com.egredzija.gwork.ui.fmtDayLong
 import com.egredzija.gwork.ui.fmtDayMid
@@ -121,8 +124,8 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSe
     val syncing by repo.syncing.collectAsState()
     val error by repo.lastError.collectAsState()
     val cals by repo.db.calendars().all().collectAsState(initial = emptyList())
-    val calColor = cals.associate { it.id to it.color }
-    val calName = cals.associate { it.id to it.summary }
+    val calColor = colorMap(cals, settings)
+    val calName = nameMap(cals, settings)
 
     val (from, to) = when (view) {
         CalView.DAY -> sel.mondayOfWeek().let { it to it.plusDays(7) }
@@ -132,7 +135,7 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long) -> Unit, openSe
     }
     val flow = remember(from, to) { repo.db.events().between(from.startMs(), to.startMs()) }
     val all by flow.collectAsState(initial = emptyList())
-    val events = remember(all, settings.hiddenCalendars) { all.filter { it.calendarId !in settings.hiddenCalendars } }
+    val events = remember(all, settings) { all.filter { isVisible(it, settings) } }
 
     LaunchedEffect(Unit) {
         if (System.currentTimeMillis() - repo.prefs.value.lastSync > 5 * 60_000) repo.sync()

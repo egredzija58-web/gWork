@@ -95,7 +95,9 @@ import com.egredzija.gwork.ui.RowSeparator
 import com.egredzija.gwork.ui.SectionTitle
 import com.egredzija.gwork.ui.Segmented
 import com.egredzija.gwork.ui.SuggestedButton
+import com.egredzija.gwork.ui.colorMap
 import com.egredzija.gwork.ui.eventColor
+import com.egredzija.gwork.ui.nameMap
 import com.egredzija.gwork.ui.fmtDateShort
 import com.egredzija.gwork.ui.fmtDayLong
 import com.egredzija.gwork.ui.fmtTime
@@ -147,6 +149,7 @@ fun EventDetailScreen(key: String, back: () -> Unit, openAttachment: (Int) -> Un
     val ev by remember(key) { repo.db.events().byKey(key) }.collectAsState(initial = null)
     val reminders by remember(key) { repo.db.reminders().forEvent(key) }.collectAsState(initial = emptyList())
     val cals by repo.db.calendars().all().collectAsState(initial = emptyList())
+    val settings by repo.prefs.state.collectAsState()
     var menu by remember { mutableStateOf(false) }
     var addReminder by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -174,7 +177,8 @@ fun EventDetailScreen(key: String, back: () -> Unit, openAttachment: (Int) -> Un
             return@Column
         }
         val cal = cals.firstOrNull { it.id == e.calendarId }
-        val color = eventColor(cal?.color)
+        val color = eventColor(colorMap(cals, settings)[e.calendarId])
+        val account = settings.accounts.firstOrNull { it.id == e.accountId }
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(PagePadding),
             verticalArrangement = Arrangement.spacedBy(22.dp),
@@ -184,6 +188,11 @@ fun EventDetailScreen(key: String, back: () -> Unit, openAttachment: (Int) -> Un
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ColorDot(color, 10.dp); Spacer(Modifier.size(8.dp))
                     Text(cal?.summary ?: "", fontSize = 13.sp, color = c.dim)
+                }
+                if (account != null && settings.accounts.size > 1) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(Color(account.color)))
+                    Spacer(Modifier.size(8.dp))
+                    Text(account.id, fontSize = 13.sp, color = c.dim)
                 }
                 Text(e.title, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = c.text, lineHeight = 29.sp)
                 val sd = e.startMs.toDate()
@@ -313,7 +322,7 @@ fun EventDetailScreen(key: String, back: () -> Unit, openAttachment: (Int) -> Un
                             scope.launch {
                                 busyDownload = true
                                 var ok = 0
-                                files.filter { it.fileId.isNotBlank() }.forEach { a -> if (runCatching { repo.saveToDownloads(a) }.isSuccess) ok++ }
+                                files.filter { it.fileId.isNotBlank() }.forEach { a -> if (runCatching { repo.saveToDownloads(e.accountId, a) }.isSuccess) ok++ }
                                 busyDownload = false
                                 Toast.makeText(ctx, "Spremljeno u Preuzimanja/gWork: $ok", Toast.LENGTH_LONG).show()
                             }
@@ -342,7 +351,7 @@ fun EventDetailScreen(key: String, back: () -> Unit, openAttachment: (Int) -> Un
                                 if (a.fileId.isNotBlank()) Box(Modifier.padding(6.dp)) {
                                     IconBtn(Icons.Outlined.Download, "Preuzmi ${a.title}") {
                                         scope.launch {
-                                            runCatching { repo.saveToDownloads(a) }
+                                            runCatching { repo.saveToDownloads(e.accountId, a) }
                                                 .onSuccess { Toast.makeText(ctx, "Spremljeno u Preuzimanja/gWork", Toast.LENGTH_SHORT).show() }
                                                 .onFailure { Toast.makeText(ctx, it.message, Toast.LENGTH_LONG).show() }
                                         }
@@ -434,8 +443,9 @@ fun AttachmentScreen(key: String, index: Int, back: () -> Unit) {
 
     LaunchedEffect(att) {
         val a = att ?: return@LaunchedEffect
+        val acc = ev?.accountId ?: return@LaunchedEffect
         try {
-            val f = repo.fetchAttachment(a)
+            val f = repo.fetchAttachment(acc, a)
             file = f
             withContext(Dispatchers.IO) {
                 if (f.second.contains("pdf")) {
@@ -470,8 +480,9 @@ fun AttachmentScreen(key: String, index: Int, back: () -> Unit) {
 
     fun download() {
         val a = att ?: return
+        val acc = ev?.accountId ?: return
         scope.launch {
-            runCatching { repo.saveToDownloads(a) }
+            runCatching { repo.saveToDownloads(acc, a) }
                 .onSuccess { snack.showSnackbar("Spremljeno u Preuzimanja/gWork") }
                 .onFailure { snack.showSnackbar(it.message ?: "Greška") }
         }
@@ -544,6 +555,9 @@ fun NewEventScreen(day: Long?, back: () -> Unit) {
     val scope = rememberCoroutineScope()
     val cals by repo.db.calendars().all().collectAsState(initial = emptyList())
     val writable = cals.filter { it.accessRole == "owner" || it.accessRole == "writer" }
+    val settings by repo.prefs.state.collectAsState()
+    val names = nameMap(cals, settings)
+    val colors = colorMap(cals, settings)
     val baseDay = day?.let { LocalDate.ofEpochDay(it) } ?: LocalDate.now()
     val nextHour = LocalTime.now().plusHours(1).withMinute(0).withSecond(0).withNano(0)
     var title by remember { mutableStateOf("") }
@@ -572,7 +586,7 @@ fun NewEventScreen(day: Long?, back: () -> Unit) {
                         saving = true
                         scope.launch {
                             runCatching {
-                                repo.api.createEvent(cal!!.id, title.trim(), location.trim(), notes.trim(), allDay, start, if (end.isAfter(start)) end else start.plusHours(1))
+                                repo.api.createEvent(cal!!, title.trim(), location.trim(), notes.trim(), allDay, start, if (end.isAfter(start)) end else start.plusHours(1))
                                 repo.sync()
                             }.onSuccess { back() }.onFailure {
                                 saving = false
@@ -619,13 +633,13 @@ fun NewEventScreen(day: Long?, back: () -> Unit) {
                     Box {
                         ActionRow("Kalendar", trailing = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                ColorDot(eventColor(cal?.color)); Spacer(Modifier.size(8.dp))
-                                Text(cal?.summary ?: "Nema kalendara za pisanje", color = c.dim, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                ColorDot(eventColor(colors[cal?.id ?: ""])); Spacer(Modifier.size(8.dp))
+                                Text(cal?.let { names[it.id] } ?: "Nema kalendara za pisanje", color = c.dim, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }, onClick = { calMenu = true })
                         DropdownMenu(expanded = calMenu, onDismissRequest = { calMenu = false }) {
                             writable.forEach { w ->
-                                DropdownMenuItem(text = { Text(w.summary) }, leadingIcon = { ColorDot(eventColor(w.color)) }, onClick = { calId = w.id; calMenu = false })
+                                DropdownMenuItem(text = { Text(names[w.id] ?: w.summary) }, leadingIcon = { ColorDot(eventColor(colors[w.id])) }, onClick = { calId = w.id; calMenu = false })
                             }
                         }
                     }

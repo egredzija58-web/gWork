@@ -75,35 +75,56 @@ class AuthManager(private val context: Context) {
     }
 
     private val sp = context.getSharedPreferences("gwork_auth", Context.MODE_PRIVATE)
-    private var state: AuthState = load()
+    private val states = mutableMapOf<String, AuthState>()
 
-    private fun load(): AuthState {
-        val enc = sp.getString("state", null) ?: return AuthState()
+    init {
+        // Prijelaz sa stare verzije (jedan račun spremljen pod "state").
+        sp.getString("state", null)?.let { enc ->
+            val st = Crypto.decrypt(enc)?.let { runCatching { AuthState.jsonDeserialize(it) }.getOrNull() }
+            if (st != null) {
+                val id = emailFromIdToken(st.idToken) ?: "racun"
+                save(id, st)
+            }
+            sp.edit().remove("state").apply()
+        }
+    }
+
+    /** Računi za koje postoji spremljena prijava. */
+    fun accountIds(): Set<String> = sp.getStringSet("ids", emptySet())?.toSet() ?: emptySet()
+
+    private fun load(id: String): AuthState {
+        states[id]?.let { return it }
+        val enc = sp.getString("state_$id", null) ?: return AuthState()
         val json = Crypto.decrypt(enc) ?: return AuthState()
-        return runCatching { AuthState.jsonDeserialize(json) }.getOrDefault(AuthState())
+        return runCatching { AuthState.jsonDeserialize(json) }.getOrDefault(AuthState()).also { states[id] = it }
     }
 
-    private fun save() {
-        sp.edit().putString("state", Crypto.encrypt(state.jsonSerializeString())).apply()
+    private fun save(id: String, st: AuthState) {
+        states[id] = st
+        sp.edit()
+            .putString("state_$id", Crypto.encrypt(st.jsonSerializeString()))
+            .putStringSet("ids", accountIds() + id)
+            .apply()
     }
 
-    val isSignedIn: Boolean get() = state.isAuthorized && state.refreshToken != null
+    fun isSignedIn(id: String): Boolean = load(id).let { it.isAuthorized && it.refreshToken != null }
+    val hasAnyAccount: Boolean get() = accountIds().any { isSignedIn(it) }
 
     fun signInIntent(clientId: String): Intent {
         val req = AuthorizationRequest.Builder(CONFIG, clientId, ResponseTypeValues.CODE, Uri.parse(REDIRECT))
             .setScopes(SCOPES)
-            .setPrompt("consent")
+            .setPrompt("consent select_account")
             .build()
         val service = AuthorizationService(context)
         return service.getAuthorizationRequestIntent(req)
     }
 
-    /** Obrađuje povratak iz preglednika; vraća e-mail adresu ili baca grešku. */
+    /** Obrađuje povratak iz preglednika, sprema prijavu i vraća e-mail računa. */
     suspend fun handleResult(data: Intent?): String {
         val resp = data?.let { AuthorizationResponse.fromIntent(it) }
         val ex = data?.let { AuthorizationException.fromIntent(it) }
         if (resp == null) throw IllegalStateException(ex?.errorDescription ?: ex?.error ?: "Prijava je prekinuta")
-        state = AuthState(resp, ex)
+        val st = AuthState(resp, ex)
         val service = AuthorizationService(context)
         try {
             val token = suspendCancellableCoroutine { cont ->
@@ -111,12 +132,13 @@ class AuthManager(private val context: Context) {
                     if (r != null) cont.resume(r) else cont.resumeWithException(e ?: IllegalStateException("Token greška"))
                 }
             }
-            state.update(token, null)
-            save()
+            st.update(token, null)
         } finally {
             service.dispose()
         }
-        return emailFromIdToken(state.idToken) ?: ""
+        val email = emailFromIdToken(st.idToken) ?: throw IllegalStateException("Google nije vratio e-mail adresu")
+        save(email, st)
+        return email
     }
 
     private fun emailFromIdToken(idToken: String?): String? = runCatching {
@@ -125,24 +147,25 @@ class AuthManager(private val context: Context) {
         JSONObject(json).optString("email").ifBlank { null }
     }.getOrNull()
 
-    /** Vraća svjež access token (osvježava ga po potrebi). */
-    suspend fun accessToken(): String {
+    /** Vraća svjež access token za račun (osvježava ga po potrebi). */
+    suspend fun accessToken(id: String): String {
+        val st = load(id)
         val service = AuthorizationService(context)
         try {
             return suspendCancellableCoroutine { cont ->
-                state.performActionWithFreshTokens(service) { access, _, e ->
+                st.performActionWithFreshTokens(service) { access, _, e ->
                     if (access != null) cont.resume(access)
-                    else cont.resumeWithException(e ?: IllegalStateException("Nema tokena"))
+                    else cont.resumeWithException(e ?: IllegalStateException("Račun $id treba ponovnu prijavu"))
                 }
             }
         } finally {
-            save()
+            save(id, st)
             service.dispose()
         }
     }
 
-    fun signOut() {
-        state = AuthState()
-        sp.edit().remove("state").apply()
+    fun signOut(id: String) {
+        states.remove(id)
+        sp.edit().remove("state_$id").putStringSet("ids", accountIds() - id).apply()
     }
 }

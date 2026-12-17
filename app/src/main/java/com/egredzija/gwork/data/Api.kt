@@ -28,8 +28,8 @@ class Api(private val auth: AuthManager) {
     private val base = "https://www.googleapis.com/calendar/v3"
     private val json = "application/json; charset=utf-8".toMediaType()
 
-    private suspend fun call(build: Request.Builder): String = withContext(Dispatchers.IO) {
-        val token = auth.accessToken()
+    private suspend fun call(acc: String, build: Request.Builder): String = withContext(Dispatchers.IO) {
+        val token = auth.accessToken(acc)
         val req = build.header("Authorization", "Bearer $token").build()
         http.newCall(req).execute().use { r ->
             val body = r.body?.string() ?: ""
@@ -41,7 +41,7 @@ class Api(private val auth: AuthManager) {
         }
     }
 
-    suspend fun calendars(): List<CalendarEntity> {
+    suspend fun calendars(acc: String): List<CalendarEntity> {
         val out = mutableListOf<CalendarEntity>()
         var page: String? = null
         do {
@@ -49,12 +49,14 @@ class Api(private val auth: AuthManager) {
                 .addQueryParameter("maxResults", "250")
                 .apply { page?.let { addQueryParameter("pageToken", it) } }
                 .build()
-            val o = JSONObject(call(Request.Builder().url(url)))
+            val o = JSONObject(call(acc, Request.Builder().url(url)))
             val items = o.optJSONArray("items") ?: JSONArray()
             for (i in 0 until items.length()) {
                 val c = items.getJSONObject(i)
                 out += CalendarEntity(
-                    id = c.getString("id"),
+                    id = acc + "|" + c.getString("id"),
+                    accountId = acc,
+                    gId = c.getString("id"),
                     summary = c.optString("summaryOverride").ifBlank { c.optString("summary", c.getString("id")) },
                     color = parseColor(c.optString("backgroundColor", "#3584e4")),
                     accessRole = c.optString("accessRole", "reader"),
@@ -66,7 +68,8 @@ class Api(private val auth: AuthManager) {
         return out
     }
 
-    suspend fun events(calendarId: String, from: Instant, to: Instant): List<EventEntity> {
+    suspend fun events(cal: CalendarEntity, from: Instant, to: Instant): List<EventEntity> {
+        val calendarId = cal.gId
         val out = mutableListOf<EventEntity>()
         var page: String? = null
         do {
@@ -78,9 +81,9 @@ class Api(private val auth: AuthManager) {
                 .addQueryParameter("maxResults", "2500")
                 .apply { page?.let { addQueryParameter("pageToken", it) } }
                 .build()
-            val o = JSONObject(call(Request.Builder().url(url)))
+            val o = JSONObject(call(cal.accountId, Request.Builder().url(url)))
             val items = o.optJSONArray("items") ?: JSONArray()
-            for (i in 0 until items.length()) parseEvent(calendarId, items.getJSONObject(i))?.let { out += it }
+            for (i in 0 until items.length()) parseEvent(cal.accountId, calendarId, items.getJSONObject(i))?.let { out += it }
             page = o.optString("nextPageToken").ifBlank { null }
         } while (page != null)
         return out
@@ -94,12 +97,12 @@ class Api(private val auth: AuthManager) {
             if (a.optBoolean("self")) a.put("responseStatus", response)
         }
         val body = JSONObject().put("attendees", attendees).toString().toRequestBody(json)
-        val url = "$base/calendars/${enc(ev.calendarId)}/events/${enc(ev.eventId)}?sendUpdates=all"
-        call(Request.Builder().url(url).patch(body))
+        val url = "$base/calendars/${enc(ev.gCalendarId)}/events/${enc(ev.eventId)}?sendUpdates=all"
+        call(ev.accountId, Request.Builder().url(url).patch(body))
     }
 
     suspend fun createEvent(
-        calendarId: String, title: String, location: String, description: String,
+        cal: CalendarEntity, title: String, location: String, description: String,
         allDay: Boolean, start: java.time.LocalDateTime, end: java.time.LocalDateTime,
     ) {
         val zone = ZoneId.systemDefault()
@@ -112,21 +115,21 @@ class Api(private val auth: AuthManager) {
             .put("description", description)
             .put("start", point(start, false))
             .put("end", point(end, true))
-        call(Request.Builder().url("$base/calendars/${enc(calendarId)}/events").post(o.toString().toRequestBody(json)))
+        call(cal.accountId, Request.Builder().url("$base/calendars/${enc(cal.gId)}/events").post(o.toString().toRequestBody(json)))
     }
 
     suspend fun deleteEvent(ev: EventEntity) {
-        call(Request.Builder().url("$base/calendars/${enc(ev.calendarId)}/events/${enc(ev.eventId)}").delete())
+        call(ev.accountId, Request.Builder().url("$base/calendars/${enc(ev.gCalendarId)}/events/${enc(ev.eventId)}").delete())
     }
 
     /** Preuzima Drive datoteku (Google dokumente izvozi u PDF). Vraća stvarni MIME tip. */
-    suspend fun downloadDriveFile(fileId: String, mime: String, target: File): String = withContext(Dispatchers.IO) {
+    suspend fun downloadDriveFile(acc: String, fileId: String, mime: String, target: File): String = withContext(Dispatchers.IO) {
         val isGoogleDoc = mime.startsWith("application/vnd.google-apps")
         val url = if (isGoogleDoc)
             "https://www.googleapis.com/drive/v3/files/${enc(fileId)}/export?mimeType=application%2Fpdf"
         else
             "https://www.googleapis.com/drive/v3/files/${enc(fileId)}?alt=media&supportsAllDrives=true"
-        val token = auth.accessToken()
+        val token = auth.accessToken(acc)
         val req = Request.Builder().url(url).header("Authorization", "Bearer $token").build()
         http.newCall(req).execute().use { r ->
             if (!r.isSuccessful) throw ApiException(r.code, "Preuzimanje nije uspjelo (${r.code})")
@@ -143,7 +146,7 @@ class Api(private val auth: AuthManager) {
             0xFF000000 or hex.removePrefix("#").toLong(16)
         }.getOrDefault(0xFF3584E4)
 
-        fun parseEvent(calendarId: String, e: JSONObject): EventEntity? {
+        fun parseEvent(acc: String, calendarId: String, e: JSONObject): EventEntity? {
             val id = e.optString("id").ifBlank { return null }
             val zone = ZoneId.systemDefault()
             val s = e.optJSONObject("start") ?: return null
@@ -168,8 +171,10 @@ class Api(private val auth: AuthManager) {
                 }
             }
             return EventEntity(
-                key = "$calendarId|$id",
-                calendarId = calendarId,
+                key = "$acc|$calendarId|$id",
+                calendarId = "$acc|$calendarId",
+                accountId = acc,
+                gCalendarId = calendarId,
                 eventId = id,
                 title = e.optString("summary").ifBlank { "(bez naslova)" },
                 description = e.optString("description"),

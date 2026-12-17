@@ -25,9 +25,18 @@ enum class NotifKind(val label: String, val sub: String) {
 
 enum class ThemeMode(val label: String) { SYSTEM("Sustav"), LIGHT("Svijetla"), DARK("Tamna") }
 
+/** Google račun dodan u aplikaciju (samo unutar gWorka). */
+data class AccountInfo(val id: String, val color: Long, val visible: Boolean = true) {
+    val short: String get() = id.substringBefore('@')
+}
+
+val AccountPalette = listOf(0xFF3584E4, 0xFFE95420, 0xFF2EC27E, 0xFF9141AC, 0xFFE62D42, 0xFF2190A4, 0xFFC88800, 0xFFD56199, 0xFF6F8396)
+
 data class Settings(
     val clientId: String = "",
     val accountEmail: String = "",
+    val accounts: List<AccountInfo> = emptyList(),
+    val colorByAccount: Boolean = true,
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val accent: Long = 0xFF3584E4,
     val notifMode: NotifMode = NotifMode.SYSTEM,
@@ -62,7 +71,16 @@ class Prefs(context: Context) {
             val a = JSONArray(sp.getString("keywords", "[]"))
             List(a.length()) { a.getString(it) }
         }.getOrDefault(emptyList())
+        val accounts = runCatching {
+            val a = JSONArray(sp.getString("accounts", "[]"))
+            List(a.length()) {
+                val o = a.getJSONObject(it)
+                AccountInfo(o.getString("id"), o.getLong("color"), o.optBoolean("visible", true))
+            }
+        }.getOrDefault(emptyList())
         return Settings(
+            accounts = accounts,
+            colorByAccount = sp.getBoolean("colorByAccount", true),
             clientId = sp.getString("clientId", "") ?: "",
             accountEmail = sp.getString("accountEmail", "") ?: "",
             theme = runCatching { ThemeMode.valueOf(sp.getString("theme", "SYSTEM")!!) }.getOrDefault(ThemeMode.SYSTEM),
@@ -91,6 +109,10 @@ class Prefs(context: Context) {
         sp.edit().apply {
             putString("clientId", n.clientId)
             putString("accountEmail", n.accountEmail)
+            putString("accounts", JSONArray(n.accounts.map {
+                org.json.JSONObject().put("id", it.id).put("color", it.color).put("visible", it.visible)
+            }).toString())
+            putBoolean("colorByAccount", n.colorByAccount)
             putString("theme", n.theme.name)
             putLong("accent", n.accent)
             putString("notifMode", n.notifMode.name)

@@ -15,7 +15,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "calendars")
 data class CalendarEntity(
-    @PrimaryKey val id: String,
+    @PrimaryKey val id: String,           // racun|googleCalendarId
+    val accountId: String,
+    val gId: String,
     val summary: String,
     val color: Long,
     val accessRole: String,
@@ -24,8 +26,10 @@ data class CalendarEntity(
 
 @Entity(tableName = "events")
 data class EventEntity(
-    @PrimaryKey val key: String,          // calendarId|eventId
-    val calendarId: String,
+    @PrimaryKey val key: String,          // racun|kalendar|eventId
+    val calendarId: String,               // racun|kalendar (= CalendarEntity.id)
+    val accountId: String,
+    val gCalendarId: String,
     val eventId: String,
     val title: String,
     val description: String,
@@ -76,6 +80,9 @@ interface CalendarDao {
     @Query("DELETE FROM calendars WHERE id NOT IN (:keep)")
     suspend fun deleteOthers(keep: List<String>)
 
+    @Query("DELETE FROM calendars WHERE accountId = :acc")
+    suspend fun deleteAccount(acc: String)
+
     @Query("DELETE FROM calendars")
     suspend fun clear()
 }
@@ -111,6 +118,9 @@ interface EventDao {
 
     @Query("DELETE FROM events WHERE calendarId NOT IN (:keep)")
     suspend fun deleteCalendarsNotIn(keep: List<String>)
+
+    @Query("DELETE FROM events WHERE accountId = :acc")
+    suspend fun deleteAccount(acc: String)
 
     @Query("DELETE FROM events")
     suspend fun clear()
@@ -151,7 +161,7 @@ interface KeywordDao {
 
 @Database(
     entities = [CalendarEntity::class, EventEntity::class, LocalReminder::class, KeywordHit::class],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class AppDb : RoomDatabase() {

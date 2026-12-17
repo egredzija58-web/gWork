@@ -12,6 +12,7 @@ Kalendar aplikacija za Android koja se sinkronizira s Google računom. Račun po
 - Prilozi iz Google Drivea: pregled PDF-ova i slika unutar aplikacije te preuzimanje u `Download/gWork`
 - Obavijesti: prema sustavu, baner, samo točkica na ikoni ili isključeno; zvuk, vibracija i tihi sati
 - Svijetla i tamna tema (GTK4 / Adwaita izgled) i izbor boje naglaska
+- Više Google računa, svaki sa svojom bojom (događaji se mogu bojati bojom računa)
 
 ## Preuzimanje
 

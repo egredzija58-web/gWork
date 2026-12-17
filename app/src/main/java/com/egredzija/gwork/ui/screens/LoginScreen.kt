@@ -94,7 +94,7 @@ fun AppIcon(size: Int = 112) {
 }
 
 @Composable
-fun LoginScreen(onDone: () -> Unit) {
+fun LoginScreen(addMode: Boolean, onDone: () -> Unit, back: () -> Unit = {}) {
     val ctx = LocalContext.current
     val repo = ctx.repo
     val c = LocalAdw.current
@@ -109,7 +109,8 @@ fun LoginScreen(onDone: () -> Unit) {
             busy = true
             try {
                 val email = repo.auth.handleResult(res.data)
-                repo.prefs.update { it.copy(accountEmail = email, clientId = clientId.trim()) }
+                repo.prefs.update { it.copy(clientId = clientId.trim()) }
+                repo.addAccount(email)
                 SyncWorker.schedule(ctx, repo.prefs.value)
                 repo.sync()
                 onDone()
@@ -126,11 +127,13 @@ fun LoginScreen(onDone: () -> Unit) {
             .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        if (addMode) Row(Modifier.fillMaxWidth()) { com.egredzija.gwork.ui.BackBtn(back) }
         Spacer(Modifier.height(24.dp))
         AppIcon()
-        Text("Dobrodošli u gWork", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = c.text, modifier = Modifier.padding(top = 28.dp, bottom = 10.dp))
+        Text(if (addMode) "Dodaj još jedan račun" else "Dobrodošli u gWork", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = c.text, modifier = Modifier.padding(top = 28.dp, bottom = 10.dp))
         Text(
-            "Google račun povezuje se samo unutar ove aplikacije. Ne pojavljuje se u postavkama telefona ni u drugim aplikacijama.",
+            if (addMode) "U pregledniku odaberi ili upiši drugi Google račun. I on ostaje samo unutar gWorka i dobiva svoju boju."
+            else "Google račun povezuje se samo unutar ove aplikacije. Ne pojavljuje se u postavkama telefona ni u drugim aplikacijama.",
             fontSize = 15.sp, color = c.dim, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(24.dp))

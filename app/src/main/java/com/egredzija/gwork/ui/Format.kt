@@ -59,3 +59,19 @@ fun responseLabel(r: String): String = when (r) {
     "declined" -> "Ne"
     else -> "Čeka odgovor"
 }
+
+/** Boja događaja: boja računa (ako je uključeno i ima više računa) ili boja kalendara. */
+fun colorMap(cals: List<com.egredzija.gwork.data.CalendarEntity>, s: com.egredzija.gwork.data.Settings): Map<String, Long> {
+    val acc = s.accounts.associate { it.id to it.color }
+    val byAcc = s.colorByAccount && s.accounts.size > 1
+    return cals.associate { it.id to if (byAcc) (acc[it.accountId] ?: it.color) else it.color }
+}
+
+/** Naziv kalendara, uz kratko ime računa kad ih ima više. */
+fun nameMap(cals: List<com.egredzija.gwork.data.CalendarEntity>, s: com.egredzija.gwork.data.Settings): Map<String, String> {
+    val multi = s.accounts.size > 1
+    return cals.associate { it.id to if (multi) "${it.summary} · ${it.accountId.substringBefore('@')}" else it.summary }
+}
+
+fun isVisible(e: EventEntity, s: com.egredzija.gwork.data.Settings): Boolean =
+    e.calendarId !in s.hiddenCalendars && s.accounts.firstOrNull { it.id == e.accountId }?.visible != false
