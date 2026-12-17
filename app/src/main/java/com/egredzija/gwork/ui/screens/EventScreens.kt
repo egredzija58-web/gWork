@@ -585,6 +585,7 @@ fun NewEventScreen(day: Long?, account: String?, back: () -> Unit) {
     val files = remember { androidx.compose.runtime.mutableStateListOf<File>() }
     val uploadDir = File(ctx.cacheDir, "uploads")
     var colorId by remember { mutableStateOf<String?>(null) }
+    var saveError by remember { mutableStateOf<String?>(null) }
     val cal = writable.firstOrNull { it.id == calId }
         ?: writable.firstOrNull { account != null && it.accountId == account && it.primary }
         ?: writable.firstOrNull { account != null && it.accountId == account }
@@ -595,6 +596,14 @@ fun NewEventScreen(day: Long?, account: String?, back: () -> Unit) {
     fun pickTime(t: LocalDateTime, set: (LocalDateTime) -> Unit) =
         TimePickerDialog(ctx, { _, h, min -> set(t.withHour(h).withMinute(min)) }, t.hour, t.minute, true).show()
 
+    saveError?.let { msg ->
+        AlertDialog(
+            onDismissRequest = { saveError = null },
+            title = { Text("Događaj nije spremljen") },
+            text = { Text(msg) },
+            confirmButton = { TextButton(onClick = { saveError = null }) { Text("U redu") } },
+        )
+    }
     Column(Modifier.fillMaxSize().background(c.window).imePadding()) {
         HeaderBar(
             "Novi događaj",
@@ -606,13 +615,13 @@ fun NewEventScreen(day: Long?, account: String?, back: () -> Unit) {
                         scope.launch {
                             runCatching {
                                 val att = org.json.JSONArray()
-                                files.forEach { f -> att.put(repo.api.uploadToDrive(cal!!.accountId, f, com.egredzija.gwork.ui.guessMime(f.name).let { m -> if (m == "application/octet-stream") "application/octet-stream" else m }).put("title", f.name.substringAfter('_', f.name))) }
+                                files.forEach { f -> att.put(runCatching { repo.api.uploadToDrive(cal!!.accountId, f, com.egredzija.gwork.ui.guessMime(f.name).let { m -> if (m == "application/octet-stream") "application/octet-stream" else m }).put("title", f.name.substringAfter('_', f.name)) }.getOrElse { throw IllegalStateException("Prilog „${f.name.substringAfter('_', f.name)}” nije spremljen na Drive: ${it.message}") }) }
                                 repo.api.createEvent(cal!!, title.trim(), location.trim(), notes.trim(), allDay, start, if (end.isAfter(start)) end else start.plusHours(1), att, colorId)
                                 files.forEach { it.delete() }
                                 repo.sync()
                             }.onSuccess { back() }.onFailure {
                                 saving = false
-                                Toast.makeText(ctx, it.message, Toast.LENGTH_LONG).show()
+                                saveError = it.message ?: "Nepoznata greška"
                             }
                         }
                     }

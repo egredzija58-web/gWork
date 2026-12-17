@@ -36,8 +36,12 @@ class Api(private val auth: AuthManager) {
         http.newCall(req).execute().use { r ->
             val body = r.body?.string() ?: ""
             if (!r.isSuccessful) {
-                val msg = runCatching { JSONObject(body).getJSONObject("error").getString("message") }.getOrDefault(body.take(200))
-                throw ApiException(r.code, "Google API ${r.code}: $msg")
+                val msg = runCatching {
+                    val err = JSONObject(body).getJSONObject("error")
+                    val first = err.optJSONArray("errors")?.optJSONObject(0)
+                    listOfNotNull(err.optString("message").ifBlank { null }, first?.optString("reason")?.ifBlank { null }).joinToString(" · ")
+                }.getOrDefault(body.take(200))
+                throw ApiException(r.code, "Google ${r.code}: $msg")
             }
             body
         }
@@ -113,7 +117,7 @@ class Api(private val auth: AuthManager) {
         val zone = ZoneId.systemDefault()
         fun point(t: java.time.LocalDateTime, isEnd: Boolean): JSONObject =
             if (allDay) JSONObject().put("date", (if (isEnd) t.toLocalDate().plusDays(1) else t.toLocalDate()).toString())
-            else JSONObject().put("dateTime", t.atZone(zone).toOffsetDateTime().toString()).put("timeZone", zone.id)
+            else JSONObject().put("dateTime", RFC3339.format(t.atZone(zone).toOffsetDateTime().withNano(0))).put("timeZone", zone.id)
         val o = JSONObject()
             .put("summary", title)
             .put("location", location)
@@ -140,11 +144,10 @@ class Api(private val auth: AuthManager) {
             throw e
         }
         return JSONObject()
-            .put("fileUrl", r.optString("webViewLink"))
+            .put("fileUrl", "https://drive.google.com/open?id=" + r.optString("id"))
             .put("title", r.optString("name", file.name))
             .put("mimeType", r.optString("mimeType", mime))
             .put("fileId", r.optString("id"))
-            .put("iconLink", r.optString("iconLink"))
     }
 
     suspend fun deleteEvent(ev: EventEntity) {
@@ -169,6 +172,9 @@ class Api(private val auth: AuthManager) {
     }
 
     companion object {
+        /** RFC 3339 sa sekundama, npr. 2026-12-23T20:00:00+01:00 (Google odbija oblik bez sekundi). */
+        val RFC3339: java.time.format.DateTimeFormatter = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssXXX")
+
         fun enc(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
         fun popupMinutes(a: JSONArray?): String {
