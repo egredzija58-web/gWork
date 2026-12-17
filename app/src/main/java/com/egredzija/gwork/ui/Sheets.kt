@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -399,7 +400,7 @@ fun NewsDialog(items: List<com.egredzija.gwork.data.NewsItem>, title: String, on
                             Text(n.title, fontSize = 15.sp, fontWeight = if (n.seen) FontWeight.Normal else FontWeight.Bold, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(n.text, fontSize = 13.sp, color = c.dim, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
-                        if (n.eventKey != null) Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.dim)
+                        if (n.eventKey != null) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.dim)
                     }
                 }
             }
