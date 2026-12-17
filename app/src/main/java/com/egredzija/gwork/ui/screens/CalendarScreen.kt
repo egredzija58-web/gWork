@@ -537,11 +537,20 @@ private fun MonthView(
     val selRef = rememberUpdatedState(sel)
     val onSelectRef = rememberUpdatedState(onSelect)
 
-    // Skrolanje popisa -> označi dan u mreži
-    // Samo kad korisnik sam skrola (ne pri otvaranju), označi dan s vrha popisa.
+    // Skrolanje popisa -> dan koji prelazi zatamnjenu traku postaje označen u mreži (uz kratku vibraciju).
+    val ctx = LocalContext.current
+    val bandTop = 96.dp
+    val bandH = 72.dp
+    val bandCenterPx = with(LocalDensity.current) { (bandH / 2).toPx() }
     LaunchedEffect(listState) {
-        snapshotFlow { listState.firstVisibleItemIndex to listState.isScrollInProgress }.collect { (i, scrolling) ->
-            if (scrolling && !programmatic) days.getOrNull((i - 1).coerceAtLeast(0))?.let { if (it != selRef.value) onSelectRef.value(it) }
+        snapshotFlow {
+            val hit = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.offset <= bandCenterPx && it.offset + it.size > bandCenterPx }
+            hit?.key to listState.isScrollInProgress
+        }.collect { (key, scrolling) ->
+            if (scrolling && !programmatic && key is Long) {
+                val d = LocalDate.ofEpochDay(key)
+                if (d != selRef.value) { onSelectRef.value(d); tick(ctx) }
+            }
         }
     }
     LaunchedEffect(Unit) { listState.scrollToItem(sel.dayOfMonth) }
@@ -614,7 +623,13 @@ private fun MonthView(
         }
         HorizontalDivider(color = if (c.dark) Color(0x24FFFFFF) else Color(0x24000006), thickness = 1.dp, modifier = Modifier.padding(top = 12.dp))
 
-        LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth()) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+        Box(
+            Modifier.offset(y = bandTop).fillMaxWidth().height(bandH).padding(horizontal = 6.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(if (c.dark) Color(0x40000000) else Color(0x12000006)),
+        )
+        LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(top = bandTop)) {
             item(key = "prev") {
                 val pm = month.minusMonths(1)
                 MonthJump("Prethodni mjesec · ${Hr.monthsNom[pm.monthValue - 1]}", forward = false) { stepMonth(-1) }
@@ -647,6 +662,17 @@ private fun MonthView(
             }
             item { Spacer(Modifier.height(360.dp)) }
         }
+        }
+    }
+}
+
+/** Kratka vibracija kad dan prijeđe zatamnjenu traku. */
+private fun tick(ctx: android.content.Context) {
+    runCatching {
+        val vib = if (android.os.Build.VERSION.SDK_INT >= 31)
+            ctx.getSystemService(android.os.VibratorManager::class.java).defaultVibrator
+        else @Suppress("DEPRECATION") ctx.getSystemService(android.os.Vibrator::class.java)
+        vib.vibrate(android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_TICK))
     }
 }
 
