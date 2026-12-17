@@ -46,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
@@ -80,21 +81,14 @@ fun copy(ctx: Context, label: String, text: String) {
 @Composable
 fun AppIcon(size: Int = 112) {
     Box(
-        Modifier.size(size.dp).clip(RoundedCornerShape((size * 0.24).dp)).background(Color(0xFF303034)),
+        Modifier.size(size.dp).clip(RoundedCornerShape((size * 0.24).dp)).background(Color(0xFF242428)),
         contentAlignment = Alignment.Center,
     ) {
-        Column(
-            Modifier.size((size * 0.62).dp).clip(RoundedCornerShape((size * 0.13).dp))
-                .background(Color(0xFF303034)),
-        ) {
-            Box(Modifier.fillMaxWidth().height((size * 0.19).dp).background(Color(0xFFE95420)), contentAlignment = Alignment.Center) {
-                Text("PRO", color = Color.White, fontSize = (size * 0.09).sp, fontWeight = FontWeight.ExtraBold)
-            }
-            Box(
-                Modifier.fillMaxSize().background(Color(0xFF303034)),
-                contentAlignment = Alignment.Center,
-            ) { Text("17", color = Color.White, fontSize = (size * 0.3).sp, fontWeight = FontWeight.ExtraBold) }
-        }
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(com.egredzija.gwork.R.drawable.ic_launcher_foreground),
+            contentDescription = "gWork",
+            modifier = Modifier.fillMaxSize().scale(1.3f),
+        )
     }
 }
 
