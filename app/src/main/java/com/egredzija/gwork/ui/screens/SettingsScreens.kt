@@ -137,6 +137,7 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
                         },
                         trailing = { IconBtn(Icons.Filled.MoreVert, "Mogućnosti računa") { menu = true } },
                         minHeight = 60.dp,
+                        onClick = { menu = true },
                     )
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, modifier = Modifier) {
                         DropdownMenuItem(text = { Text("Promijeni boju") }, onClick = { menu = false; colorFor = a.id })
@@ -255,11 +256,11 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
         }) {
             Box {
                 ActionRow("Učestalost", trailing = {
-                    Text(if (s.syncMinutes < 60) "Svakih ${s.syncMinutes} min" else "Svakih ${s.syncMinutes / 60} h", color = c.dim, fontSize = 15.sp)
+                    Text(freqLabel(s.syncMinutes), color = c.dim, fontSize = 15.sp)
                 }, onClick = { freqMenu = true })
                 DropdownMenu(expanded = freqMenu, onDismissRequest = { freqMenu = false }) {
-                    listOf(15, 30, 60, 120, 240).forEach { m ->
-                        DropdownMenuItem(text = { Text(if (m < 60) "Svakih $m min" else "Svakih ${m / 60} h") }, onClick = {
+                    listOf(15, 30, 60, 120, 240, 0).forEach { m ->
+                        DropdownMenuItem(text = { Text(freqLabel(m)) }, onClick = {
                             freqMenu = false
                             repo.prefs.update { it.copy(syncMinutes = m) }
                             SyncWorker.schedule(ctx, repo.prefs.value)
@@ -510,4 +511,10 @@ fun KeywordsScreen(back: () -> Unit, openEvent: (String) -> Unit) {
         }
         Spacer(Modifier.height(8.dp))
     }
+}
+
+private fun freqLabel(m: Int) = when {
+    m <= 0 -> "Ručno (bez pozadine)"
+    m < 60 -> "Svakih $m min"
+    else -> "Svakih ${m / 60} h"
 }

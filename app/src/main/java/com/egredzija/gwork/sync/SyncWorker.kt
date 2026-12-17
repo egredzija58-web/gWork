@@ -29,6 +29,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         private const val NAME = "gwork_sync"
 
         fun schedule(ctx: Context, s: Settings) {
+            // Ručno: nema sinkronizacije u pozadini.
+            if (s.syncMinutes <= 0) { cancel(ctx); return }
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(if (s.wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
                 .build()
@@ -98,7 +100,7 @@ class DailyReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val repo = context.repo
-                runCatching { repo.sync() }
+                if (repo.prefs.value.syncMinutes > 0) runCatching { repo.sync() }
                 repo.showDailySummary()
                 repo.scheduleDaily()
             } finally {
