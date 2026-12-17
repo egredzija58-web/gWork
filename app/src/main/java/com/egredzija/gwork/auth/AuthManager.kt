@@ -6,6 +6,7 @@ import android.net.Uri
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import androidx.browser.customtabs.CustomTabsIntent
 import kotlinx.coroutines.suspendCancellableCoroutine
 import net.openid.appauth.AuthState
 import net.openid.appauth.AuthorizationException
@@ -110,13 +111,32 @@ class AuthManager(private val context: Context) {
     fun isSignedIn(id: String): Boolean = load(id).let { it.isAuthorized && it.refreshToken != null }
     val hasAnyAccount: Boolean get() = accountIds().any { isSignedIn(it) }
 
-    fun signInIntent(clientId: String): Intent {
+    private var service: AuthorizationService? = null
+
+    /** Unaprijed spaja Chrome Custom Tabs uslugu da se prozor za prijavu brže otvori. */
+    fun prepare() {
+        if (service == null) service = AuthorizationService(context)
+    }
+
+    /**
+     * Prijava se otvara u malom Chrome prozoru preko aplikacije (Partial Custom Tab).
+     * Gmail adresa je unaprijed upisana; lozinku upisuješ izravno Googleu, aplikacija je ne vidi.
+     */
+    fun signInIntent(clientId: String, email: String?, heightPx: Int): Intent {
         val req = AuthorizationRequest.Builder(CONFIG, clientId, ResponseTypeValues.CODE, Uri.parse(REDIRECT))
             .setScopes(SCOPES)
-            .setPrompt("consent select_account")
+            .setPrompt("consent")
+            .apply { if (!email.isNullOrBlank()) setLoginHint(email.trim()) }
             .build()
-        val service = AuthorizationService(context)
-        return service.getAuthorizationRequestIntent(req)
+        prepare()
+        val svc = service!!
+        val tab = svc.createCustomTabsIntentBuilder(req.toUri())
+            .setInitialActivityHeightPx(heightPx, CustomTabsIntent.ACTIVITY_HEIGHT_ADJUSTABLE)
+            .setToolbarCornerRadiusDp(16)
+            .setShowTitle(true)
+            .setUrlBarHidingEnabled(true)
+            .build()
+        return svc.getAuthorizationRequestIntent(req, tab)
     }
 
     /** Obrađuje povratak iz preglednika, sprema prijavu i vraća e-mail računa. */
