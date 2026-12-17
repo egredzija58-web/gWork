@@ -79,6 +79,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -553,6 +554,28 @@ private fun MonthView(
             }
         }
     }
+    // Kad skrolanje stane, poravnaj odabrani dan točno u traku.
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.isScrollInProgress }.collect { scrolling ->
+            if (!scrolling && !programmatic) {
+                val idx = selRef.value.dayOfMonth
+                val info = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == idx }
+                if (info == null || info.offset != 0) {
+                    programmatic = true
+                    try { listState.animateScrollToItem(idx) } finally { programmatic = false }
+                }
+            }
+        }
+    }
+    // Traka je visoka kao odabrani dan (najmanje 72 dp).
+    val selKey = sel.toEpochDay()
+    val density = LocalDensity.current
+    var selHeight by remember { mutableStateOf(0.dp) }
+    LaunchedEffect(listState, selKey) {
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == selKey }?.size ?: 0 }
+            .collect { px -> if (px > 0) selHeight = with(density) { px.toDp() } }
+    }
+    val bandHeight by androidx.compose.animation.core.animateDpAsState(maxOf(bandH, selHeight), label = "band")
     LaunchedEffect(Unit) { listState.scrollToItem(sel.dayOfMonth) }
     // Odabir dana u mreži -> skrolaj popis na taj dan
     LaunchedEffect(sel) {
@@ -625,7 +648,7 @@ private fun MonthView(
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
         Box(
-            Modifier.offset(y = bandTop).fillMaxWidth().height(bandH).padding(horizontal = 6.dp)
+            Modifier.offset(y = bandTop).fillMaxWidth().height(bandHeight).padding(horizontal = 6.dp)
                 .clip(RoundedCornerShape(14.dp))
                 .background(if (c.dark) Color(0x40000000) else Color(0x12000006)),
         )
@@ -637,7 +660,13 @@ private fun MonthView(
             itemsIndexed(days, key = { _, d -> d.toEpochDay() }) { _, d ->
                 val list = eventsOn(events, d)
                 val isSel = d == sel
-                Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
+                val f by androidx.compose.animation.core.animateFloatAsState(if (isSel) 1f else 0.88f, label = "scale")
+                val a by androidx.compose.animation.core.animateFloatAsState(if (isSel) 1f else 0.6f, label = "alpha")
+                Column(
+                    Modifier.fillMaxWidth()
+                        .graphicsLayer { scaleX = f; scaleY = f; alpha = a }
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                ) {
                     Row(Modifier.padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             fmtDayLong(d), fontSize = 15.sp, fontWeight = FontWeight.Bold,
