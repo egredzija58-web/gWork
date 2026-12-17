@@ -134,6 +134,9 @@ interface EventDao {
     @Query("SELECT * FROM events WHERE status != 'cancelled' AND endMs > :from AND startMs < :to ORDER BY allDay DESC, startMs")
     fun between(from: Long, to: Long): Flow<List<EventEntity>>
 
+    @Query("SELECT * FROM events WHERE status != 'cancelled' AND endMs > :from AND startMs < :to ORDER BY startMs")
+    suspend fun search(from: Long, to: Long): List<EventEntity>
+
     @Query("SELECT * FROM events WHERE `key` = :key")
     fun byKey(key: String): Flow<EventEntity?>
 

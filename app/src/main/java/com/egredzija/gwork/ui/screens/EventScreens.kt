@@ -173,7 +173,7 @@ fun EventDetailScreen(key: String, back: () -> Unit, openAttachment: (Int) -> Un
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         if (e != null && e.htmlLink.isNotBlank()) DropdownMenuItem(text = { Text("Otvori u Google kalendaru") }, onClick = { menu = false; openUrl(ctx, e.htmlLink) })
                         val cal = cals.firstOrNull { it.id == e?.calendarId }
-                        if (cal != null && (cal.accessRole == "owner" || cal.accessRole == "writer"))
+                        if (cal != null && (cal.accessRole == "owner" || cal.accessRole == "writer") && com.egredzija.gwork.ui.canEditAccount(e?.accountId, settings))
                             DropdownMenuItem(text = { Text("Obriši događaj") }, onClick = { menu = false; confirmDelete = true })
                     }
                 }
@@ -214,7 +214,7 @@ fun EventDetailScreen(key: String, back: () -> Unit, openAttachment: (Int) -> Un
             }
 
             // Odgovor
-            if (e.selfResponse != null && !e.organizerSelf) {
+            if (e.selfResponse != null && !e.organizerSelf && com.egredzija.gwork.ui.canEditAccount(e.accountId, settings)) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SectionTitle("Tvoj odgovor")
                     Segmented(
@@ -589,8 +589,8 @@ fun NewEventScreen(day: Long?, account: String?, back: () -> Unit) {
     val c = LocalAdw.current
     val scope = rememberCoroutineScope()
     val cals by repo.db.calendars().all().collectAsState(initial = emptyList())
-    val writable = cals.filter { it.accessRole == "owner" || it.accessRole == "writer" }
     val settings by repo.prefs.state.collectAsState()
+    val writable = cals.filter { (it.accessRole == "owner" || it.accessRole == "writer") && com.egredzija.gwork.ui.canEditAccount(it.accountId, settings) }
     val names = nameMap(cals, settings)
     val colors = colorMap(cals, settings)
     val baseDay = day?.let { LocalDate.ofEpochDay(it) } ?: LocalDate.now()

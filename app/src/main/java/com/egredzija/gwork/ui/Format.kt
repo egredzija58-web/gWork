@@ -78,26 +78,35 @@ fun isVisible(e: EventEntity, s: com.egredzija.gwork.data.Settings): Boolean =
 
 
 /**
- * Ako je odabran račun za potvrde: isti događaj koji je na više računa prikaži samo jednom
- * (kopiju s odabranog računa), a „Potvrđeno” uzmi samo s tog računa.
+ * Isti događaj koji je na više računa (npr. firma ga kreira, a pozivnica stigne na tvoj mail)
+ * prikazuje se samo jednom – prednost ima kopija s računa kojem je uključeno „Potvrđeno”.
+ * Za račune kojima je „Potvrđeno” isključeno ne prikazuje se da je potvrđeno.
  */
 fun applyConfirmAccount(events: List<EventEntity>, s: com.egredzija.gwork.data.Settings): List<EventEntity> {
-    val acc = s.confirmAccount
-    if (acc.isBlank() || s.accounts.none { it.id == acc }) return events
-    val onAcc = events.filter { it.accountId == acc }.map { it.eventId }.toHashSet()
-    return events.mapNotNull { e ->
-        when {
-            e.accountId == acc -> e
-            e.eventId in onAcc -> null
-            e.selfResponse == "accepted" -> e.copy(selfResponse = null)
-            else -> e
+    if (s.accounts.size < 2) return events.map { if (!confirmOn(it, s) && it.selfResponse == "accepted") it.copy(selfResponse = null) else it }
+    val groups = events.groupBy { it.eventId }
+    val keep = HashSet<String>()
+    groups.values.forEach { g ->
+        if (g.map { it.accountId }.distinct().size < 2) g.forEach { keep += it.key }
+        else {
+            val best = g.firstOrNull { confirmOn(it, s) && it.selfResponse != null }
+                ?: g.firstOrNull { confirmOn(it, s) } ?: g.first()
+            // zadrži sve kopije s računa najbolje kopije (npr. različiti kalendari istog računa)
+            g.filter { it.accountId == best.accountId }.forEach { keep += it.key }
         }
     }
+    return events.filter { it.key in keep }.map { if (!confirmOn(it, s) && it.selfResponse == "accepted") it.copy(selfResponse = null) else it }
 }
 
-/** Je li događaj potvrđen, uz poštivanje odabranog računa za potvrde. */
-fun confirmedFor(e: EventEntity, s: com.egredzija.gwork.data.Settings): Boolean =
-    e.selfResponse == "accepted" && (s.confirmAccount.isBlank() || s.accounts.none { it.id == s.confirmAccount } || e.accountId == s.confirmAccount)
+private fun confirmOn(e: EventEntity, s: com.egredzija.gwork.data.Settings) =
+    s.accounts.firstOrNull { it.id == e.accountId }?.confirmed != false
+
+/** Je li događaj potvrđen, uz poštivanje postavke „Potvrđeno” računa. */
+fun confirmedFor(e: EventEntity, s: com.egredzija.gwork.data.Settings): Boolean = e.selfResponse == "accepted" && confirmOn(e, s)
+
+/** Je li za račun dopušteno uređivanje. */
+fun canEditAccount(accountId: String?, s: com.egredzija.gwork.data.Settings): Boolean =
+    s.accounts.firstOrNull { it.id == accountId }?.editable != false
 
 /** Googleove boje događaja (colorId 1–11). */
 val EventPalette: List<Triple<String, String, Long>> = listOf(

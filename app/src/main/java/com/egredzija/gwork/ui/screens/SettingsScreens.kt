@@ -155,29 +155,6 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
                 SwitchRow("Boji događaje bojom računa", "Inače se koristi boja kalendara", checked = s.colorByAccount) { on ->
                     repo.prefs.update { it.copy(colorByAccount = on) }
                 }
-                RowSeparator()
-                var confMenu by remember { mutableStateOf(false) }
-                val confValid = s.accounts.any { it.id == s.confirmAccount }
-                Box {
-                    ActionRow(
-                        "Potvrđeno prema računu",
-                        if (confValid) "Potvrde se gledaju samo na ovom računu, a isti događaj se prikazuje jednom"
-                        else "Svaki račun prikazuje svoje potvrde",
-                        trailing = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(if (confValid) s.confirmAccount.substringBefore("@") else "Svi", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c.accentText)
-                                Icon(Icons.Filled.KeyboardArrowDown, null, tint = c.accentText)
-                            }
-                        },
-                        onClick = { confMenu = true },
-                    )
-                    DropdownMenu(confMenu, { confMenu = false }) {
-                        DropdownMenuItem(text = { Text("Svaki račun svoje") }, onClick = { confMenu = false; repo.prefs.update { it.copy(confirmAccount = "") } })
-                        s.accounts.forEach { a ->
-                            DropdownMenuItem(text = { Text(a.id) }, onClick = { confMenu = false; repo.prefs.update { it.copy(confirmAccount = a.id) } })
-                        }
-                    }
-                }
             }
         }
 
@@ -245,8 +222,15 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
                     Text(if (s.accounts.size > 1) "Kalendari · ${a.short}" else "Prikazani kalendari", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text)
                 }
                 BoxedList {
+                    SwitchRow("Prikaži „Potvrđeno”", "Označava događaje koje si potvrdio s ovog računa", checked = a.confirmed) { on ->
+                        repo.prefs.update { st -> st.copy(accounts = st.accounts.map { if (it.id == a.id) it.copy(confirmed = on) else it }) }
+                    }
+                    RowSeparator()
+                    SwitchRow("Uređivanje", if (a.editable) "Možeš stvarati, brisati i odgovarati na događaje" else "Samo pregled – događaji se ne mogu mijenjati", checked = a.editable) { on ->
+                        repo.prefs.update { st -> st.copy(accounts = st.accounts.map { if (it.id == a.id) it.copy(editable = on) else it }) }
+                    }
                     list.forEachIndexed { i, cal ->
-                        if (i > 0) RowSeparator()
+                        RowSeparator()
                         SwitchRow(cal.summary, checked = cal.id !in s.hiddenCalendars, leading = { ColorDot(eventColor(cal.color)) }) { on ->
                             repo.prefs.update { it.copy(hiddenCalendars = if (on) it.hiddenCalendars - cal.id else it.hiddenCalendars + cal.id) }
                         }

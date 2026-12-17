@@ -206,6 +206,8 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
     var yearMenu by remember { mutableStateOf(false) }
     var syncUi by remember { mutableStateOf<SyncUi?>(null) }
     var plus by remember { mutableStateOf(false) }
+    var searchOpen by remember { mutableStateOf(false) }
+    val searchActive = com.egredzija.gwork.ui.SearchState.result.value != null
     var reminderFor by remember { mutableStateOf<EventEntity?>(null) }
     var highlight by remember { mutableStateOf<String?>(null) }
     val snack = remember { SnackbarHostState() }
@@ -346,6 +348,8 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
             onNews = { newsTitle = "Novosti"; newsList = recentNews.take(40) },
             onToday = { setSel(LocalDate.now()) },
             onPlus = { plus = true },
+            searchActive = searchActive,
+            onSearch = { searchOpen = true },
             onToggle = { listMode = it },
             onSettings = openSettings,
         )
@@ -356,7 +360,7 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
         val cal = cals.firstOrNull { it.id == e.calendarId }
         EventActionSheet(
             e = e, color = evColor(e, calColor),
-            canDelete = cal != null && (cal.accessRole == "owner" || cal.accessRole == "writer"),
+            canDelete = cal != null && (cal.accessRole == "owner" || cal.accessRole == "writer") && com.egredzija.gwork.ui.canEditAccount(e.accountId, settings),
             onDismiss = { actionFor = null },
             onOpen = { actionFor = null; openEvent(e.key) },
             onReminder = { actionFor = null; reminderFor = e },
@@ -383,11 +387,19 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
         )
     }
 
+    if (searchOpen) com.egredzija.gwork.ui.SearchSheet(
+        colorOf = { evColor(it, calColor) },
+        onDismiss = { searchOpen = false },
+        onOpen = { e -> searchOpen = false; UiBus.focusEvent.value = e.key },
+    )
+
     dayAction?.let { day ->
         val dayEvents = events.filter { it.coversDay(day) }
-        val accs = settings.accounts.filter { repo.auth.isSignedIn(it.id) }
-        if (dayEvents.isEmpty() && accs.size <= 1) {
-            LaunchedEffect(day) { dayAction = null; newEvent(day.toEpochDay(), accs.firstOrNull()?.id) }
+        val accs = settings.accounts.filter { repo.auth.isSignedIn(it.id) && it.editable }
+        if (dayEvents.isEmpty() && accs.isEmpty()) {
+            LaunchedEffect(day) { dayAction = null; snack.showSnackbar("Uređivanje je isključeno za sve račune", duration = SnackbarDuration.Short) }
+        } else if (dayEvents.isEmpty() && accs.size == 1) {
+            LaunchedEffect(day) { dayAction = null; newEvent(day.toEpochDay(), accs.first().id) }
         } else DaySheet(
             day = day, events = dayEvents, colorOf = { evColor(it, calColor) }, accounts = accs,
             onDismiss = { dayAction = null },
@@ -502,20 +514,26 @@ private fun DropButton(text: String, icon: androidx.compose.ui.graphics.vector.I
 }
 
 @Composable
-private fun BottomBar(listMode: Boolean, unseen: Int, onNews: () -> Unit, onToday: () -> Unit, onPlus: () -> Unit, onToggle: (Boolean) -> Unit, onSettings: () -> Unit) {
+private fun BottomBar(listMode: Boolean, unseen: Int, onNews: () -> Unit, onToday: () -> Unit, onPlus: () -> Unit, searchActive: Boolean, onSearch: () -> Unit, onToggle: (Boolean) -> Unit, onSettings: () -> Unit) {
     val c = LocalAdw.current
     Column(Modifier.background(c.header).navigationBarsPadding()) {
         HorizontalDivider(color = c.separator, thickness = 1.dp)
-        Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-          Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).background(c.button).clickable(onClick = onToday).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+        Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+          Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Box(Modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).background(c.button).clickable(onClick = onToday).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                 Text("Danas", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text)
             }
             Box(Modifier.size(44.dp).clip(CircleShape).background(c.accent).clickable(onClick = onPlus), contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.Add, "Dodaj", tint = Color.White, modifier = Modifier.size(22.dp))
             }
           }
-          Box(Modifier.size(52.dp).clickable(onClick = onNews), contentAlignment = Alignment.Center) {
+          // Pretraga: zelena dok postoje rezultati.
+          Box(
+              Modifier.size(44.dp).clip(CircleShape).background(if (searchActive) Color(0xFF2EC27E) else c.button).clickable(onClick = onSearch),
+              contentAlignment = Alignment.Center,
+          ) { Icon(Icons.Outlined.Search, "Traži", tint = if (searchActive) Color.White else c.text, modifier = Modifier.size(22.dp)) }
+          Spacer(Modifier.width(6.dp))
+          Box(Modifier.size(50.dp).clickable(onClick = onNews), contentAlignment = Alignment.Center) {
             Box(Modifier.size(44.dp).clip(CircleShape).background(c.button), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.Notifications, "Novosti", tint = c.text, modifier = Modifier.size(22.dp))
             }
@@ -524,11 +542,11 @@ private fun BottomBar(listMode: Boolean, unseen: Int, onNews: () -> Unit, onToda
                 contentAlignment = Alignment.Center,
             ) { Text(if (unseen > 9) "9+" else "$unseen", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
           }
-          Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+          Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
             Row(Modifier.clip(RoundedCornerShape(22.dp)).background(c.button)) {
                 listOf(false to Icons.Outlined.GridView, true to Icons.Outlined.Reorder).forEach { (mode, icon) ->
                     Box(
-                        Modifier.size(44.dp).clip(RoundedCornerShape(22.dp)).background(if (listMode == mode) c.buttonActive else Color.Transparent).clickable { onToggle(mode) },
+                        Modifier.size(42.dp).clip(RoundedCornerShape(21.dp)).background(if (listMode == mode) c.buttonActive else Color.Transparent).clickable { onToggle(mode) },
                         contentAlignment = Alignment.Center,
                     ) { Icon(icon, if (mode) "Popis" else "Mreža", tint = c.text, modifier = Modifier.size(20.dp)) }
                 }

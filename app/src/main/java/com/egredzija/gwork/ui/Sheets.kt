@@ -461,8 +461,10 @@ fun DaySheet(
                     }
                 }
             }
-            Text("Novi događaj", fontSize = 13.sp, color = c.dim, modifier = Modifier.padding(start = 4.dp))
-            if (accounts.size > 1) {
+            if (accounts.isNotEmpty()) Text("Novi događaj", fontSize = 13.sp, color = c.dim, modifier = Modifier.padding(start = 4.dp))
+            if (accounts.isEmpty()) {
+                // Uređivanje je isključeno za sve račune.
+            } else if (accounts.size > 1) {
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.button)) {
                     accounts.forEach { a ->
                         Row(

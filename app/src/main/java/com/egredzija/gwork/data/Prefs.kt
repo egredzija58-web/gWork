@@ -33,7 +33,13 @@ enum class NotifKind(val label: String, val sub: String) {
 enum class ThemeMode(val label: String) { SYSTEM("Sustav"), LIGHT("Svijetla"), DARK("Tamna") }
 
 /** Google račun dodan u aplikaciju (samo unutar gWorka). */
-data class AccountInfo(val id: String, val color: Long, val visible: Boolean = true) {
+data class AccountInfo(
+    val id: String, val color: Long, val visible: Boolean = true,
+    /** Prikazuje li se „Potvrđeno” za događaje s ovog računa. */
+    val confirmed: Boolean = true,
+    /** Smiju li se s ovog računa stvarati, brisati i mijenjati događaji. */
+    val editable: Boolean = true,
+) {
     val short: String get() = id.substringBefore('@')
 }
 
@@ -86,7 +92,7 @@ class Prefs(context: Context) {
             val a = JSONArray(sp.getString("accounts", "[]"))
             List(a.length()) {
                 val o = a.getJSONObject(it)
-                AccountInfo(o.getString("id"), o.getLong("color"), o.optBoolean("visible", true))
+                AccountInfo(o.getString("id"), o.getLong("color"), o.optBoolean("visible", true), o.optBoolean("confirmed", true), o.optBoolean("editable", true))
             }
         }.getOrDefault(emptyList())
         return Settings(
@@ -124,7 +130,7 @@ class Prefs(context: Context) {
             putString("clientId", n.clientId)
             putString("accountEmail", n.accountEmail)
             putString("accounts", JSONArray(n.accounts.map {
-                org.json.JSONObject().put("id", it.id).put("color", it.color).put("visible", it.visible)
+                org.json.JSONObject().put("id", it.id).put("color", it.color).put("visible", it.visible).put("confirmed", it.confirmed).put("editable", it.editable)
             }).toString())
             putBoolean("colorByAccount", n.colorByAccount)
             putString("confirmAccount", n.confirmAccount)
