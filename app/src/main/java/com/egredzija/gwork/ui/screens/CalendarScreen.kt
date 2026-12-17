@@ -546,18 +546,21 @@ private fun MonthView(
     val bandTop = 96.dp
     val density = LocalDensity.current
     val hitPx = with(density) { 22.dp.toPx() }
+    val bandTopPx = with(density) { bandTop.toPx() }
+    // Gornji rub trake u koordinatama stavki popisa (pročitano iz samog popisa, ne pretpostavljeno).
+    fun bandRef(): Float = bandTopPx + listState.layoutInfo.viewportStartOffset
 
     /** Pomakni popis tako da gornji rub stavke idx bude točno na gornjem rubu trake. */
     suspend fun alignTo(idx: Int, animate: Boolean) {
         programmatic = true
         try {
-            var info = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == idx }
-            if (info == null) {
-                listState.scrollToItem(idx)
-                info = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == idx }
+            if (listState.layoutInfo.visibleItemsInfo.none { it.index == idx }) listState.scrollToItem(idx)
+            repeat(3) { attempt ->
+                val info = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == idx } ?: return@repeat
+                val off = info.offset - bandRef()
+                if (kotlin.math.abs(off) < 1f) return
+                if (animate && attempt == 0) listState.animateScrollBy(off) else listState.scrollBy(off)
             }
-            val off = info?.offset ?: 0
-            if (off != 0) { if (animate) listState.animateScrollBy(off.toFloat()) else listState.scrollBy(off.toFloat()) }
         } finally {
             programmatic = false
         }
@@ -565,7 +568,8 @@ private fun MonthView(
 
     LaunchedEffect(listState) {
         snapshotFlow {
-            val hit = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.offset <= hitPx && it.offset + it.size > hitPx }
+            val y = bandRef() + hitPx
+            val hit = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.offset <= y && it.offset + it.size > y }
             hit?.key to listState.isScrollInProgress
         }.collect { (key, scrolling) ->
             if (scrolling && !programmatic && key is Long) {
