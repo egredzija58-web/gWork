@@ -390,7 +390,13 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
     if (searchOpen) com.egredzija.gwork.ui.SearchSheet(
         colorOf = { evColor(it, calColor) },
         onDismiss = { searchOpen = false },
-        onOpen = { e -> searchOpen = false; UiBus.focusEvent.value = e.key },
+        onOpen = { e ->
+            // Prebaci kalendar na taj dan i odmah otvori sam događaj.
+            searchOpen = false
+            listMode = false; view = CalView.MONTH
+            setSel(e.startMs.toLdt().toLocalDate())
+            openEvent(e.key)
+        },
     )
 
     dayAction?.let { day ->
@@ -555,6 +561,43 @@ private fun BottomBar(listMode: Boolean, unseen: Int, onNews: () -> Unit, onToda
                 Icon(Icons.Outlined.Settings, "Postavke", tint = c.text, modifier = Modifier.size(20.dp))
             }
           }
+        }
+    }
+}
+
+/** Događaji jednog dana; ako su s više računa, odvojeni po računu (sitno ime maila pa njegovi događaji). */
+@Composable
+private fun DayEvents(
+    list: List<EventEntity>, calColor: Map<String, Long>, calName: Map<String, String>, highlight: String?,
+    onLong: (EventEntity) -> Unit, openEvent: (String) -> Unit,
+) {
+    val c = LocalAdw.current
+    val settings by LocalContext.current.repo.prefs.state.collectAsState()
+    val byAcc = list.groupBy { it.accountId }
+    if (byAcc.size < 2) {
+        BoxedList {
+            list.forEachIndexed { i, e ->
+                if (i > 0) RowSeparator()
+                EventRow(e, evColor(e, calColor), calName[e.calendarId], highlighted = e.key == highlight, onLongClick = { onLong(e) }) { openEvent(e.key) }
+            }
+        }
+        return
+    }
+    val order = settings.accounts.map { it.id }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        byAcc.entries.sortedBy { order.indexOf(it.key).let { i -> if (i < 0) Int.MAX_VALUE else i } }.forEach { (acc, evs) ->
+            val color = settings.accounts.firstOrNull { it.id == acc }?.color
+            Row(Modifier.padding(start = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (color != null) Box(Modifier.size(8.dp).clip(RoundedCornerShape(2.dp)).background(Color(color)))
+                Spacer(Modifier.width(6.dp))
+                Text(acc, fontSize = 11.sp, color = c.dim, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            BoxedList {
+                evs.forEachIndexed { i, e ->
+                    if (i > 0) RowSeparator()
+                    EventRow(e, evColor(e, calColor), calName[e.calendarId], highlighted = e.key == highlight, onLongClick = { onLong(e) }) { openEvent(e.key) }
+                }
+            }
         }
     }
 }
@@ -750,12 +793,7 @@ private fun MonthView(
                     }
                     if (list.isEmpty()) {
                         Text("Nema događaja", fontSize = 13.sp, color = c.faint, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
-                    } else BoxedList {
-                        list.forEachIndexed { i, e ->
-                            if (i > 0) RowSeparator()
-                            EventRow(e, evColor(e, calColor), calName[e.calendarId], highlighted = e.key == highlight, onLongClick = { onLong(e) }) { openEvent(e.key) }
-                        }
-                    }
+                    } else DayEvents(list, calColor, calName, highlight, onLong, openEvent)
                 }
             }
             item(key = "next") {
@@ -833,12 +871,7 @@ private fun EventList(
                     if (d == LocalDate.now()) Text("Danas", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White,
                         modifier = Modifier.clip(RoundedCornerShape(9.dp)).background(c.accent).padding(horizontal = 8.dp, vertical = 2.dp))
                 }
-                BoxedList {
-                    list.forEachIndexed { i, e ->
-                        if (i > 0) RowSeparator()
-                        EventRow(e, evColor(e, calColor), calName[e.calendarId], highlighted = e.key == highlight, onLongClick = { onLong(e) }) { openEvent(e.key) }
-                    }
-                }
+                DayEvents(list, calColor, calName, highlight, onLong, openEvent)
             }
         }
         item { Spacer(Modifier.height(24.dp)) }
