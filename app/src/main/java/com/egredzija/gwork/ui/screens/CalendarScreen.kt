@@ -359,7 +359,7 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
                 EventList(from, to, sel, events, calColor, calName, openEvent, onLong, highlight)
             } else when (view) {
                 CalView.MONTH -> key(YearMonth.from(sel)) {
-                    MonthView(sel, events, marked, calColor, calName, setSel, openEvent, onLong, highlight, { d -> step(d) }) { day -> dayAction = day }
+                    MonthView(sel, events, marked, calColor, calName, setSel, openEvent, onLong, highlight, { d -> step(d) }, { day -> dayAction = day }, onlyWithEvents = settings.viewResponse.isNotBlank())
                 }
                 CalView.WEEK -> WeekView(sel, events, calColor, setSel, openEvent, onLong) { d -> setSel(d); view = CalView.DAY }
                 CalView.DAY -> DayView(sel, events, calColor, setSel, openEvent, onLong)
@@ -803,7 +803,7 @@ private fun eventsOn(events: List<EventEntity>, d: LocalDate) = events.filter { 
 private fun MonthView(
     sel: LocalDate, events: List<EventEntity>, marked: List<Pair<EventEntity, Long>>, calColor: Map<String, Long>, calName: Map<String, String>,
     onSelect: (LocalDate) -> Unit, openEvent: (String) -> Unit, onLong: (EventEntity) -> Unit, highlight: String?,
-    stepMonth: (Int) -> Unit, onDayLong: (LocalDate) -> Unit,
+    stepMonth: (Int) -> Unit, onDayLong: (LocalDate) -> Unit, onlyWithEvents: Boolean = false,
 ) {
     val remKeys = LocalReminderKeys.current
     val c = LocalAdw.current
@@ -811,9 +811,19 @@ private fun MonthView(
     val gridStart = month.atDay(1).mondayOfWeek()
     val today = LocalDate.now()
     val days = remember(month) { (1..month.lengthOfMonth()).map { month.atDay(it) } }
+    // Uz filtar po odgovoru popis pokazuje samo dane koji imaju takve događaje.
+    val listDays = remember(days, events, onlyWithEvents) {
+        if (onlyWithEvents) days.filter { eventsOn(events, it).isNotEmpty() } else days
+    }
+    /** Indeks dana u popisu (2 = prvi dan); za dan bez događaja uzmi najbliži sljedeći. */
+    fun idxOf(d: LocalDate): Int {
+        if (listDays.isEmpty()) return 1
+        val i = listDays.indexOfFirst { !it.isBefore(d) }.let { if (it < 0) listDays.size - 1 else it }
+        return i + 2
+    }
     // Popis: 0 = gornji razmak, 1 = „Prethodni mjesec”, 2..n+1 = dani, n+2 = „Sljedeći mjesec”, n+3 = donji razmak.
     // Označeni dan je uvijek onaj koji se nalazi na sredini popisa.
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = sel.dayOfMonth)
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = idxOf(sel) - 1)
     var programmatic by remember { mutableStateOf(false) }
     var listCenter by remember { mutableStateOf(0f) }
     val selRef = rememberUpdatedState(sel)
@@ -860,7 +870,7 @@ private fun MonthView(
     // Pri otvaranju: odabrani dan odmah na sredini.
     LaunchedEffect(Unit) {
         snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it > 0 }
-        scrollDayToCenter(sel.dayOfMonth + 1, animate = false)
+        scrollDayToCenter(idxOf(sel), animate = false)
     }
     // Istaknuti događaj (iz obavijesti, novosti ili pretrage) stavi točno na sredinu popisa.
     LaunchedEffect(highlight) {
@@ -877,8 +887,8 @@ private fun MonthView(
     }
 
     // Dodir na dan u mreži ili „Danas” -> dan klizne na sredinu.
-    LaunchedEffect(sel) {
-        if (!listState.isScrollInProgress && !programmatic) scrollDayToCenter(sel.dayOfMonth + 1, animate = true)
+    LaunchedEffect(sel, listDays.size) {
+        if (!listState.isScrollInProgress && !programmatic) scrollDayToCenter(idxOf(sel), animate = true)
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -955,7 +965,10 @@ private fun MonthView(
                 val pm = month.minusMonths(1)
                 MonthJump("Prethodni mjesec · ${Hr.monthsNom[pm.monthValue - 1]}", forward = false) { stepMonth(-1) }
             }
-            itemsIndexed(days, key = { _, d -> d.toEpochDay() }) { _, d ->
+            if (listDays.isEmpty()) item(key = "empty") {
+                Text("Nema takvih događaja u ovom mjesecu.", fontSize = 15.sp, color = c.dim, modifier = Modifier.fillMaxWidth().padding(24.dp))
+            }
+            itemsIndexed(listDays, key = { _, d -> d.toEpochDay() }) { _, d ->
                 val list = eventsOn(events, d)
                 val isSel = d == sel
                 Column(
