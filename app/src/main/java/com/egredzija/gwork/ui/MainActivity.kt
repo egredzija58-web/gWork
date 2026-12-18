@@ -53,9 +53,8 @@ class MainActivity : ComponentActivity() {
     private val pendingEvent = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val splash = installSplashScreen()
+        installSplashScreen()
         if (savedInstanceState == null) Startup.coldStart = android.os.SystemClock.elapsedRealtime()
-        splash.setKeepOnScreenCondition { Startup.splashVisible() }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         pendingEvent.value = intent?.getStringExtra("eventKey")
@@ -74,6 +73,7 @@ class MainActivity : ComponentActivity() {
                     val nav = rememberNavController()
                     AppNav(nav, start = if (repo.activeAccounts().isNotEmpty()) "home" else "login")
                     com.egredzija.gwork.ui.TimeWheelHost()
+                    SplashOverlay()
                     val pe by pendingEvent
                     LaunchedEffect(pe) {
                         pe?.let { if (repo.auth.hasAnyAccount) nav.navigate("event/${enc(it)}") }

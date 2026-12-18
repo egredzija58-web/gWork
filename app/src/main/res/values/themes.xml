@@ -8,8 +8,9 @@
 
     <!-- Početni zaslon: tamnosiva podloga i logo u sredini -->
     <style name="Theme.GWork.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/icon_bg</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <!-- Sustav pokaže samo podlogu; ikonu (klasičnu ili s datumom) crta aplikacija sama. -->
+        <item name="windowSplashScreenBackground">@color/splash_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_empty</item>
         <item name="postSplashScreenTheme">@style/Theme.GWork</item>
     </style>
 </resources>
