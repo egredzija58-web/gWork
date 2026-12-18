@@ -118,7 +118,10 @@ class Repository(
         val to = now.plus(400, ChronoUnit.DAYS)
         val s = prefs.value
         val knownHits = db.keywords().keys().toSet()
+        // Isti događaj na drugom računu (npr. pozivnica) ne javlja se dvaput.
+        val knownIds = knownHits.map { it.substringAfterLast('|') }.toMutableSet()
         val newHits = mutableListOf<KeywordHit>()
+        val silent = mutableSetOf<String>()
         val suffix = if (multi) " · ${acc.short}" else ""
         val announced = mutableSetOf<String>()
         for (cal in cals) {
@@ -127,6 +130,7 @@ class Repository(
                 val kw = matchKeyword(e, s)
                 if (kw != null && e.key !in knownHits && e.endMs > System.currentTimeMillis()) {
                     newHits += KeywordHit(e.key, kw, e.title, e.startMs, System.currentTimeMillis())
+                    if (!knownIds.add(e.eventId)) silent += e.key
                 }
                 e.copy(keyword = kw)
             }
@@ -135,7 +139,7 @@ class Repository(
         }
         if (newHits.isNotEmpty()) {
             db.keywords().upsert(newHits)
-            if (!firstSync) newHits.forEach { h ->
+            if (!firstSync) newHits.filter { it.eventKey !in silent }.forEach { h ->
                 Notifier.show(
                     ctx, prefs, NotifKind.KEYWORD, h.eventKey.hashCode(),
                     "Spomenut si: ${h.word}", "${h.title} · ${fmtWhen(h.startMs)}$suffix", h.eventKey,
@@ -252,19 +256,23 @@ class Repository(
         return null
     }
 
-    /** Ponovno označi sve događaje nakon promjene ključnih riječi (bez obavijesti). */
+    /**
+     * Ponovno označi sve događaje nakon promjene ključnih riječi.
+     * Već poznati pogoci ostaju poznati; novi pogoci (npr. nova ključna riječ) javit će se pri sljedećoj sinkronizaciji.
+     */
     suspend fun rematchKeywords() = withContext(Dispatchers.IO) {
         val s = prefs.value
         val cals = db.calendars().allNow()
-        val now = System.currentTimeMillis()
-        db.keywords().clear()
+        val known = db.keywords().allNow().associateBy { it.eventKey }
+        val keep = mutableListOf<KeywordHit>()
         for (c in cals) {
             val list = db.events().inWindow(c.id, 0, Long.MAX_VALUE)
             val updated = list.map { it.copy(keyword = matchKeyword(it, s)) }
             db.events().upsert(updated)
-            db.keywords().upsert(updated.filter { it.keyword != null && it.endMs > now }
-                .map { KeywordHit(it.key, it.keyword!!, it.title, it.startMs, now) })
+            updated.filter { it.keyword != null }.forEach { e -> known[e.key]?.let { keep += it.copy(word = e.keyword!!) } }
         }
+        db.keywords().clear()
+        if (keep.isNotEmpty()) db.keywords().upsert(keep)
     }
 
     // ---------- Osobni podsjetnici (samo na uređaju) ----------

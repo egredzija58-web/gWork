@@ -86,13 +86,13 @@ data class NewsItem(
 
 @Dao
 interface NewsDao {
-    @Query("SELECT * FROM news ORDER BY at DESC LIMIT 60")
+    @Query("SELECT * FROM news ORDER BY at DESC, id DESC LIMIT 60")
     fun recent(): Flow<List<NewsItem>>
 
     @Query("SELECT COUNT(*) FROM news WHERE seen = 0")
     fun unseenCount(): Flow<Int>
 
-    @Query("SELECT * FROM news WHERE seen = 0 AND at >= :since ORDER BY at DESC")
+    @Query("SELECT * FROM news WHERE seen = 0 AND at >= :since ORDER BY at DESC, id DESC")
     suspend fun unseenSince(since: Long): List<NewsItem>
 
     @Insert
@@ -208,6 +208,9 @@ interface KeywordDao {
 
     @Query("SELECT eventKey FROM keyword_hits")
     suspend fun keys(): List<String>
+
+    @Query("SELECT * FROM keyword_hits")
+    suspend fun allNow(): List<KeywordHit>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(list: List<KeywordHit>)

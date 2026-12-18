@@ -70,8 +70,26 @@ object Notifier {
     private val NEWS_KINDS = setOf(NotifKind.NEW_EVENT, NotifKind.CHANGE, NotifKind.REMOVED, NotifKind.INVITE,
         NotifKind.RESPONSE, NotifKind.ATTACHMENT, NotifKind.KEYWORD)
 
+    /**
+     * Ista novost (vrsta, događaj, naslov, tekst) javlja se samo jednom, pa ni nakon „Počisti” ne dolazi ponovno.
+     * Vraća false ako je već bila prikazana.
+     */
+    @Synchronized
+    private fun firstTime(ctx: Context, kind: NotifKind, title: String, text: String, eventKey: String?): Boolean {
+        val sp = ctx.getSharedPreferences("gwork_news_sigs", Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        val sig = "${kind.name}|${eventKey ?: ""}|$title|$text".hashCode().toString()
+        val old = sp.getStringSet("sigs", emptySet()) ?: emptySet()
+        // zapis: "vrijeme:potpis"; stariji od 60 dana se brišu
+        val fresh = old.filter { (it.substringBefore(':').toLongOrNull() ?: 0L) > now - 60L * 86_400_000 }
+        if (fresh.any { it.substringAfter(':') == sig }) return false
+        sp.edit().putStringSet("sigs", (fresh + "$now:$sig").toSet()).apply()
+        return true
+    }
+
     fun show(ctx: Context, prefs: Prefs, kind: NotifKind, id: Int, title: String, text: String, eventKey: String?) {
         if (kind in NEWS_KINDS) {
+            if (!firstTime(ctx, kind, title, text, eventKey)) return
             val now = System.currentTimeMillis()
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
                 runCatching {
