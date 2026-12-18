@@ -102,7 +102,7 @@ fun SearchSheet(colorOf: (EventEntity) -> Color, onDismiss: () -> Unit, onOpen: 
             val s = repo.prefs.value.copy(viewAccount = "")
             val raw = repo.db.events().search(start.ms(), endExcl.ms())
             val list = applyConfirmAccount(raw.filter { (account == null || it.accountId == account) && isVisible(it, s) && filter(it) }, s)
-                .sortedWith(compareBy({ it.startMs }, { !it.allDay }))
+                .sortedWith(compareByDescending<EventEntity> { it.startMs }.thenBy { !it.allDay })
             val who = if (accounts.size < 2) "" else " · " + (account?.substringBefore("@") ?: "svi mailovi")
             SearchState.result.value = SearchResult(label + who, list)
             busy = false
