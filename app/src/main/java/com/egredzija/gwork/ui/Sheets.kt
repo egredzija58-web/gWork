@@ -280,12 +280,12 @@ fun FieldButton(text: String, onClick: () -> Unit) {
 fun PillButton(text: String, modifier: Modifier = Modifier, primary: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     val c = LocalAdw.current
     Box(
-        modifier.height(48.dp).clip(RoundedCornerShape(24.dp))
-            .background(if (primary && enabled) c.accent else c.button)
+        modifier.height(46.dp).clip(RoundedCornerShape(23.dp))
+            .background(if (!enabled) mix(c.card, c.text, 0.12f) else if (primary) c.accent else mix(c.header, c.text, 0.1f))
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (primary && enabled) Color.White else c.text, textAlign = TextAlign.Center)
+        Text(text, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (!enabled) c.dim else if (primary) Color.White else c.text, textAlign = TextAlign.Center)
     }
 }
 

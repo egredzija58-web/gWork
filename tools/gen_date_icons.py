@@ -73,7 +73,7 @@ for st, p in STYLES.items():
 ''')
     # brojevi 1–31 (zajedno s pozadinom u layer-listi)
     for d in range(1, 32):
-        write(f"{RES}/drawable/dic_n{d}_{st}.xml", vec([(p["num"], text_path(str(d), 54, 40.5, 27, 46))]))
+        write(f"{RES}/drawable/dic_n{d}_{st}.xml", vec([(p["num"], text_path(str(d), 54, 36, 32, 52))]))
         write(f"{RES}/drawable/dic_b{d}_{st}.xml", f'''<?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@drawable/dic_bg_{st}" />
@@ -83,8 +83,7 @@ for st, p in STYLES.items():
 # dani u tjednu + crtica (isti za oba stila)
 for i, name in enumerate(DAYS, 1):
     write(f"{RES}/drawable/dic_w{i}.xml", vec([
-        (ORANGE, "M44,28.4h20a1.2,1.2 0 0,1 0,2.4h-20a1.2,1.2 0 0,1 0,-2.4z"),
-        (ORANGE, text_path(name, 54, 72.6, 6.6, 38)),
+        (ORANGE, text_path(name, 54, 73.2, 6.6, 38)),
     ]))
 # adaptivne ikone i aliasi
 aliases = []

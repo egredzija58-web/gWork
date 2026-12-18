@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -52,14 +55,14 @@ fun HeaderBar(
 ) {
     val c = LocalAdw.current
     Column(Modifier.background(c.header).statusBarsPadding()) {
-        Box(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 6.dp)) {
+        Box(Modifier.fillMaxWidth().height(50.dp).padding(horizontal = 4.dp)) {
             Row(Modifier.align(Alignment.CenterStart), verticalAlignment = Alignment.CenterVertically, content = start)
             Column(
                 Modifier.align(Alignment.Center).widthIn(max = 180.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (subtitle != null) Text(subtitle, fontSize = 12.sp, color = c.dim, maxLines = 1)
+                Text(title, fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (subtitle != null) Text(subtitle, fontSize = 11.sp, lineHeight = 14.sp, color = c.dim, maxLines = 1)
             }
             Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically, content = end)
         }
@@ -71,9 +74,9 @@ fun HeaderBar(
 fun IconBtn(icon: ImageVector, desc: String, tint: Color? = null, onClick: () -> Unit) {
     val c = LocalAdw.current
     Box(
-        Modifier.size(44.dp).clip(RoundedCornerShape(9.dp)).clickable(onClick = onClick),
+        Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, desc, tint = tint ?: c.text, modifier = Modifier.size(20.dp)) }
+    ) { Icon(icon, desc, tint = tint ?: c.text, modifier = Modifier.size(22.dp)) }
 }
 
 @Composable
@@ -113,7 +116,7 @@ fun SuggestedButton(text: String, modifier: Modifier = Modifier, pill: Boolean =
 fun SectionTitle(text: String, modifier: Modifier = Modifier, trailing: @Composable RowScope.() -> Unit = {}) {
     val c = LocalAdw.current
     Row(modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, modifier = Modifier.weight(1f))
+        Text(text, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = c.text, modifier = Modifier.weight(1f))
         trailing()
     }
 }
@@ -124,7 +127,6 @@ fun BoxedList(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
     val c = LocalAdw.current
     Column(
         modifier.fillMaxWidth()
-            .shadow(if (c.dark) 0.dp else 2.dp, RoundedCornerShape(12.dp), clip = false)
             .clip(RoundedCornerShape(12.dp))
             .background(c.card),
         content = content,
@@ -140,7 +142,7 @@ fun ActionRow(
     subtitle: String? = null,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
-    minHeight: Dp = 52.dp,
+    minHeight: Dp = 0.dp,
     titleColor: Color? = null,
     onClick: (() -> Unit)? = null,
 ) {
@@ -148,29 +150,67 @@ fun ActionRow(
     Row(
         Modifier.fillMaxWidth().heightIn(min = minHeight)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         leading?.invoke()
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 15.sp, color = titleColor ?: c.text)
-            if (!subtitle.isNullOrBlank()) Text(subtitle, fontSize = 13.sp, color = c.dim)
+            if (!subtitle.isNullOrBlank()) Text(subtitle, fontSize = 12.sp, color = c.dim)
         }
         trailing?.invoke()
     }
 }
 
+/** Miješanje dviju boja (t = udio boje b). */
+fun mix(a: Color, b: Color, t: Float) = Color(
+    red = a.red + (b.red - a.red) * t, green = a.green + (b.green - a.green) * t,
+    blue = a.blue + (b.blue - a.blue) * t, alpha = 1f,
+)
+
+/** Prekidač kao u WeMailu / GNOME-u: 46×26, bijeli kružić 20. */
 @Composable
 fun AdwSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
     val c = LocalAdw.current
-    Switch(
-        checked = checked, onCheckedChange = onChange,
-        colors = SwitchDefaults.colors(
-            checkedThumbColor = Color.White, checkedTrackColor = c.accent, checkedBorderColor = c.accent,
-            uncheckedThumbColor = Color.White, uncheckedTrackColor = c.buttonActive, uncheckedBorderColor = Color.Transparent,
-        ),
-    )
+    val x by androidx.compose.animation.core.animateDpAsState(if (checked) 23.dp else 3.dp, label = "thumb")
+    val track by androidx.compose.animation.animateColorAsState(if (checked) c.accent else mix(c.card, c.text, 0.45f), label = "track")
+    Box(
+        Modifier.size(46.dp, 26.dp).clip(RoundedCornerShape(13.dp)).background(track)
+            .clickable(role = androidx.compose.ui.semantics.Role.Switch) { onChange(!checked) },
+    ) {
+        Box(Modifier.padding(start = x, top = 3.dp).size(20.dp).clip(CircleShape).background(Color.White))
+    }
+}
+
+/** Segmentirani odabir kao u WeMailu (npr. Sustav / Svijetla / Tamna). */
+@Composable
+fun <T> StyleSegmented(options: List<Pair<T, String>>, selected: T, modifier: Modifier = Modifier, onSelect: (T) -> Unit) {
+    val c = LocalAdw.current
+    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(mix(c.card, c.text, 0.08f)).padding(3.dp)) {
+        options.forEach { (v, label) ->
+            val on = v == selected
+            Box(
+                Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(8.dp))
+                    .background(if (on) (if (c.dark) mix(c.card, Color.White, 0.14f) else Color.White) else Color.Transparent)
+                    .clickable(role = androidx.compose.ui.semantics.Role.RadioButton) { onSelect(v) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label, color = c.text, fontSize = 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+/** Krug boje kao u WeMailu: 32, obrub 2 kad je odabran, kvačica 14. */
+@Composable
+fun AccentDot(color: Color, on: Boolean, desc: String, onClick: () -> Unit) {
+    val c = LocalAdw.current
+    Box(
+        Modifier.size(32.dp).clip(CircleShape).border(2.dp, if (on) c.text else Color.Transparent, CircleShape).padding(3.dp).clip(CircleShape)
+            .background(color).clickable(role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { if (on) Icon(Icons.Filled.Check, desc, tint = Color.White, modifier = Modifier.size(14.dp)) }
 }
 
 @Composable
@@ -209,4 +249,4 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T, modifier: Modifie
     }
 }
 
-val PagePadding = PaddingValues(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 24.dp)
+val PagePadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 24.dp)
