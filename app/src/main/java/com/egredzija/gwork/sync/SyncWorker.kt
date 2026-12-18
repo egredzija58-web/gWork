@@ -48,7 +48,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                 .build()
             WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.UPDATE, req)
             // Dodatni budilnik: radi i kad telefon spava (Doze) ili kad proizvođač odgađa WorkManager.
-            SyncAlarm.schedule(ctx, s.syncMinutes)
+            SyncAlarm.ensure(ctx, s.syncMinutes)
         }
 
         private fun constraints(s: Settings) = Constraints.Builder()
@@ -86,7 +86,20 @@ object SyncAlarm {
         else am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, intent(ctx))
     }
 
-    fun cancel(ctx: Context) = ctx.getSystemService(android.app.AlarmManager::class.java).cancel(intent(ctx))
+    /** Postavi budilnik samo ako već ne postoji (da ga pokretanje aplikacije ne odgađa stalno). */
+    fun ensure(ctx: Context, minutes: Int) {
+        val existing = android.app.PendingIntent.getBroadcast(
+            ctx, 7700, Intent(ctx, SyncAlarmReceiver::class.java),
+            android.app.PendingIntent.FLAG_NO_CREATE or android.app.PendingIntent.FLAG_IMMUTABLE,
+        )
+        if (existing == null) schedule(ctx, minutes)
+    }
+
+    fun cancel(ctx: Context) {
+        val pi = intent(ctx)
+        ctx.getSystemService(android.app.AlarmManager::class.java).cancel(pi)
+        pi.cancel()
+    }
 }
 
 class SyncAlarmReceiver : BroadcastReceiver() {

@@ -264,6 +264,7 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
                             freqMenu = false
                             repo.prefs.update { it.copy(syncMinutes = m) }
                             SyncWorker.schedule(ctx, repo.prefs.value)
+                            com.egredzija.gwork.sync.SyncAlarm.schedule(ctx, m)
                         })
                     }
                 }
