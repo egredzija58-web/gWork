@@ -81,6 +81,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
@@ -230,9 +232,13 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
             listMode = false
             view = CalView.MONTH
             setSel(ev.startMs.toLdt().toLocalDate())
-            highlight = key
-            kotlinx.coroutines.delay(3000)
-            if (highlight == key) highlight = null
+            // Ako je prikazana kopija istog događaja s drugog maila, istakni nju.
+            val shownKey = if (events.any { it.key == key }) key
+                else events.firstOrNull { it.eventId == ev.eventId }?.key ?: key
+            highlightCenter.value = null
+            highlight = shownKey
+            kotlinx.coroutines.delay(4000)
+            if (highlight == shownKey) highlight = null
         }
     }
 
@@ -659,6 +665,9 @@ private fun ViewOption(text: String, color: Color?, selected: Boolean, onClick: 
     }
 }
 
+/** Položaj (sredina, u pikselima zaslona) trenutno istaknutog događaja. */
+private val highlightCenter = androidx.compose.runtime.mutableStateOf<Float?>(null)
+
 /** Događaji jednog dana; ako su s više računa, odvojeni po računu (sitno ime maila pa njegovi događaji). */
 @Composable
 private fun DayEvents(
@@ -703,6 +712,7 @@ fun EventRow(e: EventEntity, color: Color, calName: String?, highlighted: Boolea
     val c = LocalAdw.current
     Row(
         Modifier.fillMaxWidth().heightIn(min = 58.dp)
+            .then(if (highlighted) Modifier.onGloballyPositioned { highlightCenter.value = it.positionInRoot().y + it.size.height / 2f } else Modifier)
             .background(if (highlighted) c.accent.copy(alpha = 0.28f) else Color.Transparent)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -748,6 +758,7 @@ private fun MonthView(
     // Označeni dan je uvijek onaj koji se nalazi na sredini popisa.
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = sel.dayOfMonth)
     var programmatic by remember { mutableStateOf(false) }
+    var listCenter by remember { mutableStateOf(0f) }
     val selRef = rememberUpdatedState(sel)
     val onSelectRef = rememberUpdatedState(onSelect)
     val ctx = LocalContext.current
@@ -794,6 +805,20 @@ private fun MonthView(
         snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it > 0 }
         scrollDayToCenter(sel.dayOfMonth + 1, animate = false)
     }
+    // Istaknuti događaj (iz obavijesti, novosti ili pretrage) stavi točno na sredinu popisa.
+    LaunchedEffect(highlight) {
+        if (highlight == null) return@LaunchedEffect
+        kotlinx.coroutines.delay(500) // pričekaj da dan klizne na mjesto
+        repeat(4) {
+            val p = highlightCenter.value ?: run { kotlinx.coroutines.delay(150); return@repeat }
+            val delta = p - listCenter
+            if (kotlin.math.abs(delta) < 2f) return@LaunchedEffect
+            programmatic = true
+            try { listState.animateScrollBy(delta) } finally { programmatic = false }
+            kotlinx.coroutines.delay(80)
+        }
+    }
+
     // Dodir na dan u mreži ili „Danas” -> dan klizne na sredinu.
     LaunchedEffect(sel) {
         if (!listState.isScrollInProgress && !programmatic) scrollDayToCenter(sel.dayOfMonth + 1, animate = true)
@@ -866,7 +891,7 @@ private fun MonthView(
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
         val viewportH = maxHeight
         val edge = (viewportH / 2 - 68.dp).coerceAtLeast(0.dp)
-        LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+        LazyColumn(state = listState, modifier = Modifier.fillMaxSize().onGloballyPositioned { listCenter = it.positionInRoot().y + it.size.height / 2f }) {
             // Razmak da i 1. dan može doći na sredinu.
             item(key = "top") { Spacer(Modifier.fillMaxWidth().height(edge)) }
             item(key = "prev") {
