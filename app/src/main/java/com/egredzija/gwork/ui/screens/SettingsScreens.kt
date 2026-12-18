@@ -277,6 +277,35 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
                 repo.prefs.update { it.copy(wifiOnly = on) }
                 SyncWorker.schedule(ctx, repo.prefs.value)
             }
+            if (s.syncMinutes > 0) {
+                RowSeparator()
+                // Osvježi stanje kad se korisnik vrati iz sistemskih postavki.
+                var bgTick by remember { mutableStateOf(0) }
+                androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { bgTick++ }
+                val allowed = remember(bgTick) { com.egredzija.gwork.ui.isIgnoringBattery(ctx) }
+                ActionRow(
+                    "Rad u pozadini",
+                    if (allowed) "Dopušteno – sinkronizacija radi i kad je aplikacija zatvorena"
+                    else "Ograničeno štednjom baterije – dodirni i odaberi „Dopusti”",
+                    trailing = {
+                        Text(if (allowed) "✓" else "Dopusti", color = if (allowed) Color(0xFF2EC27E) else c.accentText, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    },
+                    onClick = { com.egredzija.gwork.ui.requestIgnoreBattery(ctx) },
+                )
+                RowSeparator()
+                ActionRow("Postavke baterije za gWork", "Na nekim telefonima (OnePlus, OPPO, Xiaomi…) uključi i „Dopusti aktivnost u pozadini” ili „Automatsko pokretanje”",
+                    onClick = { com.egredzija.gwork.ui.openAppDetails(ctx) })
+                RowSeparator()
+                val (bgAt, bgOk, bgErr) = remember(bgTick, s.lastSync) { com.egredzija.gwork.sync.BgLog.read(ctx) }
+                ActionRow(
+                    "Zadnja sinkronizacija u pozadini",
+                    when {
+                        bgAt == 0L -> "Još nije bilo"
+                        bgOk -> java.time.Instant.ofEpochMilli(bgAt).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("d.M.  HH:mm")) + " · uspjela"
+                        else -> java.time.Instant.ofEpochMilli(bgAt).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("d.M.  HH:mm")) + " · greška: " + (bgErr ?: "nepoznato")
+                    },
+                )
+            }
         }
     }
 

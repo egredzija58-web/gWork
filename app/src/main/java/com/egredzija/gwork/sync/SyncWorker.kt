@@ -22,25 +22,92 @@ import java.util.concurrent.TimeUnit
 class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
         val r = applicationContext.repo.sync()
+        BgLog.write(applicationContext, r.isSuccess, r.exceptionOrNull()?.message)
         return if (r.isSuccess) Result.success() else Result.retry()
+    }
+
+    /** Potrebno za hitni (expedited) posao na Androidu 10–11; tamo se nakratko pokaže tiha obavijest. */
+    override suspend fun getForegroundInfo(): androidx.work.ForegroundInfo {
+        val nm = applicationContext.getSystemService(android.app.NotificationManager::class.java)
+        nm.createNotificationChannel(android.app.NotificationChannel("gw_sync_bg", "Sinkronizacija u pozadini", android.app.NotificationManager.IMPORTANCE_MIN))
+        val n = androidx.core.app.NotificationCompat.Builder(applicationContext, "gw_sync_bg")
+            .setSmallIcon(com.egredzija.gwork.R.drawable.ic_stat_gwork)
+            .setContentTitle("Sinkronizacija…").setSilent(true).build()
+        return androidx.work.ForegroundInfo(4242, n)
     }
 
     companion object {
         private const val NAME = "gwork_sync"
+        private const val NOW = "gwork_sync_now"
 
         fun schedule(ctx: Context, s: Settings) {
             // Ručno: nema sinkronizacije u pozadini.
             if (s.syncMinutes <= 0) { cancel(ctx); return }
-            val constraints = Constraints.Builder()
-                .setRequiredNetworkType(if (s.wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
-                .build()
             val req = PeriodicWorkRequestBuilder<SyncWorker>(s.syncMinutes.coerceAtLeast(15).toLong(), TimeUnit.MINUTES)
-                .setConstraints(constraints)
+                .setConstraints(constraints(s))
                 .build()
             WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.UPDATE, req)
+            // Dodatni budilnik: radi i kad telefon spava (Doze) ili kad proizvođač odgađa WorkManager.
+            SyncAlarm.schedule(ctx, s.syncMinutes)
         }
 
-        fun cancel(ctx: Context) = WorkManager.getInstance(ctx).cancelUniqueWork(NAME)
+        private fun constraints(s: Settings) = Constraints.Builder()
+            .setRequiredNetworkType(if (s.wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
+            .build()
+
+        /** Pokreni sinkronizaciju odmah (hitni posao). */
+        fun runNow(ctx: Context, s: Settings) {
+            val req = androidx.work.OneTimeWorkRequestBuilder<SyncWorker>()
+                .setConstraints(constraints(s))
+                .setExpedited(androidx.work.OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                .build()
+            WorkManager.getInstance(ctx).enqueueUniqueWork(NOW, androidx.work.ExistingWorkPolicy.KEEP, req)
+        }
+
+        fun cancel(ctx: Context) {
+            WorkManager.getInstance(ctx).cancelUniqueWork(NAME)
+            SyncAlarm.cancel(ctx)
+        }
+    }
+}
+
+/** Budilnik koji u zadanom razmaku pokreće sinkronizaciju, i dok telefon spava. */
+object SyncAlarm {
+    private fun intent(ctx: Context) = android.app.PendingIntent.getBroadcast(
+        ctx, 7700, Intent(ctx, SyncAlarmReceiver::class.java),
+        android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    fun schedule(ctx: Context, minutes: Int) {
+        if (minutes <= 0) { cancel(ctx); return }
+        val am = ctx.getSystemService(android.app.AlarmManager::class.java)
+        val at = System.currentTimeMillis() + minutes * 60_000L
+        if (am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, intent(ctx))
+        else am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, intent(ctx))
+    }
+
+    fun cancel(ctx: Context) = ctx.getSystemService(android.app.AlarmManager::class.java).cancel(intent(ctx))
+}
+
+class SyncAlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val s = context.repo.prefs.value
+        if (s.syncMinutes <= 0) return
+        // Ako je nedavno već sinkronizirano (npr. WorkManager ili otvaranje aplikacije), preskoči.
+        if (System.currentTimeMillis() - s.lastSync > s.syncMinutes * 60_000L / 2) SyncWorker.runNow(context, s)
+        SyncAlarm.schedule(context, s.syncMinutes)
+    }
+}
+
+/** Zapis zadnje pozadinske sinkronizacije, za prikaz u postavkama. */
+object BgLog {
+    fun write(ctx: Context, ok: Boolean, err: String?) {
+        ctx.getSharedPreferences("gwork_bg", Context.MODE_PRIVATE).edit()
+            .putLong("at", System.currentTimeMillis()).putBoolean("ok", ok).putString("err", err).apply()
+    }
+    fun read(ctx: Context): Triple<Long, Boolean, String?> {
+        val sp = ctx.getSharedPreferences("gwork_bg", Context.MODE_PRIVATE)
+        return Triple(sp.getLong("at", 0L), sp.getBoolean("ok", true), sp.getString("err", null))
     }
 }
 
@@ -119,6 +186,7 @@ class BootReceiver : BroadcastReceiver() {
                 context.repo.rescheduleAll()
                 runCatching { context.repo.scheduleGoogleReminders() }
                 context.repo.scheduleDaily()
+                SyncAlarm.schedule(context, context.repo.prefs.value.syncMinutes)
             } finally { pending.finish() }
         }
     }

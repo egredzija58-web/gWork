@@ -56,6 +56,8 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.ViewDay
 import androidx.compose.material.icons.outlined.ViewWeek
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -427,6 +429,27 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
             pendingNews?.let { newsTitle = "Novo u kalendaru"; newsList = it; pendingNews = null }
         }
     }
+    // Jednom upozori ako štednja baterije koči pozadinsku sinkronizaciju.
+    var askBattery by remember {
+        mutableStateOf(
+            settings.syncMinutes > 0 && !com.egredzija.gwork.ui.isIgnoringBattery(ctx) &&
+                !ctx.getSharedPreferences("gwork_bg", android.content.Context.MODE_PRIVATE).getBoolean("asked", false)
+        )
+    }
+    if (askBattery && newsList == null) {
+        fun done() {
+            askBattery = false
+            ctx.getSharedPreferences("gwork_bg", android.content.Context.MODE_PRIVATE).edit().putBoolean("asked", true).apply()
+        }
+        AlertDialog(
+            onDismissRequest = { done() },
+            title = { Text("Sinkronizacija u pozadini") },
+            text = { Text("Telefon štedi bateriju pa gWork ne može sam provjeravati kalendar dok je zatvoren. Dodirni „Dopusti” i potvrdi da gWork smije raditi u pozadini.\n\nKasnije: Postavke → Sinkronizacija → Rad u pozadini.") },
+            confirmButton = { TextButton(onClick = { done(); com.egredzija.gwork.ui.requestIgnoreBattery(ctx) }) { Text("Dopusti") } },
+            dismissButton = { TextButton(onClick = { done() }) { Text("Kasnije") } },
+        )
+    }
+
     newsList?.let { list ->
         NewsDialog(
             list, newsTitle,

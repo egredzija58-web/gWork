@@ -144,3 +144,26 @@ val GlassesIcon: androidx.compose.ui.graphics.vector.ImageVector by lazy {
         )
     }.build()
 }
+
+
+/** Je li aplikacija izuzeta od štednje baterije (pozadinska sinkronizacija tada radi pouzdano). */
+fun isIgnoringBattery(ctx: android.content.Context): Boolean =
+    ctx.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
+
+@android.annotation.SuppressLint("BatteryLife")
+fun requestIgnoreBattery(ctx: android.content.Context) {
+    val i = if (!isIgnoringBattery(ctx))
+        android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + ctx.packageName))
+    else android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+    runCatching { ctx.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        .onFailure { openAppDetails(ctx) }
+}
+
+fun openAppDetails(ctx: android.content.Context) {
+    runCatching {
+        ctx.startActivity(
+            android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName))
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }
+}
