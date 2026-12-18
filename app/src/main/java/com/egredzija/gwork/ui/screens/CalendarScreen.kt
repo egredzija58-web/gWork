@@ -517,6 +517,7 @@ private suspend fun snackText(snack: SnackbarHostState, msg: String) {
 /** Kratka obavijest (npr. „Događaj obrisan”) – tamna podloga, bijeli tekst, dobro čitljivo. */
 @Composable
 fun InfoSnack(message: String) {
+    val c = LocalAdw.current
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.toastBg).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
