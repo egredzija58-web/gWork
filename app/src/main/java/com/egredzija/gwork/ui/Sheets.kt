@@ -49,6 +49,8 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -366,50 +368,127 @@ fun SyncDialog(state: SyncUi, onClose: () -> Unit) {
 
 /** Prozor „Novosti”: što se promijenilo u kalendaru; dodir vodi na događaj. */
 @Composable
-fun NewsDialog(items: List<com.egredzija.gwork.data.NewsItem>, title: String, onOpen: (com.egredzija.gwork.data.NewsItem) -> Unit, onMarkAll: () -> Unit, onClear: () -> Unit, onClose: () -> Unit) {
+fun NewsDialog(
+    items: List<com.egredzija.gwork.data.NewsItem>,
+    title: String,
+    accounts: List<com.egredzija.gwork.data.AccountInfo>,
+    onOpen: (com.egredzija.gwork.data.NewsItem) -> Unit,
+    onMarkSeen: (List<Long>) -> Unit,
+    onClear: (List<Long>) -> Unit,
+    onClose: () -> Unit,
+) {
     val c = LocalAdw.current
-    Dialog(onDismissRequest = onClose) {
+    fun accOf(n: com.egredzija.gwork.data.NewsItem) = n.account ?: n.eventKey?.substringBefore('|')
+    // null = popis mailova; "kw" = ključne riječi; "other" = bez računa; inače id računa
+    var filter by remember { mutableStateOf<String?>(null) }
+    val shown = when (filter) {
+        null -> items
+        "kw" -> items.filter { it.kind == com.egredzija.gwork.data.NotifKind.KEYWORD.name }
+        "other" -> items.filter { n -> accounts.none { it.id == accOf(n) } }
+        else -> items.filter { accOf(it) == filter }
+    }
+    Dialog(onDismissRequest = onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.header).padding(vertical = 18.dp),
+            Modifier.fillMaxWidth(0.94f).fillMaxHeight(0.82f).clip(RoundedCornerShape(22.dp)).background(c.header).padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(title, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = c.text, modifier = Modifier.padding(horizontal = 18.dp))
-            if (items.isEmpty()) {
-                Text("Nema novosti.", fontSize = 15.sp, color = c.dim, modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp))
-            }
-            Column(Modifier.fillMaxWidth().height((items.size.coerceIn(1, 6) * 68).dp).verticalScroll(rememberScrollState())) {
-                items.forEach { n ->
-                    val kind = runCatching { com.egredzija.gwork.data.NotifKind.valueOf(n.kind) }.getOrNull()
-                    val dot = when (kind) {
-                        com.egredzija.gwork.data.NotifKind.NEW_EVENT -> Color(0xFF2EC27E)
-                        com.egredzija.gwork.data.NotifKind.CHANGE -> Color(0xFFE95420)
-                        com.egredzija.gwork.data.NotifKind.REMOVED -> Color(0xFFE01B24)
-                        com.egredzija.gwork.data.NotifKind.INVITE -> Color(0xFF3584E4)
-                        com.egredzija.gwork.data.NotifKind.KEYWORD -> Color(0xFF9141AC)
-                        else -> c.dim
+            // Naslov (u pod-popisu s tipkom natrag)
+            Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (filter != null) {
+                    Box(Modifier.size(42.dp).clip(CircleShape).clickable { filter = null }, contentAlignment = Alignment.Center) {
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Natrag", tint = c.text)
                     }
-                    Row(
-                        Modifier.fillMaxWidth().clickable(enabled = n.eventKey != null) { onOpen(n) }
-                            .background(if (!n.seen) c.accent.copy(alpha = 0.08f) else Color.Transparent)
-                            .padding(horizontal = 18.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(Modifier.size(10.dp).clip(CircleShape).background(dot))
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(n.title, fontSize = 15.sp, fontWeight = if (n.seen) FontWeight.Normal else FontWeight.Bold, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(n.text, fontSize = 13.sp, color = c.dim, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                } else Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        when (filter) { null -> title; "kw" -> "Ključne riječi"; "other" -> "Ostalo"; else -> filter!! },
+                        fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                    if (filter != null) Text("${shown.size} ${if (shown.size == 1) "novost" else "novosti"}", fontSize = 13.sp, color = c.dim)
+                }
+            }
+
+            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
+                if (filter == null) {
+                    // ---- Popis mailova ----
+                    if (items.isEmpty()) Text("Nema novosti.", fontSize = 15.sp, color = c.dim, modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp))
+                    Column(Modifier.padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        accounts.forEach { a ->
+                            val list = items.filter { accOf(it) == a.id }
+                            NewsGroupRow(a.id, Color(a.color), null, list.size, list.count { !it.seen }) { filter = a.id }
                         }
-                        if (n.eventKey != null) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.dim)
+                        val other = items.filter { n -> accounts.none { it.id == accOf(n) } }
+                        if (other.isNotEmpty()) NewsGroupRow("Ostalo", c.dim, null, other.size, other.count { !it.seen }) { filter = "other" }
+                        val kw = items.filter { it.kind == com.egredzija.gwork.data.NotifKind.KEYWORD.name }
+                        Spacer(Modifier.height(4.dp))
+                        NewsGroupRow("Ključne riječi", Color(0xFF9141AC), "#", kw.size, kw.count { !it.seen }) { filter = "kw" }
+                    }
+                } else {
+                    // ---- Novosti odabrane skupine ----
+                    if (shown.isEmpty()) Text("Nema novosti.", fontSize = 15.sp, color = c.dim, modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp))
+                    shown.forEach { n ->
+                        val kind = runCatching { com.egredzija.gwork.data.NotifKind.valueOf(n.kind) }.getOrNull()
+                        val dot = when (kind) {
+                            com.egredzija.gwork.data.NotifKind.NEW_EVENT -> Color(0xFF2EC27E)
+                            com.egredzija.gwork.data.NotifKind.CHANGE -> Color(0xFFE95420)
+                            com.egredzija.gwork.data.NotifKind.REMOVED -> Color(0xFFE01B24)
+                            com.egredzija.gwork.data.NotifKind.INVITE -> Color(0xFF3584E4)
+                            com.egredzija.gwork.data.NotifKind.KEYWORD -> Color(0xFF9141AC)
+                            else -> c.dim
+                        }
+                        Row(
+                            Modifier.fillMaxWidth().clickable(enabled = n.eventKey != null) { onOpen(n) }
+                                .background(if (!n.seen) c.accent.copy(alpha = 0.08f) else Color.Transparent)
+                                .padding(horizontal = 18.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(Modifier.size(10.dp).clip(CircleShape).background(dot))
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(n.title, fontSize = 15.sp, fontWeight = if (n.seen) FontWeight.Normal else FontWeight.Bold, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(n.text, fontSize = 13.sp, color = c.dim, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                                Text(
+                                    java.time.Instant.ofEpochMilli(n.at).atZone(java.time.ZoneId.systemDefault())
+                                        .format(java.time.format.DateTimeFormatter.ofPattern("d.M. 'u' HH:mm")) +
+                                        (if (filter == "kw") " · " + (accOf(n) ?: "") else ""),
+                                    fontSize = 11.sp, color = c.faint, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            if (n.eventKey != null) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.dim)
+                        }
                     }
                 }
             }
-            if (items.isNotEmpty()) Row(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillButton("Počisti", Modifier.weight(1f), primary = false, onClick = onClear)
-                if (items.any { !it.seen }) PillButton("Označi pročitano", Modifier.weight(1f), primary = false, onClick = onMarkAll)
+
+            if (shown.isNotEmpty()) Row(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PillButton(if (filter == null) "Počisti sve" else "Počisti", Modifier.weight(1f), primary = false) { onClear(shown.map { it.id }) }
+                if (shown.any { !it.seen }) PillButton("Označi pročitano", Modifier.weight(1f), primary = false) { onMarkSeen(shown.filter { !it.seen }.map { it.id }) }
             }
             PillButton("Zatvori", Modifier.fillMaxWidth().padding(horizontal = 18.dp), primary = true, onClick = onClose)
         }
+    }
+}
+
+@Composable
+private fun NewsGroupRow(text: String, color: Color, glyph: String?, count: Int, unseen: Int, onClick: () -> Unit) {
+    val c = LocalAdw.current
+    Row(
+        Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(14.dp)).background(c.card).clickable(onClick = onClick).padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(34.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
+            Text(glyph ?: text.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (count == 0) "Nema novosti" else "$count ${if (count == 1) "novost" else "novosti"}", fontSize = 12.sp, color = c.dim)
+        }
+        if (unseen > 0) Box(
+            Modifier.clip(RoundedCornerShape(10.dp)).background(Color(0xFFE01B24)).padding(horizontal = 7.dp, vertical = 2.dp),
+        ) { Text("$unseen", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+        Spacer(Modifier.width(6.dp))
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.dim)
     }
 }
 

@@ -82,6 +82,8 @@ data class NewsItem(
     val eventKey: String?,
     val at: Long,
     val seen: Boolean = false,
+    /** Račun (mail) na koji se novost odnosi. */
+    val account: String? = null,
 )
 
 @Dao
@@ -106,6 +108,9 @@ interface NewsDao {
 
     @Query("DELETE FROM news")
     suspend fun clear()
+
+    @Query("DELETE FROM news WHERE id IN (:ids)")
+    suspend fun deleteIds(ids: List<Long>)
 
     @Query("DELETE FROM news WHERE at < :before")
     suspend fun prune(before: Long)
@@ -233,6 +238,12 @@ val MIGRATION_4_5 = object : androidx.room.migration.Migration(4, 5) {
     }
 }
 
+val MIGRATION_6_7 = object : androidx.room.migration.Migration(6, 7) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE news ADD COLUMN account TEXT")
+    }
+}
+
 val MIGRATION_5_6 = object : androidx.room.migration.Migration(5, 6) {
     override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE events ADD COLUMN colorId TEXT")
@@ -241,7 +252,7 @@ val MIGRATION_5_6 = object : androidx.room.migration.Migration(5, 6) {
 
 @Database(
     entities = [CalendarEntity::class, EventEntity::class, LocalReminder::class, KeywordHit::class, NewsItem::class],
-    version = 6,
+    version = 7,
     exportSchema = false,
 )
 abstract class AppDb : RoomDatabase() {
@@ -254,7 +265,7 @@ abstract class AppDb : RoomDatabase() {
     companion object {
         fun create(context: Context): AppDb =
             Room.databaseBuilder(context, AppDb::class.java, "gwork.db")
-                .addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                .addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                 .fallbackToDestructiveMigration()
                 .build()
     }

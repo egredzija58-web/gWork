@@ -88,7 +88,7 @@ class Repository(
                         if (System.currentTimeMillis() - last > 12 * 3_600_000L) {
                             sp.edit().putLong("acc_${acc.id}", System.currentTimeMillis()).apply()
                             Notifier.show(ctx, prefs, NotifKind.ACCOUNT, acc.id.hashCode(), "Račun treba ponovnu prijavu",
-                                "${acc.id}: otvori gWork → Postavke → Računi → ⋮ → Obnovi prijavu", null)
+                                "${acc.id}: otvori gWork → Postavke → Računi → ⋮ → Obnovi prijavu", null, account = acc.id)
                         }
                     }
                 }
@@ -194,7 +194,7 @@ class Repository(
         }
         for ((k, prev) in old) {
             if (k !in freshKeys && prev.startMs > now && announced.add("del|" + prev.title))
-                Notifier.show(ctx, prefs, NotifKind.REMOVED, k.hashCode() + 2, "Otkazano: ${prev.title}", "Bilo je zakazano za ${fmtWhen(prev.startMs)}$suffix", null)
+                Notifier.show(ctx, prefs, NotifKind.REMOVED, k.hashCode() + 2, "Otkazano: ${prev.title}", "Bilo je zakazano za ${fmtWhen(prev.startMs)}$suffix", null, account = prev.accountId)
         }
     }
 

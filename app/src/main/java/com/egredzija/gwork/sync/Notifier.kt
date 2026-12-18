@@ -87,18 +87,24 @@ object Notifier {
         return true
     }
 
-    fun show(ctx: Context, prefs: Prefs, kind: NotifKind, id: Int, title: String, text: String, eventKey: String?) {
+    fun show(ctx: Context, prefs: Prefs, kind: NotifKind, id: Int, title: String, text: String, eventKey: String?, account: String? = null) {
+        val acc = account ?: eventKey?.substringBefore('|')
+        val accInfo = prefs.value.accounts.firstOrNull { it.id == acc }
+        // Vrsta isključena za ovaj račun: ništa, ni u novostima.
+        if (accInfo != null && kind.name in accInfo.notifOff) return
         if (kind in NEWS_KINDS) {
             if (!firstTime(ctx, kind, title, text, eventKey)) return
             val now = System.currentTimeMillis()
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
                 runCatching {
                     val dao = (ctx.applicationContext as com.egredzija.gwork.GWorkApp).repo.db.news()
-                    dao.insert(com.egredzija.gwork.data.NewsItem(kind = kind.name, title = title, text = text, eventKey = eventKey, at = now))
+                    dao.insert(com.egredzija.gwork.data.NewsItem(kind = kind.name, title = title, text = text, eventKey = eventKey, at = now, account = acc))
                     dao.prune(now - 30L * 86_400_000)
                 }
             }
         }
+        // Račun „samo u novostima”: zapisano je gore, obavijest se ne šalje.
+        if (accInfo?.newsOnly == true && kind in NEWS_KINDS) return
         val channel = channelFor(prefs, kind) ?: return
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val open = Intent(ctx, MainActivity::class.java).apply {

@@ -43,6 +43,10 @@ data class AccountInfo(
     val keywords: Boolean = true,
     /** Boja kojom se u mreži označi dan s događajem koji si kreirao s ovog računa; 0 = bez oznake. */
     val markColor: Long = 0L,
+    /** Vrste obavijesti (NotifKind.name) isključene za ovaj račun – ne javljaju se ni u novostima. */
+    val notifOff: Set<String> = emptySet(),
+    /** Ne šalji obavijest za novosti s ovog računa, samo ih zapiši u Novosti. */
+    val newsOnly: Boolean = false,
 ) {
     val short: String get() = id.substringBefore('@')
 }
@@ -100,7 +104,8 @@ class Prefs(context: Context) {
             val a = JSONArray(sp.getString("accounts", "[]"))
             List(a.length()) {
                 val o = a.getJSONObject(it)
-                AccountInfo(o.getString("id"), o.getLong("color"), o.optBoolean("visible", true), o.optBoolean("confirmed", true), o.optBoolean("editable", true), o.optBoolean("keywords", true), o.optLong("markColor", 0L))
+                AccountInfo(o.getString("id"), o.getLong("color"), o.optBoolean("visible", true), o.optBoolean("confirmed", true), o.optBoolean("editable", true), o.optBoolean("keywords", true), o.optLong("markColor", 0L),
+                    o.optString("notifOff", "").split(",").filter { it.isNotBlank() }.toSet(), o.optBoolean("newsOnly", false))
             }
         }.getOrDefault(emptyList())
         return Settings(
@@ -140,7 +145,7 @@ class Prefs(context: Context) {
             putString("clientId", n.clientId)
             putString("accountEmail", n.accountEmail)
             putString("accounts", JSONArray(n.accounts.map {
-                org.json.JSONObject().put("id", it.id).put("color", it.color).put("visible", it.visible).put("confirmed", it.confirmed).put("editable", it.editable).put("keywords", it.keywords).put("markColor", it.markColor)
+                org.json.JSONObject().put("id", it.id).put("color", it.color).put("visible", it.visible).put("confirmed", it.confirmed).put("editable", it.editable).put("keywords", it.keywords).put("markColor", it.markColor).put("notifOff", it.notifOff.joinToString(",")).put("newsOnly", it.newsOnly)
             }).toString())
             putBoolean("colorByAccount", n.colorByAccount)
             putString("viewAccount", n.viewAccount)

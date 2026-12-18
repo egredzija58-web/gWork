@@ -117,6 +117,7 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
     var confirmOut by remember { mutableStateOf<String?>(null) }
     var colorFor by remember { mutableStateOf<String?>(null) }
     var markFor by remember { mutableStateOf<String?>(null) }
+    var notifFor by remember { mutableStateOf<String?>(null) }
     var freqMenu by remember { mutableStateOf(false) }
 
     Page("Postavke", back) {
@@ -250,6 +251,19 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
                         repo.prefs.update { st -> st.copy(accounts = st.accounts.map { if (it.id == a.id) it.copy(keywords = on) else it }) }
                         scope.launch { repo.rematchKeywords() }
                     }
+                    RowSeparator()
+                    val offCount = a.notifOff.count { k -> AccountNotifKinds.any { it.name == k } }
+                    ActionRow(
+                        "Obavijesti",
+                        when {
+                            a.newsOnly && offCount > 0 -> "Samo u novostima · isključeno: $offCount"
+                            a.newsOnly -> "Samo u novostima, bez obavijesti"
+                            offCount > 0 -> "Uključeno, osim $offCount ${if (offCount == 1) "vrste" else "vrsta"}"
+                            else -> "Sve uključeno"
+                        },
+                        trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.dim) },
+                        onClick = { notifFor = a.id },
+                    )
                     list.forEachIndexed { i, cal ->
                         RowSeparator()
                         SwitchRow(cal.summary, checked = cal.id !in s.hiddenCalendars, leading = { ColorDot(eventColor(cal.color)) }) { on ->
@@ -335,6 +349,10 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
             },
             dismissButton = { TextButton(onClick = { confirmOut = null }) { Text("Odustani") } },
         )
+    }
+
+    notifFor?.let { id ->
+        s.accounts.firstOrNull { it.id == id }?.let { a -> AccountNotifSheet(a, onDismiss = { notifFor = null }) }
     }
 
     markFor?.let { id ->
@@ -556,4 +574,54 @@ private fun freqLabel(m: Int) = when {
     m <= 0 -> "Ručno (bez pozadine)"
     m < 60 -> "Svakih $m min"
     else -> "Svakih ${m / 60} h"
+}
+
+
+/** Vrste obavijesti koje se mogu podesiti po računu. */
+val AccountNotifKinds = listOf(
+    NotifKind.NEW_EVENT, NotifKind.CHANGE, NotifKind.REMOVED, NotifKind.INVITE, NotifKind.RESPONSE,
+    NotifKind.ATTACHMENT, NotifKind.KEYWORD, NotifKind.CAL_REMINDER, NotifKind.REMINDER, NotifKind.ACCOUNT,
+)
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun AccountNotifSheet(a: com.egredzija.gwork.data.AccountInfo, onDismiss: () -> Unit) {
+    val c = LocalAdw.current
+    val repo = LocalContext.current.repo
+    fun upd(f: (com.egredzija.gwork.data.AccountInfo) -> com.egredzija.gwork.data.AccountInfo) =
+        repo.prefs.update { st -> st.copy(accounts = st.accounts.map { if (it.id == a.id) f(it) else it }) }
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = c.header,
+    ) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp).navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text("Obavijesti", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = c.text, modifier = Modifier.padding(start = 4.dp))
+            Text(a.id, fontSize = 13.sp, color = c.dim, modifier = Modifier.padding(start = 4.dp))
+            BoxedList {
+                SwitchRow(
+                    "Šalji obavijesti",
+                    if (a.newsOnly) "Isključeno – novosti s ovog maila vide se samo u prozoru Novosti"
+                    else "Novosti s ovog maila stižu kao obavijest i u Novosti",
+                    checked = !a.newsOnly,
+                ) { on -> upd { it.copy(newsOnly = !on) } }
+            }
+            Text("Vrste obavijesti", fontSize = 13.sp, color = c.dim, modifier = Modifier.padding(start = 4.dp, top = 6.dp))
+            BoxedList {
+                AccountNotifKinds.forEachIndexed { i, k ->
+                    if (i > 0) RowSeparator()
+                    SwitchRow(k.label, k.sub, checked = k.name !in a.notifOff) { on ->
+                        upd { it.copy(notifOff = if (on) it.notifOff - k.name else it.notifOff + k.name) }
+                    }
+                }
+            }
+            Text(
+                "Isključena vrsta se za ovaj mail uopće ne javlja – ni kao obavijest ni u Novostima.",
+                fontSize = 12.sp, color = c.dim, modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
+    }
 }

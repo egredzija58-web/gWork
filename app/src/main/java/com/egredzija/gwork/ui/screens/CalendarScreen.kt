@@ -452,14 +452,20 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
 
     newsList?.let { list ->
         NewsDialog(
-            list, newsTitle,
+            list, newsTitle, settings.accounts,
             onOpen = { n ->
                 newsList = null
                 scope.launch { repo.db.news().markSeen(listOf(n.id)) }
                 n.eventKey?.let { UiBus.focusEvent.value = it }
             },
-            onMarkAll = { scope.launch { repo.db.news().markAllSeen() }; newsList = null },
-            onClear = { scope.launch { repo.db.news().clear() }; newsList = null },
+            onMarkSeen = { ids ->
+                scope.launch { repo.db.news().markSeen(ids) }
+                newsList = list.map { if (it.id in ids) it.copy(seen = true) else it }
+            },
+            onClear = { ids ->
+                scope.launch { repo.db.news().deleteIds(ids) }
+                newsList = list.filter { it.id !in ids }
+            },
             onClose = { scope.launch { repo.db.news().markSeen(list.map { it.id }) }; newsList = null },
         )
     }
