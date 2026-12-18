@@ -41,20 +41,25 @@ import java.time.LocalDate
 fun CurrentAppIcon(size: Dp) {
     val ctx = LocalContext.current
     val dateIcon = ctx.repo.prefs.value.dateIcon
-    val (bg, fg, tileColor) = if (dateIcon) {
+    // Samo vektorski slojevi (painterResource ne podržava layer-list).
+    val layers: List<Int>
+    val tileColor: Color
+    if (dateIcon) {
         val d = LocalDate.now()
         val st = if (DateIcon.isDark(ctx)) "dk" else "lt"
-        val b = ctx.resources.getIdentifier("dic_b${d.dayOfMonth}_$st", "drawable", ctx.packageName)
-        val f = ctx.resources.getIdentifier("dic_w${d.dayOfWeek.value}", "drawable", ctx.packageName)
-        Triple(b, f, Color.Transparent)
-    } else Triple(0, R.drawable.ic_launcher_foreground, Color(0xFF242428))
-    // Adaptivna ikona: vidi se unutarnjih 72 od 108 jedinica, pa sloj povećamo 1,5×.
+        fun id(n: String) = ctx.resources.getIdentifier(n, "drawable", ctx.packageName)
+        layers = listOf(id("dic_bg_$st"), id("dic_n${d.dayOfMonth}_$st"), id("dic_w${d.dayOfWeek.value}")).filter { it != 0 }
+        tileColor = if (st == "dk") Color(0xFF242428) else Color(0xFFF6F5F4)
+    } else {
+        layers = listOf(R.drawable.ic_launcher_foreground)
+        tileColor = Color(0xFF242428)
+    }
+    // Adaptivna ikona: vidi se unutarnjih 72 od 108 jedinica, pa slojeve povećamo 1,5×.
     Box(
         Modifier.size(size).shadow(16.dp, RoundedCornerShape(size * 0.24f)).clip(RoundedCornerShape(size * 0.24f)).background(tileColor),
         contentAlignment = Alignment.Center,
     ) {
-        if (bg != 0) Image(painterResource(bg), null, Modifier.requiredSize(size * 1.5f), contentScale = ContentScale.FillBounds)
-        if (fg != 0) Image(painterResource(fg), null, Modifier.requiredSize(size * 1.5f), contentScale = ContentScale.FillBounds)
+        layers.forEach { Image(painterResource(it), null, Modifier.requiredSize(size * 1.5f), contentScale = ContentScale.FillBounds) }
     }
 }
 
