@@ -60,6 +60,8 @@ data class Settings(
     val colorByAccount: Boolean = true,
     /** Prikazuju se samo događaji ovog maila; prazno = svi mailovi. */
     val viewAccount: String = "",
+    /** Filtar po odgovoru: "accepted", "pending", "declined" ili prazno = sve. */
+    val viewResponse: String = "",
     /** Račun čiji se odgovor („Potvrđeno”) prikazuje; prazno = svaki račun svoj. */
     val confirmAccount: String = "",
     val theme: ThemeMode = ThemeMode.SYSTEM,
@@ -112,6 +114,7 @@ class Prefs(context: Context) {
             accounts = accounts,
             colorByAccount = sp.getBoolean("colorByAccount", true),
             viewAccount = sp.getString("viewAccount", "") ?: "",
+            viewResponse = sp.getString("viewResponse", "") ?: "",
             confirmAccount = sp.getString("confirmAccount", "") ?: "",
             clientId = sp.getString("clientId", "") ?: "",
             accountEmail = sp.getString("accountEmail", "") ?: "",
@@ -149,6 +152,7 @@ class Prefs(context: Context) {
             }).toString())
             putBoolean("colorByAccount", n.colorByAccount)
             putString("viewAccount", n.viewAccount)
+            putString("viewResponse", n.viewResponse)
             putString("confirmAccount", n.confirmAccount)
             putString("theme", n.theme.name)
             putBoolean("dateIcon", n.dateIcon)

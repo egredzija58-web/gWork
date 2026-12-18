@@ -39,6 +39,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -173,11 +175,24 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
     }
     val flow = remember(from, to) { repo.db.events().between(from.startMs(), to.startMs()) }
     val all by flow.collectAsState(initial = emptyList())
-    val events = remember(all, settings) { applyConfirmAccount(all.filter { isVisible(it, settings) }, settings) }
+    val events = remember(all, settings) {
+        val base = applyConfirmAccount(all.filter { isVisible(it, settings) }, settings)
+        // Filtar „naočala” po odgovoru (vlastiti događaji računaju se kao potvrđeni).
+        when (settings.viewResponse) {
+            "accepted" -> base.filter { it.selfResponse == "accepted" || (it.organizerSelf && it.selfResponse == null) }
+            "pending" -> base.filter { it.selfResponse == "needsAction" || it.selfResponse == "tentative" }
+            "declined" -> base.filter { it.selfResponse == "declined" }
+            else -> base
+        }
+    }
     // Događaji koje si kreirao s računa koji ima boju markiranja (prije spajanja duplikata).
     val marked = remember(all, settings) {
         val colors = settings.accounts.filter { it.markColor != 0L }.associate { it.id to it.markColor }
-        all.filter { it.organizerSelf && it.accountId in colors && isVisible(it, settings) }.map { it to colors.getValue(it.accountId) }
+        // Markiraj dane s događajima koje si kreirao ili potvrdio s tog maila.
+        all.filter { e ->
+            e.accountId in colors && isVisible(e, settings) &&
+                (e.organizerSelf || com.egredzija.gwork.ui.confirmedFor(e, settings))
+        }.map { it to colors.getValue(it.accountId) }
     }
 
 
@@ -606,8 +621,8 @@ private fun BottomBar(
                     Modifier.size(44.dp).clip(CircleShape).background(if (viewAcc != null) Color(viewAcc.color) else c.button).clickable { viewMenu = true },
                     contentAlignment = Alignment.Center,
                 ) { Icon(GlassesIcon, "Prikaz mailova", tint = if (viewAcc != null) Color.White else c.text, modifier = Modifier.size(24.dp)) }
-                if (viewMenu) AccountViewSheet(settings.accounts, viewAcc?.id, onDismiss = { viewMenu = false }) { id ->
-                    viewMenu = false; repo.prefs.update { it.copy(viewAccount = id ?: "") }
+                if (viewMenu) AccountViewSheet(settings.accounts, viewAcc?.id, settings.viewResponse, onDismiss = { viewMenu = false }) { id, resp ->
+                    viewMenu = false; repo.prefs.update { it.copy(viewAccount = id ?: "", viewResponse = resp) }
                 }
             }
             // Jedna tipka: mreža + popis ili samo popis; ikona pokazuje prikaz na koji se prelazi.
@@ -627,8 +642,13 @@ private fun BottomBar(
 /** Izbor čiji se događaji prikazuju – izgleda i ponaša se kao izbornik pretrage. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun AccountViewSheet(accounts: List<com.egredzija.gwork.data.AccountInfo>, current: String?, onDismiss: () -> Unit, onPick: (String?) -> Unit) {
+private fun AccountViewSheet(
+    accounts: List<com.egredzija.gwork.data.AccountInfo>, current: String?, currentResp: String,
+    onDismiss: () -> Unit, onPick: (String?, String) -> Unit,
+) {
     val c = LocalAdw.current
+    // Nakon izbora maila: izbor odgovora (potvrđeno / neodgovoreno / odbijeno / sve).
+    var chosen by remember { mutableStateOf<com.egredzija.gwork.data.AccountInfo?>(null) }
     androidx.compose.material3.ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -638,10 +658,47 @@ private fun AccountViewSheet(accounts: List<com.egredzija.gwork.data.AccountInfo
             Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 20.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Čije događaje prikazati?", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = c.text, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
-            accounts.forEach { a -> ViewOption(a.id, Color(a.color), a.id == current) { onPick(a.id) } }
-            ViewOption("Svi mailovi", null, current == null) { onPick(null) }
+            val a = chosen
+            if (a == null) {
+                Text("Čije događaje prikazati?", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = c.text, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
+                accounts.forEach { acc -> ViewOption(acc.id, Color(acc.color), acc.id == current) { chosen = acc } }
+                ViewOption("Svi mailovi", null, current == null) { onPick(null, "") }
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(40.dp).clip(CircleShape).clickable { chosen = null }, contentAlignment = Alignment.Center) {
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Natrag", tint = c.text)
+                    }
+                    Column {
+                        Text("Koje događaje?", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = c.text)
+                        Text(a.id, fontSize = 13.sp, color = c.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                val sel = if (a.id == current) currentResp else null
+                RespOption("Potvrđeno", Icons.Filled.Check, Color(0xFF2EC27E), sel == "accepted") { onPick(a.id, "accepted") }
+                RespOption("Neodgovoreno", Icons.AutoMirrored.Outlined.HelpOutline, Color(0xFFE5A50A), sel == "pending") { onPick(a.id, "pending") }
+                RespOption("Odbijeno", Icons.Filled.Close, Color(0xFFE01B24), sel == "declined") { onPick(a.id, "declined") }
+                RespOption("Sve", GlassesIcon, Color(a.color), sel == "") { onPick(a.id, "") }
+            }
         }
+    }
+}
+
+@Composable
+private fun RespOption(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color, selected: Boolean, onClick: () -> Unit) {
+    val c = LocalAdw.current
+    Row(
+        Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(12.dp))
+            .background(if (selected) c.accent.copy(alpha = 0.22f) else c.button)
+            .then(if (selected) Modifier.border(1.5.dp, c.accent, RoundedCornerShape(12.dp)) else Modifier)
+            .clickable(onClick = onClick).padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(30.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = c.text, modifier = Modifier.weight(1f))
+        if (selected) Icon(Icons.Filled.Check, null, tint = c.accentText)
     }
 }
 
