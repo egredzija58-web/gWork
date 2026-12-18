@@ -177,11 +177,11 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
     val all by flow.collectAsState(initial = emptyList())
     val events = remember(all, settings) {
         val base = applyConfirmAccount(all.filter { isVisible(it, settings) }, settings)
-        // Filtar „naočala” po odgovoru (vlastiti događaji računaju se kao potvrđeni).
+        // Filtar „naočala” po odgovoru: samo pozivnice na koje si odgovorio tim odgovorom.
         when (settings.viewResponse) {
-            "accepted" -> base.filter { it.selfResponse == "accepted" || (it.organizerSelf && it.selfResponse == null) }
-            "pending" -> base.filter { it.selfResponse == "needsAction" || it.selfResponse == "tentative" }
-            "declined" -> base.filter { it.selfResponse == "declined" }
+            "accepted" -> base.filter { it.selfResponse == "accepted" && !it.organizerSelf }
+            "pending" -> base.filter { (it.selfResponse == "needsAction" || it.selfResponse == "tentative") && !it.organizerSelf }
+            "declined" -> base.filter { it.selfResponse == "declined" && !it.organizerSelf }
             else -> base
         }
     }
