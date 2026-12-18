@@ -167,28 +167,43 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
         }
 
         Group("Izgled") {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Tema", fontSize = 15.sp, color = c.text)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ThemeMode.entries.forEach { m ->
-                        val (l, r) = when (m) {
-                            ThemeMode.SYSTEM -> Color(0xFFFAFAFB) to Color(0xFF2C2C2C)
-                            ThemeMode.LIGHT -> Color(0xFFFAFAFB) to Color(0xFFFFFFFF)
-                            ThemeMode.DARK -> Color(0xFF2C2C2C) to Color(0xFF363636)
-                        }
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text("Stil", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = c.text)
+                // Segmentirani odabir kao u GNOME postavkama
+                Row(
+                    Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(12.dp)).background(c.button).padding(4.dp),
+                ) {
+                    listOf(ThemeMode.SYSTEM to "Sustav", ThemeMode.LIGHT to "Svijetla", ThemeMode.DARK to "Tamna").forEach { (m, label) ->
                         val on = s.theme == m
-                        Column(Modifier.weight(1f).clickable { repo.prefs.update { it.copy(theme = m) }; com.egredzija.gwork.icon.DateIcon.refresh(ctx) }, horizontalAlignment = Alignment.CenterHorizontally) {
-                            Row(
-                                Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(10.dp))
-                                    .border(if (on) 3.dp else 1.dp, if (on) c.accent else c.separator, RoundedCornerShape(10.dp)),
-                            ) {
-                                Box(Modifier.weight(1f).fillMaxSize().background(l))
-                                Box(Modifier.weight(1f).fillMaxSize().background(r))
-                            }
-                            Text(m.label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = c.text, modifier = Modifier.padding(top = 6.dp))
+                        Box(
+                            Modifier.weight(1f).fillMaxSize().clip(RoundedCornerShape(9.dp))
+                                .background(if (on) (if (c.dark) c.buttonActive else Color.White) else Color.Transparent)
+                                .clickable { repo.prefs.update { it.copy(theme = m) }; com.egredzija.gwork.icon.DateIcon.refresh(ctx) },
+                            contentAlignment = Alignment.Center,
+                        ) { Text(label, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text) }
+                    }
+                }
+                Spacer(Modifier.height(2.dp))
+                Text("Boja naglaska", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = c.text)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Accents.forEach { (name, hex) ->
+                        val on = s.accent == hex
+                        Box(
+                            Modifier.size(52.dp).clip(CircleShape)
+                                .then(if (on) Modifier.border(3.dp, c.text, CircleShape) else Modifier)
+                                .clickable { repo.prefs.update { it.copy(accent = hex) }; com.egredzija.gwork.icon.DateIcon.refresh(ctx) }
+                                .padding(5.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(
+                                Modifier.fillMaxSize().clip(CircleShape).background(Color(hex))
+                                    .then(if (on) Modifier.border(1.5.dp, Color.White.copy(alpha = 0.9f), CircleShape) else Modifier),
+                                contentAlignment = Alignment.Center,
+                            ) { if (on) Icon(Icons.Filled.Check, name, tint = Color.White, modifier = Modifier.size(20.dp)) }
                         }
                     }
                 }
+                Text(Accents.firstOrNull { it.second == s.accent }?.first ?: "", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.dim)
             }
             RowSeparator()
             SwitchRow(
@@ -198,25 +213,6 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
             ) { on ->
                 repo.prefs.update { it.copy(dateIcon = on) }
                 com.egredzija.gwork.icon.DateIcon.refresh(ctx)
-            }
-            RowSeparator()
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Boja naglaska", fontSize = 15.sp, color = c.text)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Accents.forEach { (name, hex) ->
-                        val on = s.accent == hex
-                        Box(
-                            Modifier.size(44.dp).clip(CircleShape).clickable { repo.prefs.update { it.copy(accent = hex) } },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Box(
-                                Modifier.size(32.dp).clip(CircleShape).background(Color(hex))
-                                    .then(if (on) Modifier.border(2.dp, c.text, CircleShape) else Modifier),
-                                contentAlignment = Alignment.Center,
-                            ) { if (on) Icon(Icons.Filled.Check, name, tint = Color.White, modifier = Modifier.size(18.dp)) }
-                        }
-                    }
-                }
             }
         }
 
