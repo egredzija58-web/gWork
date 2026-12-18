@@ -51,9 +51,15 @@ object DateIcon {
         }
     }
 
-    /** Osvježi ikonu, sve widgete i postavi budilnik za ponoć. */
-    fun refresh(ctx: Context) {
-        applyIcon(ctx)
+    /** Je li aplikacija trenutno na zaslonu (tada se ikona ne mijenja jer bi je sustav zatvorio). */
+    @Volatile var inForeground = false
+
+    /**
+     * Osvježi widgete i budilnik za ponoć. Ikonu (alias) mijenja samo kad aplikacija nije na zaslonu –
+     * inače se to odgodi do izlaska iz aplikacije (MainActivity.onStop).
+     */
+    fun refresh(ctx: Context, allowIcon: Boolean = true) {
+        if (allowIcon && !inForeground) applyIcon(ctx)
         DateWidget.updateAll(ctx)
         scheduleMidnight(ctx)
     }
@@ -75,7 +81,11 @@ object DateIcon {
         return RemoteViews(ctx.packageName, R.layout.widget_date).apply {
             setInt(R.id.wd_root, "setBackgroundResource", if (dark) R.drawable.widget_bg_dark else R.drawable.widget_bg_light)
             setTextViewText(R.id.wd_num, d.dayOfMonth.toString())
-            setTextColor(R.id.wd_num, if (dark) Color.WHITE else Color.parseColor("#242428"))
+            setTextColor(R.id.wd_num, if (dark) Color.parseColor("#F7F7F7") else Color.parseColor("#323235"))
+            // Dan i crtica u boji naglaska (kao u aplikaciji)
+            val accent = androidx.compose.ui.graphics.Color(ctx.repo.prefs.value.accent)
+            setInt(R.id.wd_line, "setBackgroundColor", accent.toArgbInt())
+            setTextColor(R.id.wd_day, com.egredzija.gwork.ui.theme.standalone(accent, dark).toArgbInt())
             val name = DAYS[d.dayOfWeek.value - 1]
             setTextViewText(R.id.wd_day, name)
             setFloat(R.id.wd_day, "setTextSize", if (name.length > 8) 9f else 11f)
@@ -87,6 +97,10 @@ object DateIcon {
         }
     }
 }
+
+private fun androidx.compose.ui.graphics.Color.toArgbInt(): Int = android.graphics.Color.argb(
+    (alpha * 255).toInt(), (red * 255).toInt(), (green * 255).toInt(), (blue * 255).toInt(),
+)
 
 class IconReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) = DateIcon.refresh(context)

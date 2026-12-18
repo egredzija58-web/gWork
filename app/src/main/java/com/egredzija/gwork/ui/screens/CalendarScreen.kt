@@ -518,10 +518,10 @@ private suspend fun snackText(snack: SnackbarHostState, msg: String) {
 @Composable
 fun InfoSnack(message: String) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFF3A3A3F)).padding(horizontal = 14.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.toastBg).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(32.dp).clip(CircleShape).background(Color(0xFF2EC27E)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(32.dp).clip(CircleShape).background(c.successBg), contentAlignment = Alignment.Center) {
             Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(18.dp))
         }
         Spacer(Modifier.width(12.dp))
@@ -533,11 +533,11 @@ fun InfoSnack(message: String) {
 fun SavedSnack(message: String, onOk: () -> Unit, onShow: () -> Unit) {
     val c = LocalAdw.current
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (c.dark) Color(0xFF3A3A3F) else Color(0xFF2E2E32)).padding(14.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.toastBg).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(36.dp).clip(CircleShape).background(Color(0xFF2EC27E)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(36.dp).clip(CircleShape).background(c.successBg), contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(12.dp))
@@ -602,16 +602,16 @@ private fun BottomBar(
             }
             // Pretraga: zelena dok postoje rezultati.
             Box(
-                Modifier.size(44.dp).clip(CircleShape).background(if (searchActive) Color(0xFF2EC27E) else c.button).clickable(onClick = onSearch),
+                Modifier.size(44.dp).clip(CircleShape).background(if (searchActive) c.successBg else c.button).clickable(onClick = onSearch),
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Outlined.Search, "Traži", tint = if (searchActive) Color.White else c.text, modifier = Modifier.size(22.dp)) }
             Box(Modifier.size(44.dp)) {
                 // Zeleno dok lista novosti nije počišćena.
-                Box(Modifier.fillMaxSize().clip(CircleShape).background(if (hasNews) Color(0xFF2EC27E) else c.button).clickable(onClick = onNews), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxSize().clip(CircleShape).background(if (hasNews) c.successBg else c.button).clickable(onClick = onNews), contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.Notifications, "Novosti", tint = if (hasNews) Color.White else c.text, modifier = Modifier.size(22.dp))
                 }
                 if (unseen > 0) Box(
-                    Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp).size(20.dp).clip(CircleShape).background(Color(0xFFE01B24)),
+                    Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp).size(20.dp).clip(CircleShape).background(c.errorBg),
                     contentAlignment = Alignment.Center,
                 ) { Text(if (unseen > 9) "9+" else "$unseen", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
             }
@@ -674,9 +674,9 @@ private fun AccountViewSheet(
                     }
                 }
                 val sel = if (a.id == current) currentResp else null
-                RespOption("Potvrđeno", Icons.Filled.Check, Color(0xFF2EC27E), sel == "accepted") { onPick(a.id, "accepted") }
-                RespOption("Neodgovoreno", Icons.AutoMirrored.Outlined.HelpOutline, Color(0xFFE5A50A), sel == "pending") { onPick(a.id, "pending") }
-                RespOption("Odbijeno", Icons.Filled.Close, Color(0xFFE01B24), sel == "declined") { onPick(a.id, "declined") }
+                RespOption("Potvrđeno", Icons.Filled.Check, c.successBg, sel == "accepted") { onPick(a.id, "accepted") }
+                RespOption("Neodgovoreno", Icons.AutoMirrored.Outlined.HelpOutline, c.warningBg, sel == "pending") { onPick(a.id, "pending") }
+                RespOption("Odbijeno", Icons.Filled.Close, c.errorBg, sel == "declined") { onPick(a.id, "declined") }
                 RespOption("Sve", GlassesIcon, Color(a.color), sel == "") { onPick(a.id, "") }
             }
         }
@@ -1146,7 +1146,7 @@ private fun TimeColumn(
         if (day == LocalDate.now()) {
             val now = LocalTime.now()
             val y = hourH * (now.hour * 60 + now.minute) / 60
-            Box(Modifier.offset(y = y - 1.dp).fillMaxWidth().height(2.dp).background(Color(0xFFE01B24)))
+            Box(Modifier.offset(y = y - 1.dp).fillMaxWidth().height(2.dp).background(c.errorBg))
         }
     }
 }

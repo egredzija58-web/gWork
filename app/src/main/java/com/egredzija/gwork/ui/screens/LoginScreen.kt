@@ -81,7 +81,7 @@ fun copy(ctx: Context, label: String, text: String) {
 @Composable
 fun AppIcon(size: Int = 112) {
     Box(
-        Modifier.size(size.dp).clip(RoundedCornerShape((size * 0.24).dp)).background(Color(0xFF242428)),
+        Modifier.size(size.dp).clip(RoundedCornerShape((size * 0.24).dp)).background(Color(0xFF2C2C2C)),
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.foundation.Image(

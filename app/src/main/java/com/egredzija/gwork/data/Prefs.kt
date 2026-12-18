@@ -67,7 +67,7 @@ data class Settings(
     val theme: ThemeMode = ThemeMode.SYSTEM,
     /** Ikona aplikacije pokazuje današnji datum. */
     val dateIcon: Boolean = false,
-    val accent: Long = 0xFF3584E4,
+    val accent: Long = 0xFFE95420,
     val notifMode: NotifMode = NotifMode.SYSTEM,
     val sound: Boolean = true,
     val vibration: Boolean = true,
@@ -120,7 +120,7 @@ class Prefs(context: Context) {
             accountEmail = sp.getString("accountEmail", "") ?: "",
             dateIcon = sp.getBoolean("dateIcon", false),
             theme = runCatching { ThemeMode.valueOf(sp.getString("theme", "SYSTEM")!!) }.getOrDefault(ThemeMode.SYSTEM),
-            accent = sp.getLong("accent", 0xFF3584E4),
+            accent = sp.getLong("accent", 0xFFE95420),
             notifMode = runCatching { NotifMode.valueOf(sp.getString("notifMode", "SYSTEM")!!) }.getOrDefault(NotifMode.SYSTEM),
             sound = sp.getBoolean("sound", true),
             vibration = sp.getBoolean("vibration", true),

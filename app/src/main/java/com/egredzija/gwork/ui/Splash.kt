@@ -49,17 +49,22 @@ fun CurrentAppIcon(size: Dp) {
         val st = if (DateIcon.isDark(ctx)) "dk" else "lt"
         fun id(n: String) = ctx.resources.getIdentifier(n, "drawable", ctx.packageName)
         layers = listOf(id("dic_bg_$st"), id("dic_n${d.dayOfMonth}_$st"), id("dic_w${d.dayOfWeek.value}")).filter { it != 0 }
-        tileColor = if (st == "dk") Color(0xFF242428) else Color(0xFFF6F5F4)
+        tileColor = if (st == "dk") Color(0xFF2C2C2C) else Color(0xFFFAFAFB)
     } else {
         layers = listOf(R.drawable.ic_launcher_foreground)
-        tileColor = Color(0xFF242428)
+        tileColor = Color(0xFF2C2C2C)
     }
+    val accent = Color(ctx.repo.prefs.value.accent)
     // Adaptivna ikona: vidi se unutarnjih 72 od 108 jedinica, pa slojeve povećamo 1,5×.
     Box(
         Modifier.size(size).shadow(16.dp, RoundedCornerShape(size * 0.24f)).clip(RoundedCornerShape(size * 0.24f)).background(tileColor),
         contentAlignment = Alignment.Center,
     ) {
-        layers.forEach { Image(painterResource(it), null, Modifier.requiredSize(size * 1.5f), contentScale = ContentScale.FillBounds) }
+        layers.forEachIndexed { i, res ->
+            // Dan i crtica ikone s datumom prate boju naglaska.
+            val tint = if (dateIcon && i == layers.lastIndex) androidx.compose.ui.graphics.ColorFilter.tint(accent) else null
+            Image(painterResource(res), null, Modifier.requiredSize(size * 1.5f), contentScale = ContentScale.FillBounds, colorFilter = tint)
+        }
     }
 }
 
@@ -80,7 +85,7 @@ fun SplashOverlay() {
     }
     AnimatedVisibility(show, enter = fadeIn(tween(0)), exit = fadeOut(tween(300))) {
         Box(
-            Modifier.fillMaxSize().background(if (dark) Color(0xFF1C1C1F) else Color(0xFFFAFAFB)),
+            Modifier.fillMaxSize().background(if (dark) Color(0xFF1D1D1D) else Color(0xFFFAFAFB)),
             contentAlignment = Alignment.Center,
         ) {
             Box(Modifier.graphicsLayer { scaleX = scale.value; scaleY = scale.value }) { CurrentAppIcon(132.dp) }

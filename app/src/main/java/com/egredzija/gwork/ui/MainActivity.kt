@@ -84,6 +84,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        com.egredzija.gwork.icon.DateIcon.inForeground = true
+    }
+
+    override fun onStop() {
+        super.onStop()
+        com.egredzija.gwork.icon.DateIcon.inForeground = false
+        // Ikonu mijenjaj tek kad aplikacija ode s zaslona (ne pri okretanju ili promjeni teme).
+        if (!isChangingConfigurations) runCatching { com.egredzija.gwork.icon.DateIcon.refresh(this) }
+    }
+
     override fun onResume() {
         super.onResume()
         com.egredzija.gwork.sync.Notifier.resetSummaries(this)

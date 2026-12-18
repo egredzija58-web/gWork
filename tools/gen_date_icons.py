@@ -9,8 +9,8 @@ from fontTools.pens.boundsPen import BoundsPen
 FONT = "/usr/share/fonts/truetype/google-fonts/ofl/firasans/FiraSans-Bold.ttf"
 RES = "app/src/main/res"
 DAYS = ["Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota", "Nedjelja"]
-STYLES = {"dk": dict(bg1="#FF2E2E33", bg2="#FF242428", num="#FFFFFFFF"),
-          "lt": dict(bg1="#FFFFFFFF", bg2="#FFF1F0EF", num="#FF242428")}
+STYLES = {"dk": dict(bg1="#FF363636", bg2="#FF2C2C2C", num="#FFF7F7F7"),
+          "lt": dict(bg1="#FFFFFFFF", bg2="#FFF6F6F7", num="#FF323235")}
 ORANGE = "#FFE95420"
 
 font = TTFont(FONT)

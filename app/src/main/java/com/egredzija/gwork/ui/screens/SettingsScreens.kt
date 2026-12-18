@@ -172,9 +172,9 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ThemeMode.entries.forEach { m ->
                         val (l, r) = when (m) {
-                            ThemeMode.SYSTEM -> Color(0xFFFAFAFB) to Color(0xFF242428)
+                            ThemeMode.SYSTEM -> Color(0xFFFAFAFB) to Color(0xFF2C2C2C)
                             ThemeMode.LIGHT -> Color(0xFFFAFAFB) to Color(0xFFFFFFFF)
-                            ThemeMode.DARK -> Color(0xFF242428) to Color(0xFF36363A)
+                            ThemeMode.DARK -> Color(0xFF2C2C2C) to Color(0xFF363636)
                         }
                         val on = s.theme == m
                         Column(Modifier.weight(1f).clickable { repo.prefs.update { it.copy(theme = m) }; com.egredzija.gwork.icon.DateIcon.refresh(ctx) }, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -312,7 +312,7 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
                     if (allowed) "Dopušteno – sinkronizacija radi i kad je aplikacija zatvorena"
                     else "Ograničeno štednjom baterije – dodirni i odaberi „Dopusti”",
                     trailing = {
-                        Text(if (allowed) "✓" else "Dopusti", color = if (allowed) Color(0xFF2EC27E) else c.accentText, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text(if (allowed) "✓" else "Dopusti", color = if (allowed) c.success else c.accentText, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     },
                     onClick = { com.egredzija.gwork.ui.requestIgnoreBattery(ctx) },
                 )

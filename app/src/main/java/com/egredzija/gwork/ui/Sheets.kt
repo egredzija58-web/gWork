@@ -348,7 +348,7 @@ fun SyncDialog(state: SyncUi, onClose: () -> Unit) {
                     var shown by remember { mutableStateOf(false) }
                     LaunchedEffect(Unit) { shown = true }
                     val s by animateFloatAsState(if (shown) 1f else 0.5f, label = "pop")
-                    Box(Modifier.size(56.dp).scale(s).clip(CircleShape).background(Color(0xFF2EC27E)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(56.dp).scale(s).clip(CircleShape).background(c.successBg), contentAlignment = Alignment.Center) {
                         Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(32.dp))
                     }
                     Text("Sinkronizirano", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text)
@@ -429,9 +429,9 @@ fun NewsDialog(
                     shown.forEach { n ->
                         val kind = runCatching { com.egredzija.gwork.data.NotifKind.valueOf(n.kind) }.getOrNull()
                         val dot = when (kind) {
-                            com.egredzija.gwork.data.NotifKind.NEW_EVENT -> Color(0xFF2EC27E)
-                            com.egredzija.gwork.data.NotifKind.CHANGE -> Color(0xFFE95420)
-                            com.egredzija.gwork.data.NotifKind.REMOVED -> Color(0xFFE01B24)
+                            com.egredzija.gwork.data.NotifKind.NEW_EVENT -> c.successBg
+                            com.egredzija.gwork.data.NotifKind.CHANGE -> c.accent
+                            com.egredzija.gwork.data.NotifKind.REMOVED -> c.errorBg
                             com.egredzija.gwork.data.NotifKind.INVITE -> Color(0xFF3584E4)
                             com.egredzija.gwork.data.NotifKind.KEYWORD -> Color(0xFF9141AC)
                             else -> c.dim
@@ -485,7 +485,7 @@ private fun NewsGroupRow(text: String, color: Color, glyph: String?, count: Int,
             Text(if (count == 0) "Nema novosti" else "$count ${if (count == 1) "novost" else "novosti"}", fontSize = 12.sp, color = c.dim)
         }
         if (unseen > 0) Box(
-            Modifier.clip(RoundedCornerShape(10.dp)).background(Color(0xFFE01B24)).padding(horizontal = 7.dp, vertical = 2.dp),
+            Modifier.clip(RoundedCornerShape(10.dp)).background(c.errorBg).padding(horizontal = 7.dp, vertical = 2.dp),
         ) { Text("$unseen", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.width(6.dp))
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.dim)
