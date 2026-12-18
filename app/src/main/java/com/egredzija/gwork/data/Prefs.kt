@@ -59,6 +59,8 @@ data class Settings(
     /** Račun čiji se odgovor („Potvrđeno”) prikazuje; prazno = svaki račun svoj. */
     val confirmAccount: String = "",
     val theme: ThemeMode = ThemeMode.SYSTEM,
+    /** Ikona aplikacije pokazuje današnji datum. */
+    val dateIcon: Boolean = false,
     val accent: Long = 0xFF3584E4,
     val notifMode: NotifMode = NotifMode.SYSTEM,
     val sound: Boolean = true,
@@ -108,6 +110,7 @@ class Prefs(context: Context) {
             confirmAccount = sp.getString("confirmAccount", "") ?: "",
             clientId = sp.getString("clientId", "") ?: "",
             accountEmail = sp.getString("accountEmail", "") ?: "",
+            dateIcon = sp.getBoolean("dateIcon", false),
             theme = runCatching { ThemeMode.valueOf(sp.getString("theme", "SYSTEM")!!) }.getOrDefault(ThemeMode.SYSTEM),
             accent = sp.getLong("accent", 0xFF3584E4),
             notifMode = runCatching { NotifMode.valueOf(sp.getString("notifMode", "SYSTEM")!!) }.getOrDefault(NotifMode.SYSTEM),
@@ -143,6 +146,7 @@ class Prefs(context: Context) {
             putString("viewAccount", n.viewAccount)
             putString("confirmAccount", n.confirmAccount)
             putString("theme", n.theme.name)
+            putBoolean("dateIcon", n.dateIcon)
             putLong("accent", n.accent)
             putString("notifMode", n.notifMode.name)
             putBoolean("sound", n.sound)

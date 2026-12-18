@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- generirano: tools/gen_date_icons.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FF242428" android:pathData="M60.778860028860024 37.52741702741703V40.84704184704185L53.08477633477633 58.996392496392495L48.64826839826839 57.50721500721501L55.69083694083694 41.21933621933622H47.22113997113997V37.52741702741703Z" />
+</vector>

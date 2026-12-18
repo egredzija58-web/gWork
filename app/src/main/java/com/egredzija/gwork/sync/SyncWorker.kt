@@ -200,6 +200,7 @@ class BootReceiver : BroadcastReceiver() {
                 runCatching { context.repo.scheduleGoogleReminders() }
                 context.repo.scheduleDaily()
                 SyncAlarm.schedule(context, context.repo.prefs.value.syncMinutes)
+                runCatching { com.egredzija.gwork.icon.DateIcon.refresh(context) }
             } finally { pending.finish() }
         }
     }

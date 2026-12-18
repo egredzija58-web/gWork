@@ -176,7 +176,7 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
                             ThemeMode.DARK -> Color(0xFF242428) to Color(0xFF36363A)
                         }
                         val on = s.theme == m
-                        Column(Modifier.weight(1f).clickable { repo.prefs.update { it.copy(theme = m) } }, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(Modifier.weight(1f).clickable { repo.prefs.update { it.copy(theme = m) }; com.egredzija.gwork.icon.DateIcon.refresh(ctx) }, horizontalAlignment = Alignment.CenterHorizontally) {
                             Row(
                                 Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(10.dp))
                                     .border(if (on) 3.dp else 1.dp, if (on) c.accent else c.separator, RoundedCornerShape(10.dp)),
@@ -188,6 +188,15 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
                         }
                     }
                 }
+            }
+            RowSeparator()
+            SwitchRow(
+                "Ikona s datumom",
+                "Ikona pokazuje današnji datum (tamna ili svijetla prema temi). Na nekim telefonima ikona pri promjeni nestane s početnog zaslona – tada je vrati iz ladice aplikacija ili koristi widget „gWork datum”.",
+                checked = s.dateIcon,
+            ) { on ->
+                repo.prefs.update { it.copy(dateIcon = on) }
+                com.egredzija.gwork.icon.DateIcon.refresh(ctx)
             }
             RowSeparator()
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

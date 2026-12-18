@@ -87,6 +87,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         com.egredzija.gwork.sync.Notifier.resetSummaries(this)
+        runCatching { com.egredzija.gwork.icon.DateIcon.refresh(this) }
     }
 
     override fun onNewIntent(intent: Intent) {

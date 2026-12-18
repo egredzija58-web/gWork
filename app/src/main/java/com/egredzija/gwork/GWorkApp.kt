@@ -21,6 +21,7 @@ class GWorkApp : Application() {
         repo = Repository(this, prefs, AuthManager(this), AppDb.create(this))
         repo.migrateAccounts()
         Notifier.createChannels(this)
+        runCatching { com.egredzija.gwork.icon.DateIcon.refresh(this) }
         if (repo.auth.hasAnyAccount) {
             SyncWorker.schedule(this, prefs.value)
             repo.scheduleDaily()
