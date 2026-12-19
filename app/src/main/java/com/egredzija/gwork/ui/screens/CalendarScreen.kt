@@ -898,13 +898,49 @@ private fun MonthView(
         if (!listState.isScrollInProgress && !programmatic && highlight == null) scrollDayToCenter(idxOf(sel), animate = false)
     }
 
+    // Povlačenje mreže lijevo/desno mijenja mjesec (uz bočne strelice).
+    val swipe = remember { androidx.compose.animation.core.Animatable(0f) }
+    val swipeScope = rememberCoroutineScope()
+    var gridW by remember { mutableStateOf(1f) }
+    fun animateStep(dir: Int) = swipeScope.launch {
+        swipe.animateTo(-dir * gridW, androidx.compose.animation.core.tween(140))
+        stepMonth(dir)
+        swipe.snapTo(dir * gridW * 0.6f)
+        swipe.animateTo(0f, androidx.compose.animation.core.tween(200))
+    }
+
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.padding(start = 8.dp, end = 8.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(36.dp, 48.dp).clip(RoundedCornerShape(9.dp)).background(c.button).clickable { stepMonth(-1) }, contentAlignment = Alignment.Center) {
+        Row(
+            Modifier.padding(start = 8.dp, end = 8.dp, top = 10.dp)
+                .pointerInput(Unit) {
+                    detectHorizontalDragGestures(
+                        onDragEnd = {
+                            val dx = swipe.value
+                            when {
+                                dx < -gridW * 0.22f -> animateStep(1)
+                                dx > gridW * 0.22f -> animateStep(-1)
+                                else -> swipeScope.launch { swipe.animateTo(0f, androidx.compose.animation.core.spring()) }
+                            }
+                        },
+                        onDragCancel = { swipeScope.launch { swipe.animateTo(0f) } },
+                    ) { change, drag ->
+                        change.consume()
+                        swipeScope.launch { swipe.snapTo(swipe.value + drag) }
+                    }
+                },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+        Box(Modifier.size(36.dp, 48.dp).clip(RoundedCornerShape(9.dp)).background(c.button).clickable { animateStep(-1) }, contentAlignment = Alignment.Center) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Prethodni mjesec", tint = c.text)
         }
         Column(
-            Modifier.weight(1f).padding(horizontal = 6.dp).clip(RoundedCornerShape(12.dp)).background(c.card),
+            Modifier.weight(1f).padding(horizontal = 6.dp)
+                .onGloballyPositioned { gridW = it.size.width.toFloat().coerceAtLeast(1f) }
+                .graphicsLayer {
+                    translationX = swipe.value
+                    alpha = 1f - (kotlin.math.abs(swipe.value) / gridW).coerceIn(0f, 1f) * 0.7f
+                }
+                .clip(RoundedCornerShape(12.dp)).background(c.card),
         ) {
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                 Hr.daysLetter.forEach {
@@ -956,7 +992,7 @@ private fun MonthView(
             }
         }
 
-        Box(Modifier.size(36.dp, 48.dp).clip(RoundedCornerShape(9.dp)).background(c.button).clickable { stepMonth(1) }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(36.dp, 48.dp).clip(RoundedCornerShape(9.dp)).background(c.button).clickable { animateStep(1) }, contentAlignment = Alignment.Center) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Sljedeći mjesec", tint = c.text)
         }
         }
