@@ -35,7 +35,7 @@ import androidx.compose.material.icons.outlined.VpnKey
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import com.egredzija.gwork.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -75,7 +75,7 @@ fun signingSha1(ctx: Context): String = runCatching {
 
 fun copy(ctx: Context, label: String, text: String) {
     ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(ctx, "Kopirano: $label", Toast.LENGTH_SHORT).show()
+    Toast.makeText(ctx, com.egredzija.gwork.ui.I18n.t("Kopirano: $label"), Toast.LENGTH_SHORT).show()
 }
 
 @Composable

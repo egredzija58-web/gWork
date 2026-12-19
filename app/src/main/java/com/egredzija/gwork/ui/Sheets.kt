@@ -44,7 +44,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -622,7 +621,7 @@ fun mailTo(ctx: Context, emails: List<String>, subject: String) {
         putExtra(android.content.Intent.EXTRA_SUBJECT, subject)
     }
     runCatching { ctx.startActivity(android.content.Intent.createChooser(i, "Pošalji mail").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
-        .onFailure { android.widget.Toast.makeText(ctx, "Nema aplikacije za e-poštu", android.widget.Toast.LENGTH_SHORT).show() }
+        .onFailure { android.widget.Toast.makeText(ctx, com.egredzija.gwork.ui.I18n.t("Nema aplikacije za e-poštu"), android.widget.Toast.LENGTH_SHORT).show() }
 }
 
 /** Kopiraj tekst u međuspremnik i kratko potvrdi. */
@@ -630,7 +629,7 @@ fun copyText(ctx: Context, label: String, text: String, toast: String) {
     val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
     cm.setPrimaryClip(android.content.ClipData.newPlainText(label, text))
     // Android 13+ sam prikaže potvrdu kopiranja.
-    if (android.os.Build.VERSION.SDK_INT < 33) android.widget.Toast.makeText(ctx, toast, android.widget.Toast.LENGTH_SHORT).show()
+    if (android.os.Build.VERSION.SDK_INT < 33) android.widget.Toast.makeText(ctx, I18n.t(toast), android.widget.Toast.LENGTH_SHORT).show()
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

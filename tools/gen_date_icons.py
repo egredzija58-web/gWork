@@ -9,6 +9,7 @@ from fontTools.pens.boundsPen import BoundsPen
 FONT = "/usr/share/fonts/truetype/google-fonts/ofl/firasans/FiraSans-Bold.ttf"
 RES = "app/src/main/res"
 DAYS = ["Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota", "Nedjelja"]
+DAYS_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 STYLES = {"dk": dict(bg1="#FF363636", bg2="#FF2C2C2C", num="#FFF7F7F7"),
           "lt": dict(bg1="#FFFFFFFF", bg2="#FFF6F6F7", num="#FF323235")}
 ORANGE = "#FFE95420"
@@ -81,23 +82,25 @@ for st, p in STYLES.items():
 </layer-list>
 ''')
 # dani u tjednu + crtica (isti za oba stila)
-for i, name in enumerate(DAYS, 1):
-    write(f"{RES}/drawable/dic_w{i}.xml", vec([
+for suffix, names in (("", DAYS), ("_en", DAYS_EN)):
+  for i, name in enumerate(names, 1):
+    write(f"{RES}/drawable/dic_w{i}{suffix}.xml", vec([
         (ORANGE, text_path(name, 54, 73.2, 6.6, 38)),
     ]))
 # adaptivne ikone i aliasi
 aliases = []
-for st in STYLES:
+for lang in ("", "_en"):
+  for st in STYLES:
     for d in range(1, 32):
         for w in range(1, 8):
-            n = f"dic_{st}_{d}_{w}"
+            n = f"dic_{st}_{d}_{w}{lang}"
             write(f"{RES}/mipmap-anydpi-v26/{n}.xml", f'''<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@drawable/dic_b{d}_{st}" />
-    <foreground android:drawable="@drawable/dic_w{w}" />
+    <foreground android:drawable="@drawable/dic_w{w}{lang}" />
 </adaptive-icon>
 ''')
-            aliases.append(f'''        <activity-alias android:name=".ic.D_{st}_{d}_{w}" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            aliases.append(f'''        <activity-alias android:name=".ic.D_{st}_{d}_{w}{lang}" android:targetActivity=".ui.MainActivity" android:enabled="false"
             android:exported="true" android:icon="@mipmap/{n}" android:roundIcon="@mipmap/{n}" android:label="gWork">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity-alias>''')

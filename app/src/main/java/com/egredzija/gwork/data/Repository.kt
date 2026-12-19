@@ -414,6 +414,7 @@ class Repository(
 
     companion object {
         private val WHEN = DateTimeFormatter.ofPattern("EEE d. MMM, HH:mm", Locale("hr"))
-        fun fmtWhen(ms: Long): String = WHEN.format(Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()))
+        private val WHEN_EN = DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", Locale.ENGLISH)
+        fun fmtWhen(ms: Long): String = (if (com.egredzija.gwork.ui.I18n.en) WHEN_EN else WHEN).format(Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()))
     }
 }

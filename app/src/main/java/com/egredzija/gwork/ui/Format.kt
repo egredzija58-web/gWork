@@ -9,12 +9,24 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 
 object Hr {
-    val monthsNom = listOf("Siječanj", "Veljača", "Ožujak", "Travanj", "Svibanj", "Lipanj", "Srpanj", "Kolovoz", "Rujan", "Listopad", "Studeni", "Prosinac")
-    val monthsGen = listOf("siječnja", "veljače", "ožujka", "travnja", "svibnja", "lipnja", "srpnja", "kolovoza", "rujna", "listopada", "studenoga", "prosinca")
-    val monthsShort = listOf("sij", "velj", "ožu", "tra", "svi", "lip", "srp", "kol", "ruj", "lis", "stu", "pro")
-    val days = listOf("Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota", "Nedjelja")
-    val daysShort = listOf("Pon", "Uto", "Sri", "Čet", "Pet", "Sub", "Ned")
-    val daysLetter = listOf("P", "U", "S", "Č", "P", "S", "N")
+    private val hrMonthsNom = listOf("Siječanj", "Veljača", "Ožujak", "Travanj", "Svibanj", "Lipanj", "Srpanj", "Kolovoz", "Rujan", "Listopad", "Studeni", "Prosinac")
+    private val hrMonthsGen = listOf("siječnja", "veljače", "ožujka", "travnja", "svibnja", "lipnja", "srpnja", "kolovoza", "rujna", "listopada", "studenoga", "prosinca")
+    private val hrMonthsShort = listOf("sij", "velj", "ožu", "tra", "svi", "lip", "srp", "kol", "ruj", "lis", "stu", "pro")
+    private val hrDays = listOf("Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota", "Nedjelja")
+    private val hrDaysShort = listOf("Pon", "Uto", "Sri", "Čet", "Pet", "Sub", "Ned")
+    private val hrDaysLetter = listOf("P", "U", "S", "Č", "P", "S", "N")
+    private val enMonths = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+    private val enMonthsShort = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+    private val enDays = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+    private val enDaysShort = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+    private val enDaysLetter = listOf("M", "T", "W", "T", "F", "S", "S")
+
+    val monthsNom get() = if (I18n.en) enMonths else hrMonthsNom
+    val monthsGen get() = if (I18n.en) enMonths else hrMonthsGen
+    val monthsShort get() = if (I18n.en) enMonthsShort else hrMonthsShort
+    val days get() = if (I18n.en) enDays else hrDays
+    val daysShort get() = if (I18n.en) enDaysShort else hrDaysShort
+    val daysLetter get() = if (I18n.en) enDaysLetter else hrDaysLetter
 }
 
 val zone: ZoneId get() = ZoneId.systemDefault()
@@ -25,9 +37,15 @@ fun Long.toDate(): LocalDate = toLdt().toLocalDate()
 
 fun LocalDate.mondayOfWeek(): LocalDate = minusDays((dayOfWeek.value - 1).toLong())
 
-fun fmtDayLong(d: LocalDate): String = "${Hr.days[d.dayOfWeek.value - 1]}, ${d.dayOfMonth}. ${Hr.monthsGen[d.monthValue - 1]}"
-fun fmtDayMid(d: LocalDate): String = "${Hr.daysShort[d.dayOfWeek.value - 1]}, ${d.dayOfMonth}. ${Hr.monthsGen[d.monthValue - 1]}"
-fun fmtDateShort(d: LocalDate): String = "${Hr.daysShort[d.dayOfWeek.value - 1].lowercase()}, ${d.dayOfMonth}. ${Hr.monthsShort[d.monthValue - 1]}"
+fun fmtDayLong(d: LocalDate): String =
+    if (I18n.en) "${Hr.days[d.dayOfWeek.value - 1]}, ${d.dayOfMonth} ${Hr.monthsGen[d.monthValue - 1]}"
+    else "${Hr.days[d.dayOfWeek.value - 1]}, ${d.dayOfMonth}. ${Hr.monthsGen[d.monthValue - 1]}"
+fun fmtDayMid(d: LocalDate): String =
+    if (I18n.en) "${Hr.daysShort[d.dayOfWeek.value - 1]}, ${d.dayOfMonth} ${Hr.monthsGen[d.monthValue - 1]}"
+    else "${Hr.daysShort[d.dayOfWeek.value - 1]}, ${d.dayOfMonth}. ${Hr.monthsGen[d.monthValue - 1]}"
+fun fmtDateShort(d: LocalDate): String =
+    if (I18n.en) "${Hr.daysShort[d.dayOfWeek.value - 1]}, ${d.dayOfMonth} ${Hr.monthsShort[d.monthValue - 1]}"
+    else "${Hr.daysShort[d.dayOfWeek.value - 1].lowercase()}, ${d.dayOfMonth}. ${Hr.monthsShort[d.monthValue - 1]}"
 fun fmtTime(ms: Long): String = ms.toLdt().let { "%02d:%02d".format(it.hour, it.minute) }
 fun fmtTime(t: LocalDateTime): String = "%02d:%02d".format(t.hour, t.minute)
 

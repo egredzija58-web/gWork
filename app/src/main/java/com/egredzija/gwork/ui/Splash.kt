@@ -48,7 +48,7 @@ fun CurrentAppIcon(size: Dp) {
         val d = LocalDate.now()
         val st = if (DateIcon.isDark(ctx)) "dk" else "lt"
         fun id(n: String) = ctx.resources.getIdentifier(n, "drawable", ctx.packageName)
-        layers = listOf(id("dic_bg_$st"), id("dic_n${d.dayOfMonth}_$st"), id("dic_w${d.dayOfWeek.value}")).filter { it != 0 }
+        layers = listOf(id("dic_bg_$st"), id("dic_n${d.dayOfMonth}_$st"), id("dic_w${d.dayOfWeek.value}" + if (I18n.en) "_en" else "")).filter { it != 0 }
         tileColor = if (st == "dk") Color(0xFF2C2C2C) else Color(0xFFFAFAFB)
     } else {
         layers = listOf(R.drawable.ic_launcher_foreground)

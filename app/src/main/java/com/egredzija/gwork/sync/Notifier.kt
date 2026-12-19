@@ -31,17 +31,17 @@ object Notifier {
 
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CH_SYSTEM, "Obavijesti (prema sustavu)", NotificationManager.IMPORTANCE_DEFAULT))
-        nm.createNotificationChannel(NotificationChannel(CH_BANNER_SOUND_VIB, "Baner, zvuk i vibracija", NotificationManager.IMPORTANCE_HIGH).apply {
+        nm.createNotificationChannel(NotificationChannel(CH_SYSTEM, com.egredzija.gwork.ui.I18n.t("Obavijesti (prema sustavu)"), NotificationManager.IMPORTANCE_DEFAULT))
+        nm.createNotificationChannel(NotificationChannel(CH_BANNER_SOUND_VIB, com.egredzija.gwork.ui.I18n.t("Baner, zvuk i vibracija"), NotificationManager.IMPORTANCE_HIGH).apply {
             enableVibration(true)
         })
-        nm.createNotificationChannel(NotificationChannel(CH_BANNER_SOUND, "Baner i zvuk", NotificationManager.IMPORTANCE_HIGH).apply {
+        nm.createNotificationChannel(NotificationChannel(CH_BANNER_SOUND, com.egredzija.gwork.ui.I18n.t("Baner i zvuk"), NotificationManager.IMPORTANCE_HIGH).apply {
             enableVibration(false); vibrationPattern = longArrayOf(0)
         })
-        nm.createNotificationChannel(NotificationChannel(CH_BANNER_SILENT, "Baner bez zvuka", NotificationManager.IMPORTANCE_HIGH).apply {
+        nm.createNotificationChannel(NotificationChannel(CH_BANNER_SILENT, com.egredzija.gwork.ui.I18n.t("Baner bez zvuka"), NotificationManager.IMPORTANCE_HIGH).apply {
             setSound(null, null); enableVibration(false); vibrationPattern = longArrayOf(0)
         })
-        nm.createNotificationChannel(NotificationChannel(CH_DOT, "Samo točkica na ikoni", NotificationManager.IMPORTANCE_MIN).apply {
+        nm.createNotificationChannel(NotificationChannel(CH_DOT, com.egredzija.gwork.ui.I18n.t("Samo točkica na ikoni"), NotificationManager.IMPORTANCE_MIN).apply {
             setShowBadge(true); setSound(null, null); enableVibration(false)
         })
     }
@@ -87,7 +87,9 @@ object Notifier {
         return true
     }
 
-    fun show(ctx: Context, prefs: Prefs, kind: NotifKind, id: Int, title: String, text: String, eventKey: String?, account: String? = null) {
+    fun show(ctx: Context, prefs: Prefs, kind: NotifKind, id: Int, title0: String, text0: String, eventKey: String?, account: String? = null) {
+        val title = com.egredzija.gwork.ui.I18n.t(title0)
+        val text = com.egredzija.gwork.ui.I18n.t(text0)
         val acc = account ?: eventKey?.substringBefore('|')
         val accInfo = prefs.value.accounts.firstOrNull { it.id == acc }
         // Vrsta isključena za ovaj račun: ništa, ni u novostima.

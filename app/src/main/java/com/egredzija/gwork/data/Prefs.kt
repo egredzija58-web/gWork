@@ -67,6 +67,8 @@ data class Settings(
     val theme: ThemeMode = ThemeMode.SYSTEM,
     /** Ikona aplikacije pokazuje današnji datum. */
     val dateIcon: Boolean = false,
+    /** Jezik aplikacije: "hr" (zadano) ili "en". */
+    val language: String = "hr",
     val accent: Long = 0xFFE95420,
     val notifMode: NotifMode = NotifMode.SYSTEM,
     val sound: Boolean = true,
@@ -119,6 +121,7 @@ class Prefs(context: Context) {
             clientId = sp.getString("clientId", "") ?: "",
             accountEmail = sp.getString("accountEmail", "") ?: "",
             dateIcon = sp.getBoolean("dateIcon", false),
+            language = sp.getString("language", "hr") ?: "hr",
             theme = runCatching { ThemeMode.valueOf(sp.getString("theme", "SYSTEM")!!) }.getOrDefault(ThemeMode.SYSTEM),
             accent = sp.getLong("accent", 0xFFE95420),
             notifMode = runCatching { NotifMode.valueOf(sp.getString("notifMode", "SYSTEM")!!) }.getOrDefault(NotifMode.SYSTEM),
@@ -156,6 +159,7 @@ class Prefs(context: Context) {
             putString("confirmAccount", n.confirmAccount)
             putString("theme", n.theme.name)
             putBoolean("dateIcon", n.dateIcon)
+            putString("language", n.language)
             putLong("accent", n.accent)
             putString("notifMode", n.notifMode.name)
             putBoolean("sound", n.sound)

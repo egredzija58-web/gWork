@@ -35,7 +35,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import com.egredzija.gwork.ui.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -170,7 +170,14 @@ fun SettingsScreen(back: () -> Unit, openNotifications: () -> Unit, openKeywords
 
         Group("Izgled") {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Stil", fontSize = 15.sp, color = c.text)
+                Text("Jezik", fontSize = 15.sp, color = c.text)
+                StyleSegmented(listOf("hr" to "Hrvatski", "en" to "English"), s.language) { code ->
+                    repo.prefs.update { it.copy(language = code) }
+                    com.egredzija.gwork.ui.I18n.set(code)
+                    com.egredzija.gwork.sync.Notifier.createChannels(ctx)
+                    com.egredzija.gwork.icon.DateIcon.refresh(ctx)
+                }
+                Text("Stil", fontSize = 15.sp, color = c.text, modifier = Modifier.padding(top = 6.dp))
                 StyleSegmented(
                     listOf(ThemeMode.SYSTEM to "Sustav", ThemeMode.LIGHT to "Svijetla", ThemeMode.DARK to "Tamna"), s.theme,
                 ) { m -> repo.prefs.update { it.copy(theme = m) }; com.egredzija.gwork.icon.DateIcon.refresh(ctx) }

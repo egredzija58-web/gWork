@@ -62,7 +62,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
+import com.egredzija.gwork.ui.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -127,7 +127,7 @@ import java.time.ZoneId
 
 fun openUrl(ctx: Context, url: String) {
     try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-    catch (e: ActivityNotFoundException) { Toast.makeText(ctx, "Nema aplikacije za otvaranje", Toast.LENGTH_SHORT).show() }
+    catch (e: ActivityNotFoundException) { Toast.makeText(ctx, com.egredzija.gwork.ui.I18n.t("Nema aplikacije za otvaranje"), Toast.LENGTH_SHORT).show() }
 }
 
 fun openFileExternally(ctx: Context, file: File, mime: String) {
@@ -136,7 +136,7 @@ fun openFileExternally(ctx: Context, file: File, mime: String) {
         ctx.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (e: ActivityNotFoundException) {
-        Toast.makeText(ctx, "Nema aplikacije za ovu vrstu datoteke", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, com.egredzija.gwork.ui.I18n.t("Nema aplikacije za ovu vrstu datoteke"), Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -360,7 +360,7 @@ fun EventDetailScreen(key: String, back: () -> Unit, openAttachment: (Int) -> Un
                                 var ok = 0
                                 files.filter { it.fileId.isNotBlank() }.forEach { a -> if (runCatching { repo.saveToDownloads(e.accountId, a) }.isSuccess) ok++ }
                                 busyDownload = false
-                                Toast.makeText(ctx, "Spremljeno u Preuzimanja/gWork: $ok", Toast.LENGTH_LONG).show()
+                                Toast.makeText(ctx, com.egredzija.gwork.ui.I18n.t("Spremljeno u Preuzimanja/gWork: $ok"), Toast.LENGTH_LONG).show()
                             }
                         }
                     }
@@ -388,7 +388,7 @@ fun EventDetailScreen(key: String, back: () -> Unit, openAttachment: (Int) -> Un
                                     IconBtn(Icons.Outlined.Download, "Preuzmi ${a.title}") {
                                         scope.launch {
                                             runCatching { repo.saveToDownloads(e.accountId, a) }
-                                                .onSuccess { Toast.makeText(ctx, "Spremljeno u Preuzimanja/gWork", Toast.LENGTH_SHORT).show() }
+                                                .onSuccess { Toast.makeText(ctx, com.egredzija.gwork.ui.I18n.t("Spremljeno u Preuzimanja/gWork"), Toast.LENGTH_SHORT).show() }
                                                 .onFailure { Toast.makeText(ctx, it.message, Toast.LENGTH_LONG).show() }
                                         }
                                     }

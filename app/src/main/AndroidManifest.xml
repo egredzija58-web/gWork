@@ -1774,6 +1774,1742 @@
             android:exported="true" android:icon="@mipmap/dic_lt_31_7" android:roundIcon="@mipmap/dic_lt_31_7" android:label="gWork">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity-alias>
+        <activity-alias android:name=".ic.D_dk_1_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_1_1_en" android:roundIcon="@mipmap/dic_dk_1_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_1_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_1_2_en" android:roundIcon="@mipmap/dic_dk_1_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_1_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_1_3_en" android:roundIcon="@mipmap/dic_dk_1_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_1_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_1_4_en" android:roundIcon="@mipmap/dic_dk_1_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_1_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_1_5_en" android:roundIcon="@mipmap/dic_dk_1_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_1_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_1_6_en" android:roundIcon="@mipmap/dic_dk_1_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_1_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_1_7_en" android:roundIcon="@mipmap/dic_dk_1_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_2_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_2_1_en" android:roundIcon="@mipmap/dic_dk_2_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_2_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_2_2_en" android:roundIcon="@mipmap/dic_dk_2_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_2_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_2_3_en" android:roundIcon="@mipmap/dic_dk_2_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_2_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_2_4_en" android:roundIcon="@mipmap/dic_dk_2_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_2_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_2_5_en" android:roundIcon="@mipmap/dic_dk_2_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_2_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_2_6_en" android:roundIcon="@mipmap/dic_dk_2_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_2_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_2_7_en" android:roundIcon="@mipmap/dic_dk_2_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_3_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_3_1_en" android:roundIcon="@mipmap/dic_dk_3_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_3_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_3_2_en" android:roundIcon="@mipmap/dic_dk_3_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_3_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_3_3_en" android:roundIcon="@mipmap/dic_dk_3_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_3_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_3_4_en" android:roundIcon="@mipmap/dic_dk_3_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_3_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_3_5_en" android:roundIcon="@mipmap/dic_dk_3_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_3_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_3_6_en" android:roundIcon="@mipmap/dic_dk_3_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_3_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_3_7_en" android:roundIcon="@mipmap/dic_dk_3_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_4_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_4_1_en" android:roundIcon="@mipmap/dic_dk_4_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_4_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_4_2_en" android:roundIcon="@mipmap/dic_dk_4_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_4_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_4_3_en" android:roundIcon="@mipmap/dic_dk_4_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_4_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_4_4_en" android:roundIcon="@mipmap/dic_dk_4_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_4_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_4_5_en" android:roundIcon="@mipmap/dic_dk_4_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_4_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_4_6_en" android:roundIcon="@mipmap/dic_dk_4_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_4_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_4_7_en" android:roundIcon="@mipmap/dic_dk_4_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_5_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_5_1_en" android:roundIcon="@mipmap/dic_dk_5_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_5_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_5_2_en" android:roundIcon="@mipmap/dic_dk_5_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_5_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_5_3_en" android:roundIcon="@mipmap/dic_dk_5_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_5_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_5_4_en" android:roundIcon="@mipmap/dic_dk_5_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_5_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_5_5_en" android:roundIcon="@mipmap/dic_dk_5_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_5_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_5_6_en" android:roundIcon="@mipmap/dic_dk_5_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_5_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_5_7_en" android:roundIcon="@mipmap/dic_dk_5_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_6_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_6_1_en" android:roundIcon="@mipmap/dic_dk_6_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_6_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_6_2_en" android:roundIcon="@mipmap/dic_dk_6_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_6_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_6_3_en" android:roundIcon="@mipmap/dic_dk_6_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_6_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_6_4_en" android:roundIcon="@mipmap/dic_dk_6_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_6_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_6_5_en" android:roundIcon="@mipmap/dic_dk_6_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_6_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_6_6_en" android:roundIcon="@mipmap/dic_dk_6_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_6_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_6_7_en" android:roundIcon="@mipmap/dic_dk_6_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_7_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_7_1_en" android:roundIcon="@mipmap/dic_dk_7_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_7_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_7_2_en" android:roundIcon="@mipmap/dic_dk_7_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_7_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_7_3_en" android:roundIcon="@mipmap/dic_dk_7_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_7_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_7_4_en" android:roundIcon="@mipmap/dic_dk_7_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_7_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_7_5_en" android:roundIcon="@mipmap/dic_dk_7_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_7_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_7_6_en" android:roundIcon="@mipmap/dic_dk_7_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_7_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_7_7_en" android:roundIcon="@mipmap/dic_dk_7_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_8_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_8_1_en" android:roundIcon="@mipmap/dic_dk_8_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_8_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_8_2_en" android:roundIcon="@mipmap/dic_dk_8_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_8_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_8_3_en" android:roundIcon="@mipmap/dic_dk_8_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_8_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_8_4_en" android:roundIcon="@mipmap/dic_dk_8_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_8_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_8_5_en" android:roundIcon="@mipmap/dic_dk_8_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_8_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_8_6_en" android:roundIcon="@mipmap/dic_dk_8_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_8_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_8_7_en" android:roundIcon="@mipmap/dic_dk_8_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_9_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_9_1_en" android:roundIcon="@mipmap/dic_dk_9_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_9_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_9_2_en" android:roundIcon="@mipmap/dic_dk_9_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_9_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_9_3_en" android:roundIcon="@mipmap/dic_dk_9_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_9_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_9_4_en" android:roundIcon="@mipmap/dic_dk_9_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_9_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_9_5_en" android:roundIcon="@mipmap/dic_dk_9_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_9_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_9_6_en" android:roundIcon="@mipmap/dic_dk_9_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_9_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_9_7_en" android:roundIcon="@mipmap/dic_dk_9_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_10_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_10_1_en" android:roundIcon="@mipmap/dic_dk_10_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_10_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_10_2_en" android:roundIcon="@mipmap/dic_dk_10_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_10_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_10_3_en" android:roundIcon="@mipmap/dic_dk_10_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_10_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_10_4_en" android:roundIcon="@mipmap/dic_dk_10_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_10_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_10_5_en" android:roundIcon="@mipmap/dic_dk_10_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_10_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_10_6_en" android:roundIcon="@mipmap/dic_dk_10_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_10_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_10_7_en" android:roundIcon="@mipmap/dic_dk_10_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_11_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_11_1_en" android:roundIcon="@mipmap/dic_dk_11_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_11_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_11_2_en" android:roundIcon="@mipmap/dic_dk_11_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_11_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_11_3_en" android:roundIcon="@mipmap/dic_dk_11_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_11_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_11_4_en" android:roundIcon="@mipmap/dic_dk_11_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_11_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_11_5_en" android:roundIcon="@mipmap/dic_dk_11_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_11_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_11_6_en" android:roundIcon="@mipmap/dic_dk_11_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_11_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_11_7_en" android:roundIcon="@mipmap/dic_dk_11_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_12_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_12_1_en" android:roundIcon="@mipmap/dic_dk_12_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_12_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_12_2_en" android:roundIcon="@mipmap/dic_dk_12_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_12_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_12_3_en" android:roundIcon="@mipmap/dic_dk_12_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_12_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_12_4_en" android:roundIcon="@mipmap/dic_dk_12_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_12_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_12_5_en" android:roundIcon="@mipmap/dic_dk_12_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_12_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_12_6_en" android:roundIcon="@mipmap/dic_dk_12_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_12_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_12_7_en" android:roundIcon="@mipmap/dic_dk_12_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_13_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_13_1_en" android:roundIcon="@mipmap/dic_dk_13_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_13_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_13_2_en" android:roundIcon="@mipmap/dic_dk_13_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_13_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_13_3_en" android:roundIcon="@mipmap/dic_dk_13_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_13_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_13_4_en" android:roundIcon="@mipmap/dic_dk_13_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_13_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_13_5_en" android:roundIcon="@mipmap/dic_dk_13_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_13_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_13_6_en" android:roundIcon="@mipmap/dic_dk_13_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_13_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_13_7_en" android:roundIcon="@mipmap/dic_dk_13_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_14_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_14_1_en" android:roundIcon="@mipmap/dic_dk_14_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_14_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_14_2_en" android:roundIcon="@mipmap/dic_dk_14_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_14_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_14_3_en" android:roundIcon="@mipmap/dic_dk_14_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_14_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_14_4_en" android:roundIcon="@mipmap/dic_dk_14_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_14_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_14_5_en" android:roundIcon="@mipmap/dic_dk_14_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_14_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_14_6_en" android:roundIcon="@mipmap/dic_dk_14_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_14_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_14_7_en" android:roundIcon="@mipmap/dic_dk_14_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_15_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_15_1_en" android:roundIcon="@mipmap/dic_dk_15_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_15_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_15_2_en" android:roundIcon="@mipmap/dic_dk_15_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_15_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_15_3_en" android:roundIcon="@mipmap/dic_dk_15_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_15_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_15_4_en" android:roundIcon="@mipmap/dic_dk_15_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_15_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_15_5_en" android:roundIcon="@mipmap/dic_dk_15_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_15_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_15_6_en" android:roundIcon="@mipmap/dic_dk_15_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_15_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_15_7_en" android:roundIcon="@mipmap/dic_dk_15_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_16_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_16_1_en" android:roundIcon="@mipmap/dic_dk_16_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_16_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_16_2_en" android:roundIcon="@mipmap/dic_dk_16_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_16_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_16_3_en" android:roundIcon="@mipmap/dic_dk_16_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_16_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_16_4_en" android:roundIcon="@mipmap/dic_dk_16_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_16_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_16_5_en" android:roundIcon="@mipmap/dic_dk_16_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_16_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_16_6_en" android:roundIcon="@mipmap/dic_dk_16_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_16_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_16_7_en" android:roundIcon="@mipmap/dic_dk_16_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_17_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_17_1_en" android:roundIcon="@mipmap/dic_dk_17_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_17_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_17_2_en" android:roundIcon="@mipmap/dic_dk_17_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_17_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_17_3_en" android:roundIcon="@mipmap/dic_dk_17_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_17_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_17_4_en" android:roundIcon="@mipmap/dic_dk_17_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_17_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_17_5_en" android:roundIcon="@mipmap/dic_dk_17_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_17_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_17_6_en" android:roundIcon="@mipmap/dic_dk_17_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_17_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_17_7_en" android:roundIcon="@mipmap/dic_dk_17_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_18_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_18_1_en" android:roundIcon="@mipmap/dic_dk_18_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_18_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_18_2_en" android:roundIcon="@mipmap/dic_dk_18_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_18_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_18_3_en" android:roundIcon="@mipmap/dic_dk_18_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_18_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_18_4_en" android:roundIcon="@mipmap/dic_dk_18_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_18_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_18_5_en" android:roundIcon="@mipmap/dic_dk_18_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_18_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_18_6_en" android:roundIcon="@mipmap/dic_dk_18_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_18_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_18_7_en" android:roundIcon="@mipmap/dic_dk_18_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_19_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_19_1_en" android:roundIcon="@mipmap/dic_dk_19_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_19_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_19_2_en" android:roundIcon="@mipmap/dic_dk_19_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_19_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_19_3_en" android:roundIcon="@mipmap/dic_dk_19_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_19_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_19_4_en" android:roundIcon="@mipmap/dic_dk_19_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_19_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_19_5_en" android:roundIcon="@mipmap/dic_dk_19_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_19_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_19_6_en" android:roundIcon="@mipmap/dic_dk_19_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_19_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_19_7_en" android:roundIcon="@mipmap/dic_dk_19_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_20_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_20_1_en" android:roundIcon="@mipmap/dic_dk_20_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_20_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_20_2_en" android:roundIcon="@mipmap/dic_dk_20_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_20_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_20_3_en" android:roundIcon="@mipmap/dic_dk_20_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_20_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_20_4_en" android:roundIcon="@mipmap/dic_dk_20_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_20_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_20_5_en" android:roundIcon="@mipmap/dic_dk_20_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_20_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_20_6_en" android:roundIcon="@mipmap/dic_dk_20_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_20_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_20_7_en" android:roundIcon="@mipmap/dic_dk_20_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_21_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_21_1_en" android:roundIcon="@mipmap/dic_dk_21_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_21_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_21_2_en" android:roundIcon="@mipmap/dic_dk_21_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_21_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_21_3_en" android:roundIcon="@mipmap/dic_dk_21_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_21_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_21_4_en" android:roundIcon="@mipmap/dic_dk_21_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_21_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_21_5_en" android:roundIcon="@mipmap/dic_dk_21_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_21_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_21_6_en" android:roundIcon="@mipmap/dic_dk_21_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_21_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_21_7_en" android:roundIcon="@mipmap/dic_dk_21_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_22_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_22_1_en" android:roundIcon="@mipmap/dic_dk_22_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_22_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_22_2_en" android:roundIcon="@mipmap/dic_dk_22_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_22_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_22_3_en" android:roundIcon="@mipmap/dic_dk_22_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_22_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_22_4_en" android:roundIcon="@mipmap/dic_dk_22_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_22_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_22_5_en" android:roundIcon="@mipmap/dic_dk_22_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_22_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_22_6_en" android:roundIcon="@mipmap/dic_dk_22_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_22_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_22_7_en" android:roundIcon="@mipmap/dic_dk_22_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_23_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_23_1_en" android:roundIcon="@mipmap/dic_dk_23_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_23_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_23_2_en" android:roundIcon="@mipmap/dic_dk_23_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_23_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_23_3_en" android:roundIcon="@mipmap/dic_dk_23_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_23_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_23_4_en" android:roundIcon="@mipmap/dic_dk_23_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_23_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_23_5_en" android:roundIcon="@mipmap/dic_dk_23_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_23_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_23_6_en" android:roundIcon="@mipmap/dic_dk_23_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_23_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_23_7_en" android:roundIcon="@mipmap/dic_dk_23_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_24_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_24_1_en" android:roundIcon="@mipmap/dic_dk_24_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_24_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_24_2_en" android:roundIcon="@mipmap/dic_dk_24_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_24_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_24_3_en" android:roundIcon="@mipmap/dic_dk_24_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_24_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_24_4_en" android:roundIcon="@mipmap/dic_dk_24_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_24_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_24_5_en" android:roundIcon="@mipmap/dic_dk_24_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_24_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_24_6_en" android:roundIcon="@mipmap/dic_dk_24_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_24_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_24_7_en" android:roundIcon="@mipmap/dic_dk_24_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_25_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_25_1_en" android:roundIcon="@mipmap/dic_dk_25_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_25_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_25_2_en" android:roundIcon="@mipmap/dic_dk_25_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_25_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_25_3_en" android:roundIcon="@mipmap/dic_dk_25_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_25_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_25_4_en" android:roundIcon="@mipmap/dic_dk_25_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_25_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_25_5_en" android:roundIcon="@mipmap/dic_dk_25_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_25_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_25_6_en" android:roundIcon="@mipmap/dic_dk_25_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_25_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_25_7_en" android:roundIcon="@mipmap/dic_dk_25_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_26_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_26_1_en" android:roundIcon="@mipmap/dic_dk_26_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_26_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_26_2_en" android:roundIcon="@mipmap/dic_dk_26_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_26_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_26_3_en" android:roundIcon="@mipmap/dic_dk_26_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_26_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_26_4_en" android:roundIcon="@mipmap/dic_dk_26_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_26_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_26_5_en" android:roundIcon="@mipmap/dic_dk_26_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_26_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_26_6_en" android:roundIcon="@mipmap/dic_dk_26_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_26_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_26_7_en" android:roundIcon="@mipmap/dic_dk_26_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_27_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_27_1_en" android:roundIcon="@mipmap/dic_dk_27_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_27_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_27_2_en" android:roundIcon="@mipmap/dic_dk_27_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_27_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_27_3_en" android:roundIcon="@mipmap/dic_dk_27_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_27_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_27_4_en" android:roundIcon="@mipmap/dic_dk_27_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_27_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_27_5_en" android:roundIcon="@mipmap/dic_dk_27_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_27_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_27_6_en" android:roundIcon="@mipmap/dic_dk_27_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_27_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_27_7_en" android:roundIcon="@mipmap/dic_dk_27_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_28_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_28_1_en" android:roundIcon="@mipmap/dic_dk_28_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_28_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_28_2_en" android:roundIcon="@mipmap/dic_dk_28_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_28_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_28_3_en" android:roundIcon="@mipmap/dic_dk_28_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_28_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_28_4_en" android:roundIcon="@mipmap/dic_dk_28_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_28_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_28_5_en" android:roundIcon="@mipmap/dic_dk_28_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_28_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_28_6_en" android:roundIcon="@mipmap/dic_dk_28_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_28_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_28_7_en" android:roundIcon="@mipmap/dic_dk_28_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_29_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_29_1_en" android:roundIcon="@mipmap/dic_dk_29_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_29_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_29_2_en" android:roundIcon="@mipmap/dic_dk_29_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_29_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_29_3_en" android:roundIcon="@mipmap/dic_dk_29_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_29_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_29_4_en" android:roundIcon="@mipmap/dic_dk_29_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_29_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_29_5_en" android:roundIcon="@mipmap/dic_dk_29_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_29_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_29_6_en" android:roundIcon="@mipmap/dic_dk_29_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_29_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_29_7_en" android:roundIcon="@mipmap/dic_dk_29_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_30_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_30_1_en" android:roundIcon="@mipmap/dic_dk_30_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_30_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_30_2_en" android:roundIcon="@mipmap/dic_dk_30_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_30_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_30_3_en" android:roundIcon="@mipmap/dic_dk_30_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_30_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_30_4_en" android:roundIcon="@mipmap/dic_dk_30_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_30_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_30_5_en" android:roundIcon="@mipmap/dic_dk_30_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_30_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_30_6_en" android:roundIcon="@mipmap/dic_dk_30_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_30_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_30_7_en" android:roundIcon="@mipmap/dic_dk_30_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_31_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_31_1_en" android:roundIcon="@mipmap/dic_dk_31_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_31_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_31_2_en" android:roundIcon="@mipmap/dic_dk_31_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_31_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_31_3_en" android:roundIcon="@mipmap/dic_dk_31_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_31_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_31_4_en" android:roundIcon="@mipmap/dic_dk_31_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_31_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_31_5_en" android:roundIcon="@mipmap/dic_dk_31_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_31_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_31_6_en" android:roundIcon="@mipmap/dic_dk_31_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_dk_31_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_dk_31_7_en" android:roundIcon="@mipmap/dic_dk_31_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_1_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_1_1_en" android:roundIcon="@mipmap/dic_lt_1_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_1_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_1_2_en" android:roundIcon="@mipmap/dic_lt_1_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_1_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_1_3_en" android:roundIcon="@mipmap/dic_lt_1_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_1_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_1_4_en" android:roundIcon="@mipmap/dic_lt_1_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_1_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_1_5_en" android:roundIcon="@mipmap/dic_lt_1_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_1_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_1_6_en" android:roundIcon="@mipmap/dic_lt_1_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_1_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_1_7_en" android:roundIcon="@mipmap/dic_lt_1_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_2_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_2_1_en" android:roundIcon="@mipmap/dic_lt_2_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_2_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_2_2_en" android:roundIcon="@mipmap/dic_lt_2_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_2_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_2_3_en" android:roundIcon="@mipmap/dic_lt_2_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_2_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_2_4_en" android:roundIcon="@mipmap/dic_lt_2_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_2_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_2_5_en" android:roundIcon="@mipmap/dic_lt_2_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_2_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_2_6_en" android:roundIcon="@mipmap/dic_lt_2_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_2_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_2_7_en" android:roundIcon="@mipmap/dic_lt_2_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_3_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_3_1_en" android:roundIcon="@mipmap/dic_lt_3_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_3_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_3_2_en" android:roundIcon="@mipmap/dic_lt_3_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_3_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_3_3_en" android:roundIcon="@mipmap/dic_lt_3_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_3_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_3_4_en" android:roundIcon="@mipmap/dic_lt_3_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_3_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_3_5_en" android:roundIcon="@mipmap/dic_lt_3_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_3_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_3_6_en" android:roundIcon="@mipmap/dic_lt_3_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_3_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_3_7_en" android:roundIcon="@mipmap/dic_lt_3_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_4_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_4_1_en" android:roundIcon="@mipmap/dic_lt_4_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_4_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_4_2_en" android:roundIcon="@mipmap/dic_lt_4_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_4_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_4_3_en" android:roundIcon="@mipmap/dic_lt_4_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_4_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_4_4_en" android:roundIcon="@mipmap/dic_lt_4_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_4_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_4_5_en" android:roundIcon="@mipmap/dic_lt_4_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_4_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_4_6_en" android:roundIcon="@mipmap/dic_lt_4_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_4_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_4_7_en" android:roundIcon="@mipmap/dic_lt_4_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_5_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_5_1_en" android:roundIcon="@mipmap/dic_lt_5_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_5_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_5_2_en" android:roundIcon="@mipmap/dic_lt_5_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_5_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_5_3_en" android:roundIcon="@mipmap/dic_lt_5_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_5_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_5_4_en" android:roundIcon="@mipmap/dic_lt_5_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_5_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_5_5_en" android:roundIcon="@mipmap/dic_lt_5_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_5_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_5_6_en" android:roundIcon="@mipmap/dic_lt_5_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_5_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_5_7_en" android:roundIcon="@mipmap/dic_lt_5_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_6_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_6_1_en" android:roundIcon="@mipmap/dic_lt_6_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_6_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_6_2_en" android:roundIcon="@mipmap/dic_lt_6_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_6_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_6_3_en" android:roundIcon="@mipmap/dic_lt_6_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_6_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_6_4_en" android:roundIcon="@mipmap/dic_lt_6_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_6_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_6_5_en" android:roundIcon="@mipmap/dic_lt_6_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_6_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_6_6_en" android:roundIcon="@mipmap/dic_lt_6_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_6_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_6_7_en" android:roundIcon="@mipmap/dic_lt_6_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_7_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_7_1_en" android:roundIcon="@mipmap/dic_lt_7_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_7_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_7_2_en" android:roundIcon="@mipmap/dic_lt_7_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_7_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_7_3_en" android:roundIcon="@mipmap/dic_lt_7_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_7_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_7_4_en" android:roundIcon="@mipmap/dic_lt_7_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_7_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_7_5_en" android:roundIcon="@mipmap/dic_lt_7_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_7_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_7_6_en" android:roundIcon="@mipmap/dic_lt_7_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_7_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_7_7_en" android:roundIcon="@mipmap/dic_lt_7_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_8_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_8_1_en" android:roundIcon="@mipmap/dic_lt_8_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_8_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_8_2_en" android:roundIcon="@mipmap/dic_lt_8_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_8_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_8_3_en" android:roundIcon="@mipmap/dic_lt_8_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_8_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_8_4_en" android:roundIcon="@mipmap/dic_lt_8_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_8_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_8_5_en" android:roundIcon="@mipmap/dic_lt_8_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_8_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_8_6_en" android:roundIcon="@mipmap/dic_lt_8_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_8_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_8_7_en" android:roundIcon="@mipmap/dic_lt_8_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_9_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_9_1_en" android:roundIcon="@mipmap/dic_lt_9_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_9_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_9_2_en" android:roundIcon="@mipmap/dic_lt_9_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_9_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_9_3_en" android:roundIcon="@mipmap/dic_lt_9_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_9_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_9_4_en" android:roundIcon="@mipmap/dic_lt_9_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_9_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_9_5_en" android:roundIcon="@mipmap/dic_lt_9_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_9_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_9_6_en" android:roundIcon="@mipmap/dic_lt_9_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_9_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_9_7_en" android:roundIcon="@mipmap/dic_lt_9_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_10_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_10_1_en" android:roundIcon="@mipmap/dic_lt_10_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_10_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_10_2_en" android:roundIcon="@mipmap/dic_lt_10_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_10_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_10_3_en" android:roundIcon="@mipmap/dic_lt_10_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_10_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_10_4_en" android:roundIcon="@mipmap/dic_lt_10_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_10_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_10_5_en" android:roundIcon="@mipmap/dic_lt_10_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_10_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_10_6_en" android:roundIcon="@mipmap/dic_lt_10_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_10_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_10_7_en" android:roundIcon="@mipmap/dic_lt_10_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_11_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_11_1_en" android:roundIcon="@mipmap/dic_lt_11_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_11_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_11_2_en" android:roundIcon="@mipmap/dic_lt_11_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_11_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_11_3_en" android:roundIcon="@mipmap/dic_lt_11_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_11_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_11_4_en" android:roundIcon="@mipmap/dic_lt_11_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_11_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_11_5_en" android:roundIcon="@mipmap/dic_lt_11_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_11_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_11_6_en" android:roundIcon="@mipmap/dic_lt_11_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_11_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_11_7_en" android:roundIcon="@mipmap/dic_lt_11_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_12_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_12_1_en" android:roundIcon="@mipmap/dic_lt_12_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_12_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_12_2_en" android:roundIcon="@mipmap/dic_lt_12_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_12_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_12_3_en" android:roundIcon="@mipmap/dic_lt_12_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_12_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_12_4_en" android:roundIcon="@mipmap/dic_lt_12_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_12_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_12_5_en" android:roundIcon="@mipmap/dic_lt_12_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_12_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_12_6_en" android:roundIcon="@mipmap/dic_lt_12_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_12_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_12_7_en" android:roundIcon="@mipmap/dic_lt_12_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_13_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_13_1_en" android:roundIcon="@mipmap/dic_lt_13_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_13_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_13_2_en" android:roundIcon="@mipmap/dic_lt_13_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_13_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_13_3_en" android:roundIcon="@mipmap/dic_lt_13_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_13_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_13_4_en" android:roundIcon="@mipmap/dic_lt_13_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_13_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_13_5_en" android:roundIcon="@mipmap/dic_lt_13_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_13_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_13_6_en" android:roundIcon="@mipmap/dic_lt_13_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_13_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_13_7_en" android:roundIcon="@mipmap/dic_lt_13_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_14_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_14_1_en" android:roundIcon="@mipmap/dic_lt_14_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_14_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_14_2_en" android:roundIcon="@mipmap/dic_lt_14_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_14_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_14_3_en" android:roundIcon="@mipmap/dic_lt_14_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_14_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_14_4_en" android:roundIcon="@mipmap/dic_lt_14_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_14_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_14_5_en" android:roundIcon="@mipmap/dic_lt_14_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_14_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_14_6_en" android:roundIcon="@mipmap/dic_lt_14_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_14_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_14_7_en" android:roundIcon="@mipmap/dic_lt_14_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_15_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_15_1_en" android:roundIcon="@mipmap/dic_lt_15_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_15_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_15_2_en" android:roundIcon="@mipmap/dic_lt_15_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_15_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_15_3_en" android:roundIcon="@mipmap/dic_lt_15_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_15_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_15_4_en" android:roundIcon="@mipmap/dic_lt_15_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_15_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_15_5_en" android:roundIcon="@mipmap/dic_lt_15_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_15_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_15_6_en" android:roundIcon="@mipmap/dic_lt_15_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_15_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_15_7_en" android:roundIcon="@mipmap/dic_lt_15_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_16_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_16_1_en" android:roundIcon="@mipmap/dic_lt_16_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_16_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_16_2_en" android:roundIcon="@mipmap/dic_lt_16_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_16_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_16_3_en" android:roundIcon="@mipmap/dic_lt_16_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_16_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_16_4_en" android:roundIcon="@mipmap/dic_lt_16_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_16_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_16_5_en" android:roundIcon="@mipmap/dic_lt_16_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_16_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_16_6_en" android:roundIcon="@mipmap/dic_lt_16_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_16_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_16_7_en" android:roundIcon="@mipmap/dic_lt_16_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_17_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_17_1_en" android:roundIcon="@mipmap/dic_lt_17_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_17_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_17_2_en" android:roundIcon="@mipmap/dic_lt_17_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_17_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_17_3_en" android:roundIcon="@mipmap/dic_lt_17_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_17_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_17_4_en" android:roundIcon="@mipmap/dic_lt_17_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_17_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_17_5_en" android:roundIcon="@mipmap/dic_lt_17_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_17_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_17_6_en" android:roundIcon="@mipmap/dic_lt_17_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_17_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_17_7_en" android:roundIcon="@mipmap/dic_lt_17_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_18_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_18_1_en" android:roundIcon="@mipmap/dic_lt_18_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_18_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_18_2_en" android:roundIcon="@mipmap/dic_lt_18_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_18_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_18_3_en" android:roundIcon="@mipmap/dic_lt_18_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_18_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_18_4_en" android:roundIcon="@mipmap/dic_lt_18_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_18_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_18_5_en" android:roundIcon="@mipmap/dic_lt_18_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_18_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_18_6_en" android:roundIcon="@mipmap/dic_lt_18_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_18_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_18_7_en" android:roundIcon="@mipmap/dic_lt_18_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_19_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_19_1_en" android:roundIcon="@mipmap/dic_lt_19_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_19_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_19_2_en" android:roundIcon="@mipmap/dic_lt_19_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_19_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_19_3_en" android:roundIcon="@mipmap/dic_lt_19_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_19_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_19_4_en" android:roundIcon="@mipmap/dic_lt_19_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_19_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_19_5_en" android:roundIcon="@mipmap/dic_lt_19_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_19_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_19_6_en" android:roundIcon="@mipmap/dic_lt_19_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_19_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_19_7_en" android:roundIcon="@mipmap/dic_lt_19_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_20_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_20_1_en" android:roundIcon="@mipmap/dic_lt_20_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_20_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_20_2_en" android:roundIcon="@mipmap/dic_lt_20_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_20_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_20_3_en" android:roundIcon="@mipmap/dic_lt_20_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_20_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_20_4_en" android:roundIcon="@mipmap/dic_lt_20_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_20_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_20_5_en" android:roundIcon="@mipmap/dic_lt_20_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_20_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_20_6_en" android:roundIcon="@mipmap/dic_lt_20_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_20_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_20_7_en" android:roundIcon="@mipmap/dic_lt_20_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_21_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_21_1_en" android:roundIcon="@mipmap/dic_lt_21_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_21_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_21_2_en" android:roundIcon="@mipmap/dic_lt_21_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_21_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_21_3_en" android:roundIcon="@mipmap/dic_lt_21_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_21_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_21_4_en" android:roundIcon="@mipmap/dic_lt_21_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_21_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_21_5_en" android:roundIcon="@mipmap/dic_lt_21_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_21_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_21_6_en" android:roundIcon="@mipmap/dic_lt_21_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_21_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_21_7_en" android:roundIcon="@mipmap/dic_lt_21_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_22_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_22_1_en" android:roundIcon="@mipmap/dic_lt_22_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_22_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_22_2_en" android:roundIcon="@mipmap/dic_lt_22_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_22_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_22_3_en" android:roundIcon="@mipmap/dic_lt_22_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_22_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_22_4_en" android:roundIcon="@mipmap/dic_lt_22_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_22_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_22_5_en" android:roundIcon="@mipmap/dic_lt_22_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_22_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_22_6_en" android:roundIcon="@mipmap/dic_lt_22_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_22_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_22_7_en" android:roundIcon="@mipmap/dic_lt_22_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_23_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_23_1_en" android:roundIcon="@mipmap/dic_lt_23_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_23_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_23_2_en" android:roundIcon="@mipmap/dic_lt_23_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_23_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_23_3_en" android:roundIcon="@mipmap/dic_lt_23_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_23_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_23_4_en" android:roundIcon="@mipmap/dic_lt_23_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_23_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_23_5_en" android:roundIcon="@mipmap/dic_lt_23_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_23_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_23_6_en" android:roundIcon="@mipmap/dic_lt_23_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_23_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_23_7_en" android:roundIcon="@mipmap/dic_lt_23_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_24_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_24_1_en" android:roundIcon="@mipmap/dic_lt_24_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_24_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_24_2_en" android:roundIcon="@mipmap/dic_lt_24_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_24_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_24_3_en" android:roundIcon="@mipmap/dic_lt_24_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_24_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_24_4_en" android:roundIcon="@mipmap/dic_lt_24_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_24_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_24_5_en" android:roundIcon="@mipmap/dic_lt_24_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_24_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_24_6_en" android:roundIcon="@mipmap/dic_lt_24_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_24_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_24_7_en" android:roundIcon="@mipmap/dic_lt_24_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_25_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_25_1_en" android:roundIcon="@mipmap/dic_lt_25_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_25_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_25_2_en" android:roundIcon="@mipmap/dic_lt_25_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_25_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_25_3_en" android:roundIcon="@mipmap/dic_lt_25_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_25_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_25_4_en" android:roundIcon="@mipmap/dic_lt_25_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_25_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_25_5_en" android:roundIcon="@mipmap/dic_lt_25_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_25_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_25_6_en" android:roundIcon="@mipmap/dic_lt_25_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_25_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_25_7_en" android:roundIcon="@mipmap/dic_lt_25_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_26_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_26_1_en" android:roundIcon="@mipmap/dic_lt_26_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_26_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_26_2_en" android:roundIcon="@mipmap/dic_lt_26_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_26_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_26_3_en" android:roundIcon="@mipmap/dic_lt_26_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_26_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_26_4_en" android:roundIcon="@mipmap/dic_lt_26_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_26_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_26_5_en" android:roundIcon="@mipmap/dic_lt_26_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_26_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_26_6_en" android:roundIcon="@mipmap/dic_lt_26_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_26_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_26_7_en" android:roundIcon="@mipmap/dic_lt_26_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_27_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_27_1_en" android:roundIcon="@mipmap/dic_lt_27_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_27_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_27_2_en" android:roundIcon="@mipmap/dic_lt_27_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_27_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_27_3_en" android:roundIcon="@mipmap/dic_lt_27_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_27_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_27_4_en" android:roundIcon="@mipmap/dic_lt_27_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_27_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_27_5_en" android:roundIcon="@mipmap/dic_lt_27_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_27_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_27_6_en" android:roundIcon="@mipmap/dic_lt_27_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_27_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_27_7_en" android:roundIcon="@mipmap/dic_lt_27_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_28_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_28_1_en" android:roundIcon="@mipmap/dic_lt_28_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_28_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_28_2_en" android:roundIcon="@mipmap/dic_lt_28_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_28_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_28_3_en" android:roundIcon="@mipmap/dic_lt_28_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_28_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_28_4_en" android:roundIcon="@mipmap/dic_lt_28_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_28_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_28_5_en" android:roundIcon="@mipmap/dic_lt_28_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_28_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_28_6_en" android:roundIcon="@mipmap/dic_lt_28_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_28_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_28_7_en" android:roundIcon="@mipmap/dic_lt_28_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_29_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_29_1_en" android:roundIcon="@mipmap/dic_lt_29_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_29_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_29_2_en" android:roundIcon="@mipmap/dic_lt_29_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_29_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_29_3_en" android:roundIcon="@mipmap/dic_lt_29_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_29_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_29_4_en" android:roundIcon="@mipmap/dic_lt_29_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_29_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_29_5_en" android:roundIcon="@mipmap/dic_lt_29_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_29_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_29_6_en" android:roundIcon="@mipmap/dic_lt_29_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_29_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_29_7_en" android:roundIcon="@mipmap/dic_lt_29_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_30_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_30_1_en" android:roundIcon="@mipmap/dic_lt_30_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_30_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_30_2_en" android:roundIcon="@mipmap/dic_lt_30_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_30_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_30_3_en" android:roundIcon="@mipmap/dic_lt_30_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_30_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_30_4_en" android:roundIcon="@mipmap/dic_lt_30_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_30_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_30_5_en" android:roundIcon="@mipmap/dic_lt_30_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_30_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_30_6_en" android:roundIcon="@mipmap/dic_lt_30_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_30_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_30_7_en" android:roundIcon="@mipmap/dic_lt_30_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_31_1_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_31_1_en" android:roundIcon="@mipmap/dic_lt_31_1_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_31_2_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_31_2_en" android:roundIcon="@mipmap/dic_lt_31_2_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_31_3_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_31_3_en" android:roundIcon="@mipmap/dic_lt_31_3_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_31_4_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_31_4_en" android:roundIcon="@mipmap/dic_lt_31_4_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_31_5_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_31_5_en" android:roundIcon="@mipmap/dic_lt_31_5_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_31_6_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_31_6_en" android:roundIcon="@mipmap/dic_lt_31_6_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ic.D_lt_31_7_en" android:targetActivity=".ui.MainActivity" android:enabled="false"
+            android:exported="true" android:icon="@mipmap/dic_lt_31_7_en" android:roundIcon="@mipmap/dic_lt_31_7_en" android:label="gWork">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
         <!-- DATE-ICONS-END -->
 
         <receiver

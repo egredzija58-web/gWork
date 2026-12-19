@@ -20,6 +20,7 @@ class GWorkApp : Application() {
         }
         repo = Repository(this, prefs, AuthManager(this), AppDb.create(this))
         repo.migrateAccounts()
+        com.egredzija.gwork.ui.I18n.set(prefs.value.language)
         Notifier.createChannels(this)
         runCatching { com.egredzija.gwork.icon.DateIcon.refresh(this, allowIcon = false) }
         if (repo.auth.hasAnyAccount) {

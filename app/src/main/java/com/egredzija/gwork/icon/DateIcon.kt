@@ -34,7 +34,8 @@ object DateIcon {
         if (!ctx.repo.prefs.value.dateIcon) return CLASSIC
         val d = LocalDate.now()
         val st = if (isDark(ctx)) "dk" else "lt"
-        return "com.egredzija.gwork.ic.D_${st}_${d.dayOfMonth}_${d.dayOfWeek.value}"
+        val lang = if (com.egredzija.gwork.ui.I18n.en) "_en" else ""
+        return "com.egredzija.gwork.ic.D_${st}_${d.dayOfMonth}_${d.dayOfWeek.value}$lang"
     }
 
     /** Uključi pravu ikonu (alias) i isključi prethodnu. */
@@ -86,7 +87,7 @@ object DateIcon {
             val accent = androidx.compose.ui.graphics.Color(ctx.repo.prefs.value.accent)
             setInt(R.id.wd_line, "setBackgroundColor", accent.toArgbInt())
             setTextColor(R.id.wd_day, com.egredzija.gwork.ui.theme.standalone(accent, dark).toArgbInt())
-            val name = DAYS[d.dayOfWeek.value - 1]
+            val name = com.egredzija.gwork.ui.Hr.days[d.dayOfWeek.value - 1]
             setTextViewText(R.id.wd_day, name)
             setFloat(R.id.wd_day, "setTextSize", if (name.length > 8) 9f else 11f)
             val open = PendingIntent.getActivity(
