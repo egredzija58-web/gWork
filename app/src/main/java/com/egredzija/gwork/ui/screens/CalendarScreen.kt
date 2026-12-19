@@ -891,6 +891,12 @@ private fun MonthView(
     LaunchedEffect(sel, listDays.size) {
         if (!listState.isScrollInProgress && !programmatic) scrollDayToCenter(idxOf(sel), animate = true)
     }
+    // Kad se događaji učitaju ili promijene (npr. povratak iz događaja, sinkronizacija), dani promijene visinu –
+    // ponovno postavi odabrani dan na sredinu da popis i oznaka u mreži ostanu usklađeni.
+    LaunchedEffect(events) {
+        androidx.compose.runtime.withFrameNanos { }
+        if (!listState.isScrollInProgress && !programmatic && highlight == null) scrollDayToCenter(idxOf(sel), animate = false)
+    }
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(start = 8.dp, end = 8.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
