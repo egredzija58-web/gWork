@@ -431,7 +431,7 @@ fun NotificationsScreen(back: () -> Unit) {
             })
         }
         Group("Po vrsti obavijesti", footer = "Svaka vrsta može imati svoj način. Ako ništa ne mijenjaš, prati gornji izbor.") {
-            NotifKind.entries.forEachIndexed { i, k ->
+            NotifKind.entries.filter { it != NotifKind.DAILY }.forEachIndexed { i, k ->
                 if (i > 0) RowSeparator()
                 var open by remember { mutableStateOf(false) }
                 Box {
@@ -447,11 +447,6 @@ fun NotificationsScreen(back: () -> Unit) {
                     }
                 }
             }
-        }
-        Group("Jutarnji pregled", footer = "Svako jutro jedna obavijest s popisom današnjih događaja. Isključuje se gore pod „Jutarnji pregled”.") {
-            ActionRow("Vrijeme", trailing = {
-                FlatButton(minutesLabel(s.dailyTime)) { pickTime(s.dailyTime) { v -> repo.prefs.update { it.copy(dailyTime = v) }; repo.scheduleDaily() } }
-            })
         }
         Group("Tihi sati", footer = "U tihim satima obavijesti se prikazuju samo kao točkica.") {
             SwitchRow("Utišaj noću", checked = s.quietEnabled) { on -> repo.prefs.update { it.copy(quietEnabled = on) } }

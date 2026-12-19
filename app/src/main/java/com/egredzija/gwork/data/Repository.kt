@@ -205,14 +205,9 @@ class Repository(
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
+    /** Jutarnji pregled je uklonjen: samo poništi eventualni stari budilnik. */
     fun scheduleDaily() {
-        val t = prefs.value.dailyTime
-        var next = java.time.LocalDate.now().atTime(t / 60, t % 60)
-        if (!next.isAfter(java.time.LocalDateTime.now())) next = next.plusDays(1)
-        val at = next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val am = alarmManager()
-        if (am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, dailyIntent())
-        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, dailyIntent())
+        alarmManager().cancel(dailyIntent())
     }
 
     suspend fun showDailySummary() = withContext(Dispatchers.IO) {

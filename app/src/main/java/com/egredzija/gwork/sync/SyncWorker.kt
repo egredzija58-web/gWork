@@ -173,20 +173,10 @@ class CalendarReminderReceiver : BroadcastReceiver() {
     }
 }
 
-/** Jutarnji pregled današnjih događaja; nakon prikaza zakazuje sljedeći dan. */
+/** Jutarnji pregled je uklonjen; ako stari budilnik ipak okine, samo ga poništi. */
 class DailyReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val pending = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                val repo = context.repo
-                if (repo.prefs.value.syncMinutes > 0) runCatching { repo.sync() }
-                repo.showDailySummary()
-                repo.scheduleDaily()
-            } finally {
-                pending.finish()
-            }
-        }
+        context.repo.scheduleDaily()
     }
 }
 
