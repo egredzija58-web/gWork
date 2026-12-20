@@ -143,10 +143,15 @@ fun LoginScreen(addMode: Boolean, onDone: () -> Unit, back: () -> Unit = {}) {
         }
     }
 
-    fun start() {
+    fun start(microsoft: Boolean = false) {
         error = null
-        if (clientId.isBlank()) { showSetup = true; error = "Nedostaje Client ID"; return }
         val h = (ctx.resources.displayMetrics.heightPixels * 0.85).toInt()
+        if (microsoft) {
+            runCatching { launcher.launch(repo.auth.msSignInIntent(h)) }
+                .onFailure { error = "Nije moguće otvoriti prozor za prijavu: ${it.message}" }
+            return
+        }
+        if (clientId.isBlank()) { showSetup = true; error = "Nedostaje Client ID"; return }
         runCatching { launcher.launch(repo.auth.signInIntent(clientId.trim(), null, h)) }
             .onFailure { error = "Nije moguće otvoriti prozor za prijavu: ${it.message}" }
     }
@@ -173,7 +178,13 @@ fun LoginScreen(addMode: Boolean, onDone: () -> Unit, back: () -> Unit = {}) {
             Box(
                 Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(30.dp)).background(c.accent).clickable { start() },
                 contentAlignment = Alignment.Center,
-            ) { Text("Prijavi se", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+            ) { Text("Prijavi se Google računom", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+            Spacer(Modifier.height(12.dp))
+            Box(
+                Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(28.dp)).background(c.button).clickable { start(microsoft = true) },
+                contentAlignment = Alignment.Center,
+            ) { Text("Prijavi se Microsoft računom", color = c.text, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
+            Text("Outlook, Hotmail ili poslovni Microsoft 365", fontSize = 13.sp, color = c.dim, modifier = Modifier.padding(top = 6.dp))
         }
         error?.let {
             Text(it, color = c.destructive, fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 14.dp))

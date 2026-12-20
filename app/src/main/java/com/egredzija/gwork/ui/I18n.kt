@@ -303,6 +303,9 @@ object I18n {
         "lokacija uklonjena" to "location removed", "opis je izmijenjen" to "description changed",
         "Danas nemaš zakazanih događaja." to "You have no events today.", "Dobro jutro" to "Good morning",
         "Danas imaš 1 događaj" to "You have 1 event today", "Počinje sada" to "Starting now",
+        "Prijavi se Google računom" to "Sign in with Google", "Prijavi se Microsoft računom" to "Sign in with Microsoft",
+        "Outlook, Hotmail ili poslovni Microsoft 365" to "Outlook, Hotmail or work Microsoft 365",
+        "Prilozi za Outlook kalendar još nisu podržani" to "Attachments for Outlook calendar aren't supported yet",
         "Hrvatski" to "Hrvatski", "English" to "English",
     )
 }

@@ -47,7 +47,129 @@ class Api(private val auth: AuthManager) {
         }
     }
 
+    // ================= Microsoft Graph (Outlook kalendar) =================
+    private val graph = "https://graph.microsoft.com/v1.0"
+
+    private suspend fun msCall(acc: String, build: Request.Builder): String = withContext(Dispatchers.IO) {
+        val token = auth.accessToken(acc)
+        val req = build.header("Authorization", "Bearer $token").header("Prefer", "outlook.timezone=\"UTC\"").build()
+        http.newCall(req).execute().use { r ->
+            val body = r.body?.string() ?: ""
+            if (!r.isSuccessful) {
+                val msg = runCatching { JSONObject(body).getJSONObject("error").optString("message") }.getOrDefault(body.take(200))
+                throw ApiException(r.code, "Microsoft ${r.code}: $msg")
+            }
+            body
+        }
+    }
+
+    private suspend fun msCalendars(acc: String): List<CalendarEntity> {
+        val out = mutableListOf<CalendarEntity>()
+        var url: String? = "$graph/me/calendars?\$top=100"
+        while (url != null) {
+            val o = JSONObject(msCall(acc, Request.Builder().url(url)))
+            val items = o.optJSONArray("value") ?: JSONArray()
+            for (i in 0 until items.length()) {
+                val c = items.getJSONObject(i)
+                val hex = c.optString("hexColor").ifBlank { "#0078D4" }
+                out += CalendarEntity(
+                    id = acc + "|" + c.getString("id"),
+                    accountId = acc,
+                    gId = c.getString("id"),
+                    summary = c.optString("name", "Kalendar"),
+                    color = parseColor(hex),
+                    accessRole = if (c.optBoolean("canEdit")) (if (c.optBoolean("isDefaultCalendar")) "owner" else "writer") else "reader",
+                    primary = c.optBoolean("isDefaultCalendar", false),
+                    defaultReminders = "[15]",
+                )
+            }
+            url = o.optString("@odata.nextLink").ifBlank { null }
+        }
+        return out
+    }
+
+    private suspend fun msEvents(cal: CalendarEntity, from: Instant, to: Instant): List<EventEntity> {
+        val out = mutableListOf<EventEntity>()
+        val acc = cal.accountId
+        var url: String? = "$graph/me/calendars/${enc(cal.gId)}/calendarView".toHttpUrl().newBuilder()
+            .addQueryParameter("startDateTime", from.toString())
+            .addQueryParameter("endDateTime", to.toString())
+            .addQueryParameter("\$top", "500")
+            .build().toString()
+        while (url != null) {
+            val o = JSONObject(msCall(acc, Request.Builder().url(url)))
+            val items = o.optJSONArray("value") ?: JSONArray()
+            for (i in 0 until items.length()) parseMsEvent(acc, cal.gId, items.getJSONObject(i))?.let { out += it }
+            url = o.optString("@odata.nextLink").ifBlank { null }
+        }
+        return out
+    }
+
+    private fun parseMsEvent(acc: String, calendarId: String, e: JSONObject): EventEntity? {
+        val id = e.optString("id").ifBlank { return null }
+        if (e.optBoolean("isCancelled")) return null
+        val zone = ZoneId.systemDefault()
+        val allDay = e.optBoolean("isAllDay")
+        fun ms(o: JSONObject?): Long {
+            val dt = o?.optString("dateTime").orEmpty().ifBlank { return 0L }.take(19)
+            val ldt = java.time.LocalDateTime.parse(dt)
+            return if (allDay) ldt.toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
+            else ldt.atOffset(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+        }
+        val isOrg = e.optBoolean("isOrganizer")
+        val resp = e.optJSONObject("responseStatus")?.optString("response").orEmpty()
+        val self = when (resp) {
+            "accepted" -> "accepted"
+            "tentativelyAccepted" -> "tentative"
+            "declined" -> "declined"
+            "notResponded", "none" -> if (isOrg) null else "needsAction"
+            else -> null
+        }
+        val org = e.optJSONObject("organizer")?.optJSONObject("emailAddress")
+        val atts = JSONArray()
+        val src = e.optJSONArray("attendees") ?: JSONArray()
+        for (i in 0 until src.length()) {
+            val a = src.getJSONObject(i)
+            val ea = a.optJSONObject("emailAddress")
+            val email = ea?.optString("address").orEmpty()
+            val r = when (a.optJSONObject("status")?.optString("response")) {
+                "accepted" -> "accepted"; "tentativelyAccepted" -> "tentative"; "declined" -> "declined"; else -> "needsAction"
+            }
+            atts.put(JSONObject().put("email", email).put("displayName", ea?.optString("name").orEmpty())
+                .put("responseStatus", r).put("self", email.equals(acc, ignoreCase = true))
+                .put("organizer", email.equals(org?.optString("address"), ignoreCase = true)))
+        }
+        val body = e.optJSONObject("body")
+        val desc = if (body?.optString("contentType") == "html") body.optString("content") else body?.optString("content").orEmpty()
+        return EventEntity(
+            key = "$acc|$calendarId|$id",
+            calendarId = "$acc|$calendarId",
+            accountId = acc,
+            gCalendarId = calendarId,
+            eventId = id,
+            title = e.optString("subject").ifBlank { "(bez naslova)" },
+            description = if (desc.isBlank()) e.optString("bodyPreview") else desc,
+            location = e.optJSONObject("location")?.optString("displayName").orEmpty(),
+            startMs = ms(e.optJSONObject("start")),
+            endMs = ms(e.optJSONObject("end")),
+            allDay = allDay,
+            status = "confirmed",
+            selfResponse = self,
+            organizerName = org?.optString("name")?.ifBlank { org.optString("address") } ?: "",
+            organizerSelf = isOrg,
+            attendeesJson = atts.toString(),
+            attachmentsJson = "[]",
+            meetLink = e.optJSONObject("onlineMeeting")?.optString("joinUrl").orEmpty(),
+            htmlLink = e.optString("webLink"),
+            updated = e.optString("lastModifiedDateTime"),
+            keyword = null,
+            colorId = null,
+            reminders = if (e.optBoolean("isReminderOn")) "[${e.optInt("reminderMinutesBeforeStart", 15)}]" else "[]",
+        )
+    }
+
     suspend fun calendars(acc: String): List<CalendarEntity> {
+        if (auth.isMicrosoft(acc)) return msCalendars(acc)
         val out = mutableListOf<CalendarEntity>()
         var page: String? = null
         do {
@@ -76,6 +198,7 @@ class Api(private val auth: AuthManager) {
     }
 
     suspend fun events(cal: CalendarEntity, from: Instant, to: Instant): List<EventEntity> {
+        if (auth.isMicrosoft(cal.accountId)) return msEvents(cal, from, to)
         val calendarId = cal.gId
         val out = mutableListOf<EventEntity>()
         var page: String? = null
@@ -98,6 +221,12 @@ class Api(private val auth: AuthManager) {
 
     /** Šalje tvoj odgovor (accepted/tentative/declined) organizatoru. */
     suspend fun respond(ev: EventEntity, response: String) {
+        if (auth.isMicrosoft(ev.accountId)) {
+            val action = when (response) { "accepted" -> "accept"; "tentative" -> "tentativelyAccept"; else -> "decline" }
+            val body = JSONObject().put("sendResponse", true).toString().toRequestBody(json)
+            msCall(ev.accountId, Request.Builder().url("$graph/me/events/${enc(ev.eventId)}/$action").post(body))
+            return
+        }
         val attendees = JSONArray(ev.attendeesJson)
         for (i in 0 until attendees.length()) {
             val a = attendees.getJSONObject(i)
@@ -115,6 +244,21 @@ class Api(private val auth: AuthManager) {
         colorId: String? = null,
     ) {
         val zone = ZoneId.systemDefault()
+        if (auth.isMicrosoft(cal.accountId)) {
+            val iso = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
+            fun pt(t: java.time.LocalDateTime) = JSONObject().put("dateTime", iso.format(t)).put("timeZone", "UTC")
+            val s0 = if (allDay) start.toLocalDate().atStartOfDay() else start.atZone(zone).withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime()
+            val e0 = if (allDay) end.toLocalDate().plusDays(1).atStartOfDay() else end.atZone(zone).withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime()
+            val o = JSONObject()
+                .put("subject", title)
+                .put("body", JSONObject().put("contentType", "text").put("content", description))
+                .put("location", JSONObject().put("displayName", location))
+                .put("isAllDay", allDay)
+                .put("start", if (allDay) JSONObject().put("dateTime", iso.format(s0)).put("timeZone", zone.id) else pt(s0))
+                .put("end", if (allDay) JSONObject().put("dateTime", iso.format(e0)).put("timeZone", zone.id) else pt(e0))
+            msCall(cal.accountId, Request.Builder().url("$graph/me/calendars/${enc(cal.gId)}/events").post(o.toString().toRequestBody(json)))
+            return
+        }
         fun point(t: java.time.LocalDateTime, isEnd: Boolean): JSONObject =
             if (allDay) JSONObject().put("date", (if (isEnd) t.toLocalDate().plusDays(1) else t.toLocalDate()).toString())
             else JSONObject().put("dateTime", RFC3339.format(t.atZone(zone).toOffsetDateTime().withNano(0))).put("timeZone", zone.id)
@@ -131,6 +275,7 @@ class Api(private val auth: AuthManager) {
 
     /** Sprema datoteku na Google Drive računa i vraća podatke za prilog događaja. */
     suspend fun uploadToDrive(acc: String, file: File, mime: String): JSONObject {
+        if (auth.isMicrosoft(acc)) throw ApiException(400, "Prilozi za Outlook kalendar još nisu podržani")
         val meta = JSONObject().put("name", file.name).toString()
         val body = MultipartBody.Builder().setType("multipart/related".toMediaType())
             .addPart(meta.toRequestBody(json))
@@ -151,6 +296,9 @@ class Api(private val auth: AuthManager) {
     }
 
     suspend fun deleteEvent(ev: EventEntity) {
+        if (auth.isMicrosoft(ev.accountId)) {
+            msCall(ev.accountId, Request.Builder().url("$graph/me/events/${enc(ev.eventId)}").delete()); return
+        }
         call(ev.accountId, Request.Builder().url("$base/calendars/${enc(ev.gCalendarId)}/events/${enc(ev.eventId)}").delete())
     }
 

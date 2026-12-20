@@ -76,7 +76,23 @@ class AuthManager(private val context: Context) {
             Uri.parse("https://accounts.google.com/o/oauth2/v2/auth"),
             Uri.parse("https://oauth2.googleapis.com/token"),
         )
+
+        // ---- Microsoft (Outlook / Hotmail / Microsoft 365) ----
+        const val MS_CLIENT_ID = "d9ecffed-f821-4067-bc5b-cc95996a3da1"
+        const val MS_REDIRECT = "com.egredzija.gwork://oauth2redirect"
+        val MS_SCOPES = listOf(
+            "openid", "email", "profile", "offline_access",
+            "https://graph.microsoft.com/User.Read",
+            "https://graph.microsoft.com/Calendars.ReadWrite",
+        )
+        private val MS_CONFIG = AuthorizationServiceConfiguration(
+            Uri.parse("https://login.microsoftonline.com/common/oauth2/v2.0/authorize"),
+            Uri.parse("https://login.microsoftonline.com/common/oauth2/v2.0/token"),
+        )
     }
+
+    /** Je li račun Microsoftov (Outlook) ili Googleov. */
+    fun isMicrosoft(id: String): Boolean = sp.getString("prov_$id", "google") == "ms"
 
     private val sp = context.getSharedPreferences("gwork_auth", Context.MODE_PRIVATE)
     private val states = mutableMapOf<String, AuthState>()
@@ -142,6 +158,23 @@ class AuthManager(private val context: Context) {
         return svc.getAuthorizationRequestIntent(req, tab)
     }
 
+    /** Prijava Microsoft računom (Outlook, Hotmail, poslovni Microsoft 365). */
+    fun msSignInIntent(heightPx: Int): Intent {
+        val req = AuthorizationRequest.Builder(MS_CONFIG, MS_CLIENT_ID, ResponseTypeValues.CODE, Uri.parse(MS_REDIRECT))
+            .setScopes(MS_SCOPES)
+            .setPrompt("select_account")
+            .build()
+        prepare()
+        val svc = service!!
+        val tab = svc.createCustomTabsIntentBuilder(req.toUri())
+            .setInitialActivityHeightPx(heightPx, CustomTabsIntent.ACTIVITY_HEIGHT_ADJUSTABLE)
+            .setToolbarCornerRadiusDp(16)
+            .setShowTitle(true)
+            .setUrlBarHidingEnabled(true)
+            .build()
+        return svc.getAuthorizationRequestIntent(req, tab)
+    }
+
     /** Obrađuje povratak iz preglednika, sprema prijavu i vraća e-mail računa. */
     suspend fun handleResult(data: Intent?): String {
         val resp = data?.let { AuthorizationResponse.fromIntent(it) }
@@ -159,6 +192,13 @@ class AuthManager(private val context: Context) {
         } finally {
             service.dispose()
         }
+        val ms = resp.request.configuration.authorizationEndpoint.host?.contains("microsoftonline") == true
+        if (ms) {
+            val email = emailFromIdToken(st.idToken) ?: throw IllegalStateException("Microsoft nije vratio e-mail adresu")
+            sp.edit().putString("prov_$email", "ms").apply()
+            save(email, st)
+            return email
+        }
         val granted = st.scopeSet
         if (granted != null && SCOPES.none { it.endsWith("/auth/calendar") && it in granted }) {
             throw MissingCalendarPermission()
@@ -171,7 +211,8 @@ class AuthManager(private val context: Context) {
     private fun emailFromIdToken(idToken: String?): String? = runCatching {
         val payload = idToken!!.split(".")[1]
         val json = String(Base64.decode(payload, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP))
-        JSONObject(json).optString("email").ifBlank { null }
+        val o = JSONObject(json)
+        (o.optString("email").ifBlank { o.optString("preferred_username") }).ifBlank { null }?.lowercase()
     }.getOrNull()
 
     /** Vraća svjež access token za račun (osvježava ga po potrebi). */
