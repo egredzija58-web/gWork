@@ -79,9 +79,11 @@ class Repository(
                 } catch (e: Exception) {
                     failedAccounts += acc.id
                     errors += "${acc.short}: ${e.message}"
-                    val authProblem = e is net.openid.appauth.AuthorizationException ||
-                        (e is ApiException && (e.code == 401 || e.code == 403)) ||
-                        (e.message ?: "").contains("prijav", ignoreCase = true)
+                    // Samo stvarno poništena prijava (invalid_grant, 401) – ne prekid mreže ni privremeni 403.
+                    val authProblem = (e is net.openid.appauth.AuthorizationException &&
+                        e.type == net.openid.appauth.AuthorizationException.TYPE_OAUTH_TOKEN_ERROR) ||
+                        (e is ApiException && e.code == 401) ||
+                        !auth.isSignedIn(acc.id)
                     if (authProblem) {
                         val sp = ctx.getSharedPreferences("gwork_notif", Context.MODE_PRIVATE)
                         val last = sp.getLong("acc_${acc.id}", 0L)
