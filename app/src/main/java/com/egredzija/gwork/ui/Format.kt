@@ -143,6 +143,9 @@ fun evColor(e: EventEntity, calColor: Map<String, Long>): Color =
 /** Ključevi događaja za koje postoji osobni podsjetnik (za oznaku „!”). */
 val LocalReminderKeys = androidx.compose.runtime.compositionLocalOf<Set<String>> { emptySet() }
 
+/** Boja markiranja po eventId (događaji koje si kreirao ili potvrdio s maila koji ima boju markiranja). */
+val LocalMarkColors = androidx.compose.runtime.compositionLocalOf<Map<String, Long>> { emptyMap() }
+
 
 /** Ikona naočala (za izbor čiji se događaji prikazuju). */
 val GlassesIcon: androidx.compose.ui.graphics.vector.ImageVector by lazy {

@@ -305,7 +305,8 @@ fun CalendarScreen(openEvent: (String) -> Unit, newEvent: (Long, String?) -> Uni
         }
     }
 
-    androidx.compose.runtime.CompositionLocalProvider(LocalReminderKeys provides remKeySet) {
+    val markMap = remember(marked) { marked.associate { it.first.eventId to it.second } }
+    androidx.compose.runtime.CompositionLocalProvider(LocalReminderKeys provides remKeySet, com.egredzija.gwork.ui.LocalMarkColors provides markMap) {
     Column(Modifier.fillMaxSize().background(c.window)) {
         HeaderBar(
             title = title, subtitle = subtitle,
@@ -768,8 +769,11 @@ private fun DayEvents(
 @Composable
 fun EventRow(e: EventEntity, color: Color, calName: String?, highlighted: Boolean = false, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     val c = LocalAdw.current
+    // Obrub u boji markiranja (kao krug oko datuma u mreži)
+    val mark = com.egredzija.gwork.ui.LocalMarkColors.current[e.eventId]?.let { Color(it) }
     Row(
         Modifier.fillMaxWidth().heightIn(min = 58.dp)
+            .then(if (mark != null) Modifier.padding(3.dp).border(2.dp, mark, RoundedCornerShape(10.dp)).clip(RoundedCornerShape(10.dp)) else Modifier)
             .then(if (highlighted) Modifier.onGloballyPositioned { highlightCenter.value = it.positionInRoot().y + it.size.height / 2f } else Modifier)
             .background(if (highlighted) c.accent.copy(alpha = 0.28f) else Color.Transparent)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
