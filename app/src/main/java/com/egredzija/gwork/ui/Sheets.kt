@@ -85,6 +85,8 @@ import java.util.UUID
 /** Zahtjev da kalendar prikaže i istakne događaj (npr. nakon spremanja podsjetnika). */
 object UiBus {
     val focusEvent = MutableStateFlow<String?>(null)
+    /** Događaj koji je poslala druga aplikacija; preuzima ga ekran „Novi događaj”. */
+    var draft: EventDraft? = null
 }
 
 fun guessMime(name: String): String =

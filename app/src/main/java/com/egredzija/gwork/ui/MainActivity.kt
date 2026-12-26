@@ -51,6 +51,7 @@ object Startup {
 
 class MainActivity : ComponentActivity() {
     private val pendingEvent = mutableStateOf<String?>(null)
+    private val pendingDraft = mutableStateOf<com.egredzija.gwork.ui.EventDraft?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -58,6 +59,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         pendingEvent.value = intent?.getStringExtra("eventKey")
+        if (savedInstanceState == null) pendingDraft.value = com.egredzija.gwork.ui.CalendarIntent.parse(this, intent)
 
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -78,6 +80,17 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(pe) {
                         pe?.let { if (repo.auth.hasAnyAccount) nav.navigate("event/${enc(it)}") }
                         pendingEvent.value = null
+                    }
+                    // „Dodaj u kalendar” iz druge aplikacije ili .ics datoteka → novi događaj s upisanim podacima
+                    val pd by pendingDraft
+                    LaunchedEffect(pd) {
+                        val d = pd ?: return@LaunchedEffect
+                        pendingDraft.value = null
+                        if (repo.auth.hasAnyAccount) {
+                            com.egredzija.gwork.ui.UiBus.draft = d
+                            val day = (d.start?.toLocalDate() ?: java.time.LocalDate.now()).toEpochDay()
+                            nav.navigate("new/$day/-")
+                        }
                     }
                 }
             }
@@ -105,6 +118,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.getStringExtra("eventKey")?.let { pendingEvent.value = it }
+        com.egredzija.gwork.ui.CalendarIntent.parse(this, intent)?.let { pendingDraft.value = it }
     }
 }
 

@@ -602,12 +602,14 @@ fun NewEventScreen(day: Long?, account: String?, back: () -> Unit) {
     val colors = colorMap(cals, settings)
     val baseDay = day?.let { LocalDate.ofEpochDay(it) } ?: LocalDate.now()
     val nextHour = LocalTime.now().plusHours(1).withMinute(0).withSecond(0).withNano(0)
-    var title by remember { mutableStateOf("") }
-    var location by remember { mutableStateOf("") }
-    var notes by remember { mutableStateOf("") }
-    var allDay by remember { mutableStateOf(false) }
-    var start by remember { mutableStateOf(baseDay.atTime(nextHour)) }
-    var end by remember { mutableStateOf(baseDay.atTime(nextHour).plusHours(1)) }
+    // Podaci iz druge aplikacije („Dodaj u kalendar”) ili .ics datoteke
+    val draft = remember { com.egredzija.gwork.ui.UiBus.draft.also { com.egredzija.gwork.ui.UiBus.draft = null } }
+    var title by remember { mutableStateOf(draft?.title.orEmpty()) }
+    var location by remember { mutableStateOf(draft?.location.orEmpty()) }
+    var notes by remember { mutableStateOf(draft?.description.orEmpty()) }
+    var allDay by remember { mutableStateOf(draft?.allDay ?: false) }
+    var start by remember { mutableStateOf(draft?.start ?: baseDay.atTime(nextHour)) }
+    var end by remember { mutableStateOf(draft?.end ?: (draft?.start ?: baseDay.atTime(nextHour)).plusHours(1)) }
     var calId by remember { mutableStateOf<String?>(null) }
     var calMenu by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
